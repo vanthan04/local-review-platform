@@ -3,16 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/app_spacing.dart';
 import '../../../core/uuid.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/load_error.dart';
 import '../../../shared/widgets/submit_form.dart';
+import '../../explore/presentation/explore_controller.dart';
+import '../../map/domain/geo.dart';
+import '../../map/presentation/pick_location_screen.dart';
 import '../../media/data/media_repository.dart';
 import '../../media/presentation/photo_uploads.dart';
 import '../../media/presentation/photos_field.dart';
 import '../data/places_repository.dart';
-import '../domain/coordinates.dart';
 import '../domain/place.dart';
 import 'duplicate_dialog.dart';
 
@@ -52,7 +55,6 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
   final _requestId = randomUuid();
   final _name = TextEditingController();
   final _address = TextEditingController();
-  final _coordinates = TextEditingController();
   final _description = TextEditingController();
   late final _photos = PhotoUploads(
     ref.read(mediaRepositoryProvider),
@@ -60,28 +62,26 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
     limit: _maxPhotos,
   );
   String? _categoryId;
+  GeoPoint? _position;
   bool _submitted = false;
 
   @override
   void dispose() {
     _name.dispose();
     _address.dispose();
-    _coordinates.dispose();
     _description.dispose();
     _photos.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    final position = parseCoordinates(_coordinates.text)!;
     final description = _description.text.trim();
     final place = NewPlace(
       requestId: _requestId,
       name: _name.text.trim(),
       categoryId: _categoryId!,
       address: _address.text.trim(),
-      latitude: position.latitude,
-      longitude: position.longitude,
+      position: _position!,
       description: description.isEmpty ? null : description,
       mediaIds: _photos.mediaIds,
     );
@@ -163,21 +163,7 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(labelText: l10n.address, counterText: ''),
         ),
-        TextFormField(
-          controller: _coordinates,
-          validator: (value) => parseCoordinates(value ?? '') == null
-              ? l10n.fieldCoordinatesInvalid
-              : null,
-          autocorrect: false,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            labelText: l10n.coordinates,
-            hintText: '10.7769, 106.7009',
-            helperText: l10n.coordinatesHelp,
-            helperMaxLines: 4,
-            errorMaxLines: 3,
-          ),
-        ),
+        _PositionField(onChanged: (position) => _position = position),
         TextFormField(
           controller: _description,
           maxLength: 1000,
@@ -191,6 +177,75 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
           helper: l10n.photosHelp(_maxPhotos),
         ),
       ],
+    );
+  }
+}
+
+class _PositionField extends ConsumerWidget {
+  const _PositionField({required this.onChanged});
+
+  final void Function(GeoPoint position) onChanged;
+
+  Future<void> _pick(
+    BuildContext context,
+    WidgetRef ref,
+    FormFieldState<GeoPoint> field,
+  ) async {
+    // Starts where the user was looking on the Explore map.
+    final area = ref.read(exploreControllerProvider).area;
+    final start = area == null || area.west > area.east
+        ? hoChiMinhCity
+        : (
+            latitude: (area.north + area.south) / 2,
+            longitude: (area.east + area.west) / 2,
+          );
+    final chosen = field.value;
+    final position = await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<GeoPoint>(
+        builder: (_) => PickLocationScreen(
+          initialCamera: chosen == null
+              ? (center: start, zoom: 14)
+              : (center: chosen, zoom: 17),
+        ),
+      ),
+    );
+    if (position == null || !field.mounted) return;
+    field.didChange(position);
+    onChanged(position);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return FormField<GeoPoint>(
+      validator: (position) => position == null ? l10n.positionRequired : null,
+      builder: (field) {
+        final position = field.value;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.sm,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => _pick(context, ref, field),
+              icon: Icon(position == null ? Icons.map_outlined : Icons.check),
+              label: Text(
+                position == null ? l10n.pickOnMap : l10n.changePosition,
+              ),
+            ),
+            if (position != null)
+              Text(
+                l10n.positionChosen(
+                  position.latitude.toStringAsFixed(5),
+                  position.longitude.toStringAsFixed(5),
+                ),
+                style: theme.textTheme.bodySmall,
+              ),
+            if (field.errorText case final error?)
+              Text(error, style: TextStyle(color: theme.colorScheme.error)),
+          ],
+        );
+      },
     );
   }
 }

@@ -5,15 +5,56 @@
   "navSaved": "Đã lưu",
   "navContribute": "Đóng góp",
   "navProfile": "Cá nhân",
-  "explorePlaceholder": "Bản đồ địa điểm sẽ xuất hiện ở đây.",
+  "mapZoomIn": "Phóng to bản đồ để xem địa điểm.",
+  "mapTruncated": "Khu vực này có nhiều địa điểm. Phóng to để xem thêm.",
+  "mapEmpty": "Chưa có địa điểm nào ở khu vực này.",
+  "myLocation": "Vị trí của tôi",
+  "locationDenied": "Bạn chưa cho phép dùng vị trí. Bạn vẫn có thể tự di chuyển bản đồ.",
+  "locationDeniedForever": "Hãy cho phép dùng vị trí trong phần cài đặt.",
+  "locationTurnedOff": "Thiết bị đang tắt định vị.",
+  "locationNotFound": "Chưa xác định được vị trí. Hãy thử lại.",
+  "openSettings": "Mở cài đặt",
+  "close": "Đóng",
+  "noReviews": "Chưa có đánh giá",
+  "rating": "★ {average} ({count} đánh giá)",
+  "@rating": {
+    "placeholders": {
+      "average": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickLocation": "Chọn vị trí",
+  "pickLocationHelp": "Di chuyển bản đồ để ghim nằm đúng lối vào địa điểm.",
+  "usePosition": "Dùng vị trí này",
+  "pinTooFar": "Hãy đặt ghim chính xác hơn rồi chọn lại.",
+  "pickOnMap": "Chọn vị trí trên bản đồ",
+  "changePosition": "Đổi vị trí",
+  "positionChosen": "Đã chọn: {latitude}, {longitude}",
+  "@positionChosen": {
+    "placeholders": {
+      "latitude": {
+        "type": "String"
+      },
+      "longitude": {
+        "type": "String"
+      }
+    }
+  },
+  "positionRequired": "Hãy chọn vị trí trên bản đồ",
   "savedPlaceholder": "Các địa điểm bạn lưu sẽ xuất hiện ở đây.",
   "contributeIntro": "Biết một nơi hay mà bản đồ chưa có? Hãy thêm để mọi người cùng khám phá.",
   "addPlace": "Thêm địa điểm",
   "placeName": "Tên địa điểm",
   "category": "Danh mục",
   "address": "Địa chỉ",
-  "coordinates": "Tọa độ",
-  "coordinatesHelp": "Trong ứng dụng bản đồ, nhấn giữ vào địa điểm rồi sao chép cặp số vĩ độ, kinh độ.",
   "descriptionOptional": "Mô tả (không bắt buộc)",
   "addPhotos": "Thêm ảnh",
   "photosHelp": "Tối đa {count} ảnh. Chỉ dùng ảnh bạn có quyền chia sẻ.",
@@ -94,7 +135,6 @@
   "fieldPlaceNameShort": "Tên cần ít nhất 2 ký tự",
   "fieldAddressShort": "Địa chỉ cần ít nhất 5 ký tự",
   "fieldReasonShort": "Hãy viết ít nhất 5 ký tự",
-  "fieldCoordinatesInvalid": "Nhập vĩ độ và kinh độ, ví dụ 10.7769, 106.7009",
   "errorCategory": "Danh mục này không còn dùng được. Hãy chọn danh mục khác.",
   "errorPhotoInvalid": "Ảnh phải là JPEG, PNG hoặc WebP và không quá 5 MB.",
   "errorPhotoExpired": "Ảnh không còn dùng được. Hãy bỏ ảnh và chọn lại.",

@@ -121,11 +121,125 @@ abstract class AppLocalizations {
   /// **'Cá nhân'**
   String get navProfile;
 
-  /// No description provided for @explorePlaceholder.
+  /// No description provided for @mapZoomIn.
   ///
   /// In vi, this message translates to:
-  /// **'Bản đồ địa điểm sẽ xuất hiện ở đây.'**
-  String get explorePlaceholder;
+  /// **'Phóng to bản đồ để xem địa điểm.'**
+  String get mapZoomIn;
+
+  /// No description provided for @mapTruncated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu vực này có nhiều địa điểm. Phóng to để xem thêm.'**
+  String get mapTruncated;
+
+  /// No description provided for @mapEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có địa điểm nào ở khu vực này.'**
+  String get mapEmpty;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí của tôi'**
+  String get myLocation;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa cho phép dùng vị trí. Bạn vẫn có thể tự di chuyển bản đồ.'**
+  String get locationDenied;
+
+  /// No description provided for @locationDeniedForever.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy cho phép dùng vị trí trong phần cài đặt.'**
+  String get locationDeniedForever;
+
+  /// No description provided for @locationTurnedOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị đang tắt định vị.'**
+  String get locationTurnedOff;
+
+  /// No description provided for @locationNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác định được vị trí. Hãy thử lại.'**
+  String get locationNotFound;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt'**
+  String get openSettings;
+
+  /// No description provided for @close.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get close;
+
+  /// No description provided for @noReviews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đánh giá'**
+  String get noReviews;
+
+  /// No description provided for @rating.
+  ///
+  /// In vi, this message translates to:
+  /// **'★ {average} ({count} đánh giá)'**
+  String rating(double average, int count);
+
+  /// No description provided for @pickLocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn vị trí'**
+  String get pickLocation;
+
+  /// No description provided for @pickLocationHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Di chuyển bản đồ để ghim nằm đúng lối vào địa điểm.'**
+  String get pickLocationHelp;
+
+  /// No description provided for @usePosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng vị trí này'**
+  String get usePosition;
+
+  /// No description provided for @pinTooFar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đặt ghim chính xác hơn rồi chọn lại.'**
+  String get pinTooFar;
+
+  /// No description provided for @pickOnMap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn vị trí trên bản đồ'**
+  String get pickOnMap;
+
+  /// No description provided for @changePosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi vị trí'**
+  String get changePosition;
+
+  /// No description provided for @positionChosen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn: {latitude}, {longitude}'**
+  String positionChosen(String latitude, String longitude);
+
+  /// No description provided for @positionRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy chọn vị trí trên bản đồ'**
+  String get positionRequired;
 
   /// No description provided for @savedPlaceholder.
   ///
@@ -162,18 +276,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Địa chỉ'**
   String get address;
-
-  /// No description provided for @coordinates.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tọa độ'**
-  String get coordinates;
-
-  /// No description provided for @coordinatesHelp.
-  ///
-  /// In vi, this message translates to:
-  /// **'Trong ứng dụng bản đồ, nhấn giữ vào địa điểm rồi sao chép cặp số vĩ độ, kinh độ.'**
-  String get coordinatesHelp;
 
   /// No description provided for @descriptionOptional.
   ///
@@ -486,12 +588,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hãy viết ít nhất 5 ký tự'**
   String get fieldReasonShort;
-
-  /// No description provided for @fieldCoordinatesInvalid.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập vĩ độ và kinh độ, ví dụ 10.7769, 106.7009'**
-  String get fieldCoordinatesInvalid;
 
   /// No description provided for @errorCategory.
   ///

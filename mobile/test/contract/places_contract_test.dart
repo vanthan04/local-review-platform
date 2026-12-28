@@ -5,6 +5,7 @@ import 'package:local_review_map/core/config/app_config.dart';
 import 'package:local_review_map/core/storage/token_store.dart';
 import 'package:local_review_map/core/uuid.dart';
 import 'package:local_review_map/features/auth/presentation/auth_controller.dart';
+import 'package:local_review_map/features/map/domain/geo.dart';
 import 'package:local_review_map/features/media/data/media_repository.dart';
 import 'package:local_review_map/features/places/data/places_repository.dart';
 import 'package:local_review_map/features/places/domain/place.dart';
@@ -51,13 +52,23 @@ void main() {
       name: 'Địa điểm kiểm thử',
       categoryId: categories.first.id,
       address: '1 Đường Ví Dụ',
-      latitude: 10.7769,
-      longitude: 106.7009,
+      position: hoChiMinhCity,
       mediaIds: [photo],
     );
     final first = await places.submit(place) as PlaceSubmitted;
     final repeated = await places.submit(place) as PlaceSubmitted;
     expect(repeated.placeId, first.placeId);
+    final created = await places.fetchPlace(first.placeId);
+    expect(created.name, 'Địa điểm kiểm thử');
+    expect(created.imageUrls, hasLength(1));
+    final map = await places.fetchInArea((
+      north: 10.8,
+      south: 10.75,
+      east: 106.75,
+      west: 106.65,
+    ));
+    // Not approved yet, so it must not be on the map.
+    expect(map.markers.map((m) => m.id), isNot(contains(first.placeId)));
 
     final avatar = await media.upload(pngBytes, MediaPurpose.avatar);
     await auth.updateProfile(

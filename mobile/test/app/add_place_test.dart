@@ -5,22 +5,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:local_review_map/app/app.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fake_map.dart';
 import '../support/fakes.dart';
 
 void main() {
   late FakeApi api;
   late FakeSecureStorage storage;
   late FakePhotoPicker picker;
+  late FakeMap map;
 
   setUp(() {
     api = FakeApi();
     storage = FakeSecureStorage();
     picker = FakePhotoPicker();
+    map = FakeMap();
     saveSession(api, storage);
   });
 
   Future<void> start(WidgetTester tester, String tab) async {
-    final container = createContainer(api, storage, photoPicker: picker);
+    final container = createContainer(
+      api,
+      storage,
+      photoPicker: picker,
+      map: map,
+    );
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -54,7 +62,10 @@ void main() {
     await tester.tap(find.text('Quán cà phê').last);
     await tester.pumpAndSettle();
     await enter(tester, 'Địa chỉ', '1 Đường Ví Dụ');
-    await enter(tester, 'Tọa độ', '10.7769, 106.7009');
+    await tap(tester, find.text('Chọn vị trí trên bản đồ'));
+    map.camera = (center: (latitude: 10.5, longitude: 106.5), zoom: 17);
+    await tap(tester, find.text('Dùng vị trí này'));
+    expect(find.text('Đã chọn: 10.50000, 106.50000'), findsOneWidget);
   }
 
   final submit = find.widgetWithText(FilledButton, 'Gửi địa điểm');
@@ -81,8 +92,8 @@ void main() {
     final place = api.submittedPlaces.single;
     expect(place, containsPair('name', 'Cà Phê Đen'));
     expect(place, containsPair('categoryId', 'cafe'));
-    expect(place, containsPair('latitude', 10.7769));
-    expect(place, containsPair('longitude', 106.7009));
+    expect(place, containsPair('latitude', 10.5));
+    expect(place, containsPair('longitude', 106.5));
     expect(place, containsPair('description', null));
     expect(place['mediaIds'], ['media-1', 'media-2']);
     for (final headers in api.uploadHeaders) {
@@ -101,8 +112,19 @@ void main() {
     expect(find.text('Tên cần ít nhất 2 ký tự'), findsOneWidget);
     expect(find.text('Không được để trống'), findsOneWidget);
     expect(find.text('Địa chỉ cần ít nhất 5 ký tự'), findsOneWidget);
-    expect(find.textContaining('Nhập vĩ độ và kinh độ'), findsOneWidget);
+    expect(find.text('Hãy chọn vị trí trên bản đồ'), findsOneWidget);
     expect(api.requests, isNot(contains('POST /api/v1/places')));
+  });
+
+  testWidgets('asks for a closer look before accepting a pin', (tester) async {
+    await openForm(tester);
+    await tap(tester, find.text('Chọn vị trí trên bản đồ'));
+    expect(map.config.initialCamera.zoom, 14);
+    await tap(tester, find.text('Dùng vị trí này'));
+    expect(find.textContaining('Hãy đặt ghim chính xác hơn'), findsOneWidget);
+    expect(map.camera!.zoom, 16);
+    await tap(tester, find.text('Dùng vị trí này'));
+    expect(find.text('Đổi vị trí'), findsOneWidget);
   });
 
   testWidgets('keeps the form after a lost connection and repeats the same '

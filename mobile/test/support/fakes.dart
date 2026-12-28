@@ -6,7 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_review_map/core/config/app_config.dart';
 import 'package:local_review_map/core/network/api_client.dart';
 import 'package:local_review_map/core/storage/token_store.dart';
+import 'package:local_review_map/features/map/data/location_service.dart';
+import 'package:local_review_map/features/map/presentation/app_map.dart';
 import 'package:local_review_map/features/media/data/photo_picker.dart';
+
+import 'fake_map.dart';
 
 class FakeSecureStorage implements SecureStorage {
   final values = <String, String>{};
@@ -48,6 +52,9 @@ class FakeApi implements HttpClientAdapter {
 
   /// Existing places that the next submission has to acknowledge.
   List<Map<String, dynamic>> duplicates = [];
+  List<Map<String, dynamic>> mapPlaces = [];
+  bool mapTruncated = false;
+  final mapQueries = <Map<String, String>>[];
   final submittedPlaces = <Map<String, dynamic>>[];
   final uploadHeaders = <Map<String, dynamic>>[];
   int _media = 0;
@@ -134,6 +141,22 @@ class FakeApi implements HttpClientAdapter {
         }
         password = data['newPassword'] as String;
         return (204, null);
+      case 'GET /api/v1/places/map':
+        mapQueries.add(options.uri.queryParameters);
+        return (200, {'items': mapPlaces, 'truncated': mapTruncated});
+      case 'GET /api/v1/places/a':
+        return (
+          200,
+          {
+            'id': 'a',
+            'name': 'Quán A',
+            'address': '1 Đường Ví Dụ',
+            'category': {'name': 'Quán cà phê'},
+            'averageRating': 4.5,
+            'reviewCount': 12,
+            'images': <Object>[],
+          },
+        );
       case 'GET /api/v1/categories':
         if (categoriesFail) return _error(503, 'SERVICE_UNAVAILABLE');
         return (
@@ -194,6 +217,8 @@ ProviderContainer createContainer(
   FakeApi api,
   FakeSecureStorage storage, {
   PhotoPicker? photoPicker,
+  FakeMap? map,
+  LocationService? location,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -201,6 +226,10 @@ ProviderContainer createContainer(
         AppConfig(apiBaseUrl: 'http://api.test/api/v1'),
       ),
       secureStorageProvider.overrideWithValue(storage),
+      mapViewBuilderProvider.overrideWithValue((map ?? FakeMap()).build),
+      locationServiceProvider.overrideWithValue(
+        location ?? FakeLocationService(),
+      ),
       photoPickerProvider.overrideWithValue(photoPicker ?? FakePhotoPicker()),
     ],
   );

@@ -32,4 +32,6 @@ docker run --rm --network local-review-map_default local-review-map-mobile-test 
   --dart-define=CONTRACT_MAIL_URL=http://mail:8025
 ```
 
+The map uses MapLibre with the free OpenFreeMap style, which needs no key. To use another provider, pass its style with `--dart-define=MAP_STYLE_URL=...`. Widget tests replace the map with `test/support/fake_map.dart`, so check map changes on a device.
+
 User-facing text lives in `lib/l10n/app_vi.arb`; run `flutter gen-l10n` after changing it.

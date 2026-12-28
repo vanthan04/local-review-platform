@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../map/domain/geo.dart';
+import '../../map/domain/map_marker.dart';
 import '../domain/place.dart';
 
 class PlacesRepository {
@@ -15,6 +17,45 @@ class PlacesRepository {
       for (final json in response.data!)
         PlaceCategory.fromJson(json as Map<String, dynamic>),
     ];
+  });
+
+  Future<({List<MapMarker> markers, bool truncated})> fetchInArea(
+    GeoArea area, {
+    CancelToken? cancelToken,
+  }) => guardApiCall(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      'places/map',
+      queryParameters: {
+        'north': area.north,
+        'south': area.south,
+        'east': area.east,
+        'west': area.west,
+      },
+      cancelToken: cancelToken,
+    );
+    return (
+      markers: [
+        for (final json in response.data!['items'] as List<dynamic>)
+          if (json case {
+            'id': final String id,
+            'latitude': final num latitude,
+            'longitude': final num longitude,
+          })
+            MapMarker(
+              id: id,
+              position: (
+                latitude: latitude.toDouble(),
+                longitude: longitude.toDouble(),
+              ),
+            ),
+      ],
+      truncated: response.data!['truncated'] as bool,
+    );
+  });
+
+  Future<Place> fetchPlace(String id) => guardApiCall(() async {
+    final response = await _dio.get<Map<String, dynamic>>('places/$id');
+    return Place.fromJson(response.data!);
   });
 
   Future<SubmitPlaceResult> submit(
@@ -51,6 +92,11 @@ class PlacesRepository {
 
 final placesRepositoryProvider = Provider<PlacesRepository>(
   (ref) => PlacesRepository(ref.watch(dioProvider)),
+);
+
+final placeProvider = FutureProvider.autoDispose.family<Place, String>(
+  (ref, id) => ref.watch(placesRepositoryProvider).fetchPlace(id),
+  retry: (_, _) => null,
 );
 
 final categoriesProvider = FutureProvider<List<PlaceCategory>>(

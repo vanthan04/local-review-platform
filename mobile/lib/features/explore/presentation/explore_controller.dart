@@ -1,0 +1,135 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../map/domain/geo.dart';
+import '../../map/domain/map_marker.dart';
+import '../../places/data/places_repository.dart';
+
+@immutable
+class ExploreState {
+  const ExploreState({
+    this.markers = const [],
+    this.area,
+    this.loading = false,
+    this.loaded = false,
+    this.truncated = false,
+    this.tooLarge = false,
+    this.error,
+    this.selectedId,
+  });
+
+  final List<MapMarker> markers;
+
+  /// The area on screen, or null before the map is ready.
+  final GeoArea? area;
+  final bool loading;
+
+  /// The markers belong to [area].
+  final bool loaded;
+
+  /// There are more places than the map shows.
+  final bool truncated;
+
+  /// The area is too large to load.
+  final bool tooLarge;
+  final AppException? error;
+  final String? selectedId;
+
+  ExploreState copyWith({
+    List<MapMarker>? markers,
+    bool loading = false,
+    bool loaded = false,
+    bool truncated = false,
+    bool tooLarge = false,
+    AppException? error,
+  }) => ExploreState(
+    markers: markers ?? this.markers,
+    area: area,
+    loading: loading,
+    loaded: loaded,
+    truncated: truncated,
+    tooLarge: tooLarge,
+    error: error,
+    selectedId: selectedId,
+  );
+
+  ExploreState withSelected(String? id) => ExploreState(
+    markers: markers,
+    area: area,
+    loading: loading,
+    loaded: loaded,
+    truncated: truncated,
+    tooLarge: tooLarge,
+    error: error,
+    selectedId: id,
+  );
+}
+
+/// Loads the places of the visible area, one request at a time.
+class ExploreController extends Notifier<ExploreState> {
+  /// The API rejects larger areas.
+  static const double _maxDegrees = 5;
+  static const _debounce = Duration(milliseconds: 300);
+
+  Timer? _timer;
+  CancelToken? _request;
+
+  @override
+  ExploreState build() {
+    ref.onDispose(_cancel);
+    return const ExploreState();
+  }
+
+  void showArea(GeoArea area) {
+    if (area == state.area && state.error == null) return;
+    _cancel();
+    final tooLarge = area.height > _maxDegrees || area.width > _maxDegrees;
+    state = ExploreState(
+      markers: tooLarge ? const [] : state.markers,
+      area: area,
+      loading: !tooLarge,
+      tooLarge: tooLarge,
+      selectedId: state.selectedId,
+    );
+    if (!tooLarge) _timer = Timer(_debounce, _load);
+  }
+
+  void retry() {
+    _cancel();
+    state = state.copyWith(loading: true);
+    _load();
+  }
+
+  void select(String? id) => state = state.withSelected(id);
+
+  Future<void> _load() async {
+    final area = state.area;
+    if (area == null) return;
+    final request = _request = CancelToken();
+    try {
+      final result = await ref
+          .read(placesRepositoryProvider)
+          .fetchInArea(area, cancelToken: request);
+      if (request.isCancelled) return;
+      state = state.copyWith(
+        markers: result.markers,
+        loaded: true,
+        truncated: result.truncated,
+      );
+    } on AppException catch (error) {
+      if (!request.isCancelled) state = state.copyWith(error: error);
+    }
+  }
+
+  void _cancel() {
+    _timer?.cancel();
+    _request?.cancel();
+  }
+}
+
+final exploreControllerProvider =
+    NotifierProvider<ExploreController, ExploreState>(ExploreController.new);

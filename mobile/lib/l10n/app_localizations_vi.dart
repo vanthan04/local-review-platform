@@ -25,7 +25,79 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navProfile => 'Cá nhân';
 
   @override
-  String get explorePlaceholder => 'Bản đồ địa điểm sẽ xuất hiện ở đây.';
+  String get mapZoomIn => 'Phóng to bản đồ để xem địa điểm.';
+
+  @override
+  String get mapTruncated =>
+      'Khu vực này có nhiều địa điểm. Phóng to để xem thêm.';
+
+  @override
+  String get mapEmpty => 'Chưa có địa điểm nào ở khu vực này.';
+
+  @override
+  String get myLocation => 'Vị trí của tôi';
+
+  @override
+  String get locationDenied =>
+      'Bạn chưa cho phép dùng vị trí. Bạn vẫn có thể tự di chuyển bản đồ.';
+
+  @override
+  String get locationDeniedForever =>
+      'Hãy cho phép dùng vị trí trong phần cài đặt.';
+
+  @override
+  String get locationTurnedOff => 'Thiết bị đang tắt định vị.';
+
+  @override
+  String get locationNotFound => 'Chưa xác định được vị trí. Hãy thử lại.';
+
+  @override
+  String get openSettings => 'Mở cài đặt';
+
+  @override
+  String get close => 'Đóng';
+
+  @override
+  String get noReviews => 'Chưa có đánh giá';
+
+  @override
+  String rating(double average, int count) {
+    final intl.NumberFormat averageNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String averageString = averageNumberFormat.format(average);
+
+    return '★ $averageString ($count đánh giá)';
+  }
+
+  @override
+  String get pickLocation => 'Chọn vị trí';
+
+  @override
+  String get pickLocationHelp =>
+      'Di chuyển bản đồ để ghim nằm đúng lối vào địa điểm.';
+
+  @override
+  String get usePosition => 'Dùng vị trí này';
+
+  @override
+  String get pinTooFar => 'Hãy đặt ghim chính xác hơn rồi chọn lại.';
+
+  @override
+  String get pickOnMap => 'Chọn vị trí trên bản đồ';
+
+  @override
+  String get changePosition => 'Đổi vị trí';
+
+  @override
+  String positionChosen(String latitude, String longitude) {
+    return 'Đã chọn: $latitude, $longitude';
+  }
+
+  @override
+  String get positionRequired => 'Hãy chọn vị trí trên bản đồ';
 
   @override
   String get savedPlaceholder => 'Các địa điểm bạn lưu sẽ xuất hiện ở đây.';
@@ -45,13 +117,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get address => 'Địa chỉ';
-
-  @override
-  String get coordinates => 'Tọa độ';
-
-  @override
-  String get coordinatesHelp =>
-      'Trong ứng dụng bản đồ, nhấn giữ vào địa điểm rồi sao chép cặp số vĩ độ, kinh độ.';
 
   @override
   String get descriptionOptional => 'Mô tả (không bắt buộc)';
@@ -218,10 +283,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get fieldReasonShort => 'Hãy viết ít nhất 5 ký tự';
-
-  @override
-  String get fieldCoordinatesInvalid =>
-      'Nhập vĩ độ và kinh độ, ví dụ 10.7769, 106.7009';
 
   @override
   String get errorCategory =>

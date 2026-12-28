@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../map/domain/geo.dart';
+
 @immutable
 class PlaceCategory {
   const PlaceCategory({required this.id, required this.name});
@@ -11,6 +13,42 @@ class PlaceCategory {
   final String name;
 }
 
+@immutable
+class Place {
+  const Place({
+    required this.id,
+    required this.name,
+    required this.address,
+    required this.categoryName,
+    required this.averageRating,
+    required this.reviewCount,
+    required this.imageUrls,
+  });
+
+  factory Place.fromJson(Map<String, dynamic> json) => Place(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    address: json['address'] as String,
+    categoryName: (json['category'] as Map<String, dynamic>)['name'] as String,
+    averageRating: (json['averageRating'] as num).toDouble(),
+    reviewCount: json['reviewCount'] as int,
+    imageUrls: [
+      for (final image in json['images'] as List<dynamic>)
+        (image as Map<String, dynamic>)['url'] as String,
+    ],
+  );
+
+  final String id;
+  final String name;
+  final String address;
+  final String categoryName;
+  final double averageRating;
+  final int reviewCount;
+
+  /// Work for a limited time.
+  final List<String> imageUrls;
+}
+
 /// What a user submits as a new place.
 @immutable
 class NewPlace {
@@ -19,8 +57,7 @@ class NewPlace {
     required this.name,
     required this.categoryId,
     required this.address,
-    required this.latitude,
-    required this.longitude,
+    required this.position,
     this.description,
     this.mediaIds = const [],
   });
@@ -31,8 +68,7 @@ class NewPlace {
   final String name;
   final String categoryId;
   final String address;
-  final double latitude;
-  final double longitude;
+  final GeoPoint position;
   final String? description;
   final List<String> mediaIds;
 
@@ -41,8 +77,8 @@ class NewPlace {
     'name': name,
     'categoryId': categoryId,
     'address': address,
-    'latitude': latitude,
-    'longitude': longitude,
+    'latitude': position.latitude,
+    'longitude': position.longitude,
     'description': description,
     'mediaIds': mediaIds,
   };
