@@ -9,6 +9,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
 import { currentUserSelect } from '../users/dto/current-user.dto.js';
+import { UsersService } from '../users/users.service.js';
 import {
   AuthSessionDto,
   LoginDto,
@@ -34,6 +35,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly tokens: TokenService,
     private readonly mail: MailService,
+    private readonly users: UsersService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthSessionDto> {
@@ -44,7 +46,10 @@ export class AuthService {
         data: { ...profile, passwordHash },
         select: currentUserSelect,
       });
-      return { ...(await this.tokens.startSession(user.id)), user };
+      return {
+        ...(await this.tokens.startSession(user.id)),
+        user: await this.users.toDto(user),
+      };
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -72,7 +77,10 @@ export class AuthService {
       });
     }
     const { passwordHash: _, ...user } = account;
-    return { ...(await this.tokens.startSession(user.id)), user };
+    return {
+      ...(await this.tokens.startSession(user.id)),
+      user: await this.users.toDto(user),
+    };
   }
 
   /** Runs in the background, so the response does not reveal whether the account exists. */

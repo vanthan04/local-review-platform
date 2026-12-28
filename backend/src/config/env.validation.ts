@@ -60,6 +60,29 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   MAIL_FROM: string;
+
+  /** Only for S3-compatible storage other than AWS. */
+  @IsString()
+  S3_ENDPOINT: string = '';
+
+  /** The endpoint that the app can reach, when it differs from S3_ENDPOINT. */
+  @IsString()
+  S3_PUBLIC_ENDPOINT: string = '';
+
+  @IsString()
+  @IsNotEmpty()
+  S3_REGION: string;
+
+  @IsString()
+  @IsNotEmpty()
+  S3_BUCKET: string;
+
+  /** Empty uses the default AWS credentials, such as an IAM role. */
+  @IsString()
+  S3_ACCESS_KEY_ID: string = '';
+
+  @IsString()
+  S3_SECRET_ACCESS_KEY: string = '';
 }
 
 export function validateEnv(

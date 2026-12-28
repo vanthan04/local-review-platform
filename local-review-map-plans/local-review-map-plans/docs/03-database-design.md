@@ -62,6 +62,7 @@ One row per issued refresh token.
 - `createdById` FK
 - `status`: PENDING, PUBLISHED, REJECTED, ARCHIVED
 - `duplicateJustification` nullable; reason given when continuing past a duplicate warning
+- `clientRequestId` nullable, unique together with `createdById`; makes a repeated submission return the first place
 - `averageRating` cached numeric
 - `reviewCount` cached integer
 - `createdAt`, `updatedAt`, `deletedAt`
@@ -193,6 +194,8 @@ Store object keys, not binary image data or permanent public URLs. Keys use the 
 - `places/{mediaId}.jpg`
 - `reviews/{mediaId}.jpg`
 - `avatars/{mediaId}.jpg`
+
+Clients upload to `uploads/{mediaId}`. Confirming the upload decodes the image, writes a clean JPEG (at most 2048 px, without EXIF or GPS data) to the final key and deletes the original. An upload URL can therefore never replace a confirmed image.
 
 Validate MIME type, extension, file size and ownership. Use presigned uploads and confirm uploaded objects before attaching them to records.
 

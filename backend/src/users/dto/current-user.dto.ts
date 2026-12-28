@@ -10,7 +10,12 @@ export const currentUserSelect = {
   bio: true,
   role: true,
   createdAt: true,
+  avatar: { select: { storageKey: true } },
 } satisfies Prisma.UserSelect;
+
+export type CurrentUserRecord = Prisma.UserGetPayload<{
+  select: typeof currentUserSelect;
+}>;
 
 export class CurrentUserDto {
   @ApiProperty({ format: 'uuid' })
@@ -27,6 +32,9 @@ export class CurrentUserDto {
 
   @ApiProperty({ type: String, nullable: true })
   bio: string | null;
+
+  @ApiProperty({ type: String, nullable: true, description: 'Expires' })
+  avatarUrl: string | null;
 
   @ApiProperty({ enum: UserRole })
   role: UserRole;

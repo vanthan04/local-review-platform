@@ -5,8 +5,11 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { JwtAuthGuard } from './auth/jwt-auth.guard.js';
 import { validateEnv } from './config/env.validation.js';
+import { CategoriesModule } from './categories/categories.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MediaModule } from './media/media.module.js';
+import { PlacesModule } from './places/places.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -21,6 +24,9 @@ import { UsersModule } from './users/users.module.js';
     HealthModule,
     AuthModule,
     UsersModule,
+    CategoriesModule,
+    MediaModule,
+    PlacesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

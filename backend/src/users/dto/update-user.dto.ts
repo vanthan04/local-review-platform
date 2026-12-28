@@ -2,6 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsOptional,
   IsString,
+  IsUUID,
   Length,
   MaxLength,
   ValidateIf,
@@ -28,4 +29,14 @@ export class UpdateUserDto {
   @IsString()
   @MaxLength(300)
   bio?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    format: 'uuid',
+    description: 'Confirmed media with purpose AVATAR. Send null to remove.',
+  })
+  @IsOptional()
+  @IsUUID()
+  avatarMediaId?: string | null;
 }

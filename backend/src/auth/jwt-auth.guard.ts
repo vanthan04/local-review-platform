@@ -7,7 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { PrismaService } from '../database/prisma.service.js';
 import type { AuthenticatedRequest } from './current-user.decorator.js';
-import { IS_PUBLIC } from './public.decorator.js';
+import { ACCESS, type Access } from './public.decorator.js';
 import { TokenService } from './token.service.js';
 
 @Injectable()
@@ -19,13 +19,14 @@ export class JwtAuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-    if (isPublic) return true;
+    const access = this.reflector.getAllAndOverride<Access | undefined>(
+      ACCESS,
+      [context.getHandler(), context.getClass()],
+    );
+    if (access === 'public') return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    if (access === 'optional' && !request.headers.authorization) return true;
     const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
     if (scheme !== 'Bearer' || !token) throw new UnauthorizedException();
 

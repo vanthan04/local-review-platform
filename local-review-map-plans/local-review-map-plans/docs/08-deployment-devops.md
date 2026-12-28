@@ -38,7 +38,7 @@ Examples:
 - OAuth client IDs/secrets
 - `SMTP_URL` and `MAIL_FROM` for password reset email
 - `TRUSTED_PROXY_HOPS`, so rate limits see the real client IP
-- S3 bucket/region/credentials or workload identity
+- S3 bucket/region/credentials or workload identity (`S3_*`). Keep the bucket private, and add a lifecycle rule that deletes `uploads/` after one day
 - Map SDK/API keys
 - CORS origins
 - App environment and public API base URL

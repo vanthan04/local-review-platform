@@ -20,13 +20,15 @@ Estimated plan: 10 weeks for one primary developer. Adjust based on experience, 
 
 ## Week 3 — Place management
 - Categories and place CRUD.
-- Add-place form and map pin selection.
+- Add-place form. Coordinates are typed or pasted until the map arrives in week 4.
 - S3 upload flow, including avatars.
 - Place status, duplicate candidate response and acknowledgement.
 **Exit:** user can submit a place with optional photos.
 
 ## Week 4 — Map integration
 - Map SDK, location permissions and manual browsing.
+- Map pin selection in the add-place form.
+- Scheduled cleanup of media that was never attached or was replaced.
 - Nearby and viewport APIs.
 - Markers, selected-place preview and clustering.
 **Exit:** map displays relevant community places without loading the whole dataset.

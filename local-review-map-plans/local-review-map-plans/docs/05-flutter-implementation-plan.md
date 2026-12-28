@@ -10,7 +10,7 @@
 - Geolocator for device location.
 - Image picker for photo selection.
 - Secure storage for refresh/access token handling.
-- Cached network image for remote photos.
+- Cached network image for remote photos. Signed URLs change every half hour, so use the storage key or image ID as the cache key.
 
 ## 2. Suggested structure
 ```text

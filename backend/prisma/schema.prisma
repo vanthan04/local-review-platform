@@ -212,6 +212,8 @@ model Place {
   createdById            String      @map("created_by_id") @db.Uuid
   status                 PlaceStatus @default(PENDING)
   duplicateJustification String?     @map("duplicate_justification")
+  /// Chosen by the client, so that a repeated request does not create a second place.
+  clientRequestId        String?     @map("client_request_id") @db.Uuid
   averageRating          Decimal     @default(0) @map("average_rating") @db.Decimal(3, 2)
   reviewCount            Int         @default(0) @map("review_count")
   createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -226,6 +228,7 @@ model Place {
   reports         Report[]
   editSuggestions PlaceEditSuggestion[]
 
+  @@unique([createdById, clientRequestId])
   @@index([location], type: Gist)
   @@index([status])
   @@index([categoryId])

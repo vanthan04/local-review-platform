@@ -69,6 +69,7 @@ describe('Authentication (e2e)', () => {
         username: account.username,
         displayName: account.displayName,
         bio: null,
+        avatarUrl: null,
         role: 'USER',
         createdAt: expect.any(String),
       });

@@ -5,6 +5,8 @@ const valid = {
   JWT_ACCESS_SECRET: 'x'.repeat(32),
   SMTP_URL: 'smtp://localhost:1025',
   MAIL_FROM: 'noreply@example.com',
+  S3_REGION: 'us-east-1',
+  S3_BUCKET: 'example',
 };
 
 describe('validateEnv', () => {

@@ -67,13 +67,13 @@ Query: `latitude`, `longitude`, `radius`, `categoryId`, `minRating`, `limit`, `c
 ### GET `/places/map`
 Query: `north`, `south`, `east`, `west`, optional `categoryId`, `limit`.
 ### GET `/places/:placeId`
-Returns place details, image metadata and rating summary.
+Returns place details, images with expiring URLs, and rating summary. Unpublished places return 404, except to their creator and to moderators.
 ### POST `/places`
 Request:
 ```json
 { "name": "Example Cafe", "categoryId": "uuid", "description": "A quiet cafe", "address": "District 1, Ho Chi Minh City", "latitude": 10.7769, "longitude": 106.7009, "mediaIds": [] }
 ```
-Returns the created place with status `PENDING`. `mediaIds` is optional and accepts only confirmed media owned by the caller.
+Returns the created place with status `PENDING`. `mediaIds` is optional and accepts at most 5 confirmed media owned by the caller. `clientRequestId` is an optional UUID chosen by the client: repeating a request with the same value returns the place it created. An unknown or inactive category returns 422 `CATEGORY_NOT_AVAILABLE`.
 
 If similar published places exist, returns 409:
 ```json
@@ -83,9 +83,9 @@ To continue, resend the same request with:
 ```json
 { "duplicateAcknowledgement": { "candidateIds": ["uuid"], "reason": "Different cafe on the second floor" } }
 ```
-The server repeats the check and returns 409 again if it finds a candidate not listed in `candidateIds`.
+The server repeats the check and returns 409 again if it finds a candidate not listed in `candidateIds`. Candidates are published places within 150 m whose normalized name is similar; the name must match more closely when the category differs.
 ### PATCH `/places/:placeId`
-Only the creator or an authorized moderator/admin. The creator can change any submitted field while the place is `PENDING`. Once it is `PUBLISHED`, a creator request that changes `name`, `address`, `latitude` or `longitude` returns 422 `EDIT_SUGGESTION_REQUIRED`. Creators cannot edit `REJECTED` or `ARCHIVED` places.
+Only the creator or an authorized moderator/admin. The creator can change any submitted field while the place is `PENDING`. Once it is `PUBLISHED`, a creator request that changes `name`, `address`, `latitude` or `longitude` returns 422 `EDIT_SUGGESTION_REQUIRED`. Creators cannot edit `REJECTED` or `ARCHIVED` places. Editing by moderators arrives with the moderation endpoints.
 ### POST `/places/:placeId/edit-suggestions`
 Any authenticated user, for `PUBLISHED` places only. Request, with at least one changed field:
 ```json
@@ -132,12 +132,13 @@ Response:
 ```json
 { "mediaId": "uuid", "uploadUrl": "https://...", "expiresAt": "2026-12-16T10:00:00Z" }
 ```
+`contentType` is `image/jpeg`, `image/png` or `image/webp`; `fileSize` is at most 5 MB. PUT the file to `uploadUrl` with exactly this type and size within 10 minutes.
 ### POST `/media/confirm`
 Request:
 ```json
 { "mediaId": "uuid" }
 ```
-`purpose` is `PLACE_IMAGE`, `REVIEW_IMAGE` or `AVATAR`, and must match where the media is attached. Only confirmed, owned media can be attached to content.
+`purpose` is `PLACE_IMAGE`, `REVIEW_IMAGE` or `AVATAR`, and must match where the media is attached. Only confirmed, owned media can be attached to content, and only once; otherwise the API returns 422 `UPLOAD_NOT_CONFIRMED`. Confirming returns 422 `UPLOAD_NOT_FOUND` if the file is missing and `UPLOAD_INVALID` if it is not a supported image.
 
 ## 8. User
 - GET `/users/me`
