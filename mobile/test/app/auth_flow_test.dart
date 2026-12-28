@@ -47,12 +47,14 @@ void main() {
     tester,
   ) async {
     await start(tester);
-    expect(title('Khám phá'), findsOneWidget);
+    final search = find.widgetWithText(TextField, 'Tìm địa điểm');
+    expect(search.hitTestable(), findsOneWidget);
     for (final tab in ['Đã lưu', 'Đóng góp', 'Cá nhân']) {
       await openTab(tester, tab);
       expect(title('Đăng nhập'), findsOneWidget);
       await tester.tap(find.byTooltip('Về trang khám phá'));
       await tester.pumpAndSettle();
+      expect(search.hitTestable(), findsOneWidget);
     }
   });
 
@@ -63,7 +65,7 @@ void main() {
     await openTab(tester, 'Đã lưu');
     await submit(tester, 'Đăng nhập');
     expect(find.text('Email không hợp lệ'), findsOneWidget);
-    expect(api.requests, isEmpty);
+    expect(api.requests, isNot(contains('POST /api/v1/auth/login')));
 
     await enter(tester, 'Email', FakeApi.email);
     await enter(tester, 'Mật khẩu', 'wrong');

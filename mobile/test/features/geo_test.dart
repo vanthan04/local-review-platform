@@ -14,6 +14,10 @@ void main() {
     const GeoArea area = (north: 1, south: -1, west: 179, east: -179);
     expect(area.width, 2);
     expect(area.height, 2);
+    expect(area.center.longitude.abs(), 180);
+    const GeoArea city = (north: 10.8, south: 10.6, west: 106.6, east: 106.8);
+    expect(city.center.latitude, closeTo(10.7, 1e-9));
+    expect(city.center.longitude, closeTo(106.7, 1e-9));
   });
 
   test('random UUIDs have the version 4 format and differ', () {

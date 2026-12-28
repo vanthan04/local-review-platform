@@ -25,6 +25,110 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navProfile => 'Cá nhân';
 
   @override
+  String get search => 'Tìm địa điểm';
+
+  @override
+  String get clearSearch => 'Xóa nội dung tìm';
+
+  @override
+  String get showList => 'Xem danh sách';
+
+  @override
+  String get showMap => 'Xem bản đồ';
+
+  @override
+  String get allCategories => 'Tất cả';
+
+  @override
+  String get filters => 'Bộ lọc';
+
+  @override
+  String filtersActive(int count) {
+    return 'Bộ lọc, đang dùng $count';
+  }
+
+  @override
+  String get sortBy => 'Sắp xếp danh sách';
+
+  @override
+  String get sortNearest => 'Gần nhất';
+
+  @override
+  String get sortNewest => 'Mới nhất';
+
+  @override
+  String get distance => 'Khoảng cách trong danh sách';
+
+  @override
+  String get anyDistance => 'Mọi nơi';
+
+  @override
+  String withinKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get minRating => 'Đánh giá';
+
+  @override
+  String get anyRating => 'Tất cả';
+
+  @override
+  String ratingFrom(int stars) {
+    return 'Từ $stars ★';
+  }
+
+  @override
+  String get clearFilters => 'Xóa bộ lọc';
+
+  @override
+  String get applyFilters => 'Áp dụng';
+
+  @override
+  String get distanceFromMap => 'Khoảng cách tính từ giữa bản đồ.';
+
+  @override
+  String distanceKm(double km) {
+    final intl.NumberFormat kmNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String kmString = kmNumberFormat.format(km);
+
+    return '$kmString km';
+  }
+
+  @override
+  String distanceM(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String get listEmpty =>
+      'Không tìm thấy địa điểm nào. Hãy thử từ khác, bớt bộ lọc hoặc thêm địa điểm còn thiếu.';
+
+  @override
+  String get mapNoMatch => 'Không có địa điểm phù hợp ở khu vực này.';
+
+  @override
+  String get placeDetails => 'Chi tiết địa điểm';
+
+  @override
+  String get viewDetails => 'Xem chi tiết';
+
+  @override
+  String get viewOnMap => 'Xem trên bản đồ';
+
+  @override
+  String get errorNotFound => 'Nội dung này không còn nữa.';
+
+  @override
+  String photoOf(int number, int total) {
+    return 'Ảnh $number trên $total';
+  }
+
+  @override
   String get mapZoomIn => 'Phóng to bản đồ để xem địa điểm.';
 
   @override

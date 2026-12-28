@@ -1,5 +1,6 @@
 abstract final class AppRoutes {
   static const explore = '/explore';
+  static String place(String id) => '$explore/place/$id';
   static const saved = '/saved';
   static const contribute = '/contribute';
   static const addPlace = '/contribute/add';

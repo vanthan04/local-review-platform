@@ -5,6 +5,7 @@ import '../../../core/network/api_client.dart';
 import '../../map/domain/geo.dart';
 import '../../map/domain/map_marker.dart';
 import '../domain/place.dart';
+import '../domain/place_filters.dart';
 
 class PlacesRepository {
   const PlacesRepository(this._dio);
@@ -21,6 +22,7 @@ class PlacesRepository {
 
   Future<({List<MapMarker> markers, bool truncated})> fetchInArea(
     GeoArea area, {
+    PlaceFilters filters = noFilters,
     CancelToken? cancelToken,
   }) => guardApiCall(() async {
     final response = await _dio.get<Map<String, dynamic>>(
@@ -30,6 +32,7 @@ class PlacesRepository {
         'south': area.south,
         'east': area.east,
         'west': area.west,
+        ..._filterQuery(filters),
       },
       cancelToken: cancelToken,
     );
@@ -52,6 +55,41 @@ class PlacesRepository {
       truncated: response.data!['truncated'] as bool,
     );
   });
+
+  /// Pages of places around [origin]. Pass the last [cursor] for the next one.
+  Future<({List<PlaceSummary> items, String? nextCursor})> fetchList({
+    required GeoPoint origin,
+    PlaceFilters filters = noFilters,
+    PlaceListOptions options = defaultListOptions,
+    String? cursor,
+    CancelToken? cancelToken,
+  }) => guardApiCall(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      'places',
+      queryParameters: {
+        'latitude': origin.latitude,
+        'longitude': origin.longitude,
+        'sort': options.sort.name,
+        if (options.radiusKm case final km?) 'radius': km * 1000,
+        ..._filterQuery(filters),
+        'cursor': ?cursor,
+      },
+      cancelToken: cancelToken,
+    );
+    return (
+      items: [
+        for (final json in response.data!['items'] as List<dynamic>)
+          PlaceSummary.fromJson(json as Map<String, dynamic>),
+      ],
+      nextCursor: response.data!['nextCursor'] as String?,
+    );
+  });
+
+  static Map<String, Object> _filterQuery(PlaceFilters filters) => {
+    if (filters.query.isNotEmpty) 'q': filters.query,
+    'categoryId': ?filters.categoryId,
+    'minRating': ?filters.minRating,
+  };
 
   Future<Place> fetchPlace(String id) => guardApiCall(() async {
     final response = await _dio.get<Map<String, dynamic>>('places/$id');

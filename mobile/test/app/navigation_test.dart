@@ -29,13 +29,17 @@ void main() {
 
   testWidgets('starts on Explore and switches tabs', (tester) async {
     await start(tester);
-    expect(find.widgetWithText(AppBar, 'Khám phá'), findsOneWidget);
+    final search = find.widgetWithText(TextField, 'Tìm địa điểm');
+    expect(search, findsOneWidget);
 
-    for (final label in ['Đã lưu', 'Đóng góp', 'Cá nhân', 'Khám phá']) {
+    for (final label in ['Đã lưu', 'Đóng góp', 'Cá nhân']) {
       await tester.tap(find.widgetWithText(NavigationDestination, label));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, label), findsOneWidget);
     }
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Khám phá'));
+    await tester.pumpAndSettle();
+    expect(search.hitTestable(), findsOneWidget);
   });
 
   testWidgets('fits a small screen with large text', (tester) async {

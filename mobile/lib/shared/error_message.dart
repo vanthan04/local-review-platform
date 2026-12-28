@@ -14,6 +14,7 @@ String errorMessage(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'UPLOAD_NOT_CONFIRMED') => l10n.errorPhotoExpired,
   InvalidPhotoException() ||
   ApiException(code: 'UPLOAD_INVALID') => l10n.errorPhotoInvalid,
+  ApiException(statusCode: 404) => l10n.errorNotFound,
   ApiException(statusCode: 401) => l10n.errorSessionEnded,
   _ => l10n.errorUnexpected,
 };

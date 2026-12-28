@@ -11,4 +11,8 @@ double normalizeLongitude(double value) => (value + 180) % 360 - 180;
 extension GeoAreaSize on GeoArea {
   double get height => north - south;
   double get width => east - west + (west > east ? 360 : 0);
+  GeoPoint get center => (
+    latitude: (north + south) / 2,
+    longitude: normalizeLongitude(west + width / 2),
+  );
 }

@@ -5,6 +5,83 @@
   "navSaved": "Đã lưu",
   "navContribute": "Đóng góp",
   "navProfile": "Cá nhân",
+  "search": "Tìm địa điểm",
+  "clearSearch": "Xóa nội dung tìm",
+  "showList": "Xem danh sách",
+  "showMap": "Xem bản đồ",
+  "allCategories": "Tất cả",
+  "filters": "Bộ lọc",
+  "filtersActive": "Bộ lọc, đang dùng {count}",
+  "@filtersActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortBy": "Sắp xếp danh sách",
+  "sortNearest": "Gần nhất",
+  "sortNewest": "Mới nhất",
+  "distance": "Khoảng cách trong danh sách",
+  "anyDistance": "Mọi nơi",
+  "withinKm": "{km} km",
+  "@withinKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "minRating": "Đánh giá",
+  "anyRating": "Tất cả",
+  "ratingFrom": "Từ {stars} ★",
+  "@ratingFrom": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "clearFilters": "Xóa bộ lọc",
+  "applyFilters": "Áp dụng",
+  "distanceFromMap": "Khoảng cách tính từ giữa bản đồ.",
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "distanceM": "{meters} m",
+  "@distanceM": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "listEmpty": "Không tìm thấy địa điểm nào. Hãy thử từ khác, bớt bộ lọc hoặc thêm địa điểm còn thiếu.",
+  "mapNoMatch": "Không có địa điểm phù hợp ở khu vực này.",
+  "placeDetails": "Chi tiết địa điểm",
+  "viewDetails": "Xem chi tiết",
+  "viewOnMap": "Xem trên bản đồ",
+  "errorNotFound": "Nội dung này không còn nữa.",
+  "photoOf": "Ảnh {number} trên {total}",
+  "@photoOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mapZoomIn": "Phóng to bản đồ để xem địa điểm.",
   "mapTruncated": "Khu vực này có nhiều địa điểm. Phóng to để xem thêm.",
   "mapEmpty": "Chưa có địa điểm nào ở khu vực này.",

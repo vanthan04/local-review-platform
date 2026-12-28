@@ -6,12 +6,19 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/error_message.dart';
 import '../../places/data/places_repository.dart';
 import '../../places/domain/place.dart';
+import '../../places/presentation/place_rating.dart';
 
 /// Shows the selected place at the bottom of the map.
 class PlacePreview extends ConsumerWidget {
-  const PlacePreview({required this.placeId, required this.onClose, super.key});
+  const PlacePreview({
+    required this.placeId,
+    required this.onOpen,
+    required this.onClose,
+    super.key,
+  });
 
   final String placeId;
+  final VoidCallback onOpen;
   final VoidCallback onClose;
 
   @override
@@ -32,7 +39,10 @@ class PlacePreview extends ConsumerWidget {
             children: [
               Expanded(
                 child: switch (place) {
-                  AsyncValue(:final value?) => _Details(place: value),
+                  AsyncValue(:final value?) => _Details(
+                    place: value,
+                    onOpen: onOpen,
+                  ),
                   AsyncValue(:final error?, isLoading: false) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -60,9 +70,10 @@ class PlacePreview extends ConsumerWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.place});
+  const _Details({required this.place, required this.onOpen});
 
   final Place place;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -86,14 +97,17 @@ class _Details extends StatelessWidget {
             ),
           ),
         Text(place.name, style: text.titleMedium),
-        Text(
-          place.reviewCount == 0
-              ? '${place.categoryName} · ${l10n.noReviews}'
-              : '${place.categoryName} · '
-                    '${l10n.rating(place.averageRating, place.reviewCount)}',
-          style: text.bodyMedium,
+        PlaceRating(
+          categoryName: place.categoryName,
+          average: place.averageRating,
+          count: place.reviewCount,
         ),
         Text(place.address, style: text.bodySmall),
+        TextButton(
+          onPressed: onOpen,
+          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+          child: Text(l10n.viewDetails),
+        ),
       ],
     );
   }

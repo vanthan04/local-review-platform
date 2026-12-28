@@ -8,6 +8,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../map/domain/geo.dart';
 import '../../map/domain/map_marker.dart';
 import '../../places/data/places_repository.dart';
+import 'explore_filters.dart';
 
 @immutable
 class ExploreState {
@@ -81,6 +82,11 @@ class ExploreController extends Notifier<ExploreState> {
   @override
   ExploreState build() {
     ref.onDispose(_cancel);
+    ref.listen(filtersProvider, (_, _) {
+      // The selected place may not match any more.
+      select(null);
+      if (state.area != null && !state.tooLarge) retry();
+    });
     return const ExploreState();
   }
 
@@ -113,7 +119,11 @@ class ExploreController extends Notifier<ExploreState> {
     try {
       final result = await ref
           .read(placesRepositoryProvider)
-          .fetchInArea(area, cancelToken: request);
+          .fetchInArea(
+            area,
+            filters: ref.read(filtersProvider),
+            cancelToken: request,
+          );
       if (request.isCancelled) return;
       state = state.copyWith(
         markers: result.markers,

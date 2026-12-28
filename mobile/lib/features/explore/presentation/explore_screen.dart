@@ -1,13 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/routes.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/error_message.dart';
 import '../../map/domain/geo.dart';
 import '../../map/presentation/app_map.dart';
 import '../../map/presentation/my_location_button.dart';
+import '../../places/domain/place_filters.dart';
 import 'explore_controller.dart';
+import 'explore_filters.dart';
+import 'explore_header.dart';
+import 'place_list.dart';
 import 'place_preview.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -20,78 +26,122 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   AppMapController? _map;
   bool _showMyLocation = false;
+  bool _showsList = false;
+
+  Future<void> _openPlace(String id) async {
+    final position = await context.push<GeoPoint>(AppRoutes.place(id));
+    if (position == null || !mounted) return;
+    setState(() => _showsList = false);
+    ref.read(exploreControllerProvider.notifier).select(id);
+    await _map?.moveTo(position, zoom: 16);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final state = ref.watch(exploreControllerProvider);
-    final controller = ref.read(exploreControllerProvider.notifier);
-    return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).navExplore)),
-      body: Stack(
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: Column(
         children: [
-          Positioned.fill(
-            child: AppMap(
-              config: MapViewConfig(
-                initialCamera: (center: hoChiMinhCity, zoom: 13),
-                markers: state.markers,
-                selectedId: state.selectedId,
-                showMyLocation: _showMyLocation,
-                onReady: (map) => _map = map,
-                onAreaChanged: controller.showArea,
-                onMarkerTap: controller.select,
-                onMapTap: () => controller.select(null),
-              ),
-            ),
+          ExploreHeader(
+            showsList: _showsList,
+            onShowList: (list) => setState(() => _showsList = list),
           ),
-          if (state.loading)
-            const Align(
-              alignment: Alignment.topCenter,
-              child: LinearProgressIndicator(),
-            ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: _Notice(state: state, onRetry: controller.retry),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
+          Expanded(
+            // The map keeps its position behind the list.
+            child: IndexedStack(
+              index: _showsList ? 1 : 0,
+              sizing: StackFit.expand,
               children: [
-                Padding(
-                  // Leaves room for the map attribution.
-                  padding: const EdgeInsets.only(
-                    right: AppSpacing.lg,
-                    bottom: AppSpacing.xxl,
-                  ),
-                  child: MyLocationButton(
-                    onLocated: (position) {
-                      setState(() => _showMyLocation = true);
-                      _map?.moveTo(position, zoom: 15);
-                    },
-                  ),
-                ),
-                if (state.selectedId case final id?)
-                  PlacePreview(
-                    placeId: id,
-                    onClose: () => controller.select(null),
-                  ),
+                _buildMap(context),
+                if (_showsList)
+                  PlaceList(onOpen: _openPlace)
+                else
+                  const SizedBox.shrink(),
               ],
             ),
           ),
         ],
       ),
+    ),
+  );
+
+  Widget _buildMap(BuildContext context) {
+    final state = ref.watch(exploreControllerProvider);
+    final controller = ref.read(exploreControllerProvider.notifier);
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: AppMap(
+            config: MapViewConfig(
+              initialCamera: (center: hoChiMinhCity, zoom: 13),
+              markers: state.markers,
+              selectedId: state.selectedId,
+              showMyLocation: _showMyLocation,
+              onReady: (map) => _map = map,
+              onAreaChanged: controller.showArea,
+              onMarkerTap: controller.select,
+              onMapTap: () => controller.select(null),
+            ),
+          ),
+        ),
+        if (state.loading)
+          const Align(
+            alignment: Alignment.topCenter,
+            child: LinearProgressIndicator(),
+          ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: _Notice(
+            state: state,
+            filtered: ref.watch(filtersProvider) != noFilters,
+            onRetry: controller.retry,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Padding(
+                // Leaves room for the map attribution.
+                padding: const EdgeInsets.only(
+                  right: AppSpacing.lg,
+                  bottom: AppSpacing.xxl,
+                ),
+                child: MyLocationButton(
+                  onLocated: (position) {
+                    setState(() => _showMyLocation = true);
+                    _map?.moveTo(position, zoom: 15);
+                  },
+                ),
+              ),
+              if (state.selectedId case final id?)
+                PlacePreview(
+                  placeId: id,
+                  onOpen: () => _openPlace(id),
+                  onClose: () => controller.select(null),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
 /// Explains why the map shows few or no places.
 class _Notice extends StatelessWidget {
-  const _Notice({required this.state, required this.onRetry});
+  const _Notice({
+    required this.state,
+    required this.filtered,
+    required this.onRetry,
+  });
 
   final ExploreState state;
+  final bool filtered;
   final VoidCallback onRetry;
 
   @override
@@ -102,7 +152,8 @@ class _Notice extends StatelessWidget {
       _ when error != null => errorMessage(l10n, error),
       ExploreState(tooLarge: true) => l10n.mapZoomIn,
       ExploreState(truncated: true) => l10n.mapTruncated,
-      ExploreState(loaded: true, markers: []) => l10n.mapEmpty,
+      ExploreState(loaded: true, markers: []) =>
+        filtered ? l10n.mapNoMatch : l10n.mapEmpty,
       _ => null,
     };
     if (message == null) return const SizedBox.shrink();

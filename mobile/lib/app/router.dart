@@ -11,6 +11,7 @@ import '../features/explore/presentation/explore_screen.dart';
 import '../features/favorites/presentation/saved_screen.dart';
 import '../features/places/presentation/add_place_screen.dart';
 import '../features/places/presentation/contribute_screen.dart';
+import '../features/places/presentation/place_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import 'app_shell.dart';
@@ -58,6 +59,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.explore,
                 builder: (context, state) => const ExploreScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'place/:id',
+                    builder: (context, state) =>
+                        PlaceScreen(placeId: state.pathParameters['id']!),
+                  ),
+                ],
               ),
             ],
           ),

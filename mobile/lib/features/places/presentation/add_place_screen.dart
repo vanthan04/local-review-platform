@@ -193,12 +193,7 @@ class _PositionField extends ConsumerWidget {
   ) async {
     // Starts where the user was looking on the Explore map.
     final area = ref.read(exploreControllerProvider).area;
-    final start = area == null || area.west > area.east
-        ? hoChiMinhCity
-        : (
-            latitude: (area.north + area.south) / 2,
-            longitude: (area.east + area.west) / 2,
-          );
+    final start = area?.center ?? hoChiMinhCity;
     final chosen = field.value;
     final position = await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<GeoPoint>(

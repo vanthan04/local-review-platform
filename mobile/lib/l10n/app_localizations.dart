@@ -121,6 +121,174 @@ abstract class AppLocalizations {
   /// **'Cá nhân'**
   String get navProfile;
 
+  /// No description provided for @search.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm địa điểm'**
+  String get search;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa nội dung tìm'**
+  String get clearSearch;
+
+  /// No description provided for @showList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem danh sách'**
+  String get showList;
+
+  /// No description provided for @showMap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bản đồ'**
+  String get showMap;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get allCategories;
+
+  /// No description provided for @filters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc'**
+  String get filters;
+
+  /// No description provided for @filtersActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc, đang dùng {count}'**
+  String filtersActive(int count);
+
+  /// No description provided for @sortBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp danh sách'**
+  String get sortBy;
+
+  /// No description provided for @sortNearest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần nhất'**
+  String get sortNearest;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất'**
+  String get sortNewest;
+
+  /// No description provided for @distance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng cách trong danh sách'**
+  String get distance;
+
+  /// No description provided for @anyDistance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi nơi'**
+  String get anyDistance;
+
+  /// No description provided for @withinKm.
+  ///
+  /// In vi, this message translates to:
+  /// **'{km} km'**
+  String withinKm(int km);
+
+  /// No description provided for @minRating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá'**
+  String get minRating;
+
+  /// No description provided for @anyRating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get anyRating;
+
+  /// No description provided for @ratingFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {stars} ★'**
+  String ratingFrom(int stars);
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa bộ lọc'**
+  String get clearFilters;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get applyFilters;
+
+  /// No description provided for @distanceFromMap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng cách tính từ giữa bản đồ.'**
+  String get distanceFromMap;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In vi, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(double km);
+
+  /// No description provided for @distanceM.
+  ///
+  /// In vi, this message translates to:
+  /// **'{meters} m'**
+  String distanceM(int meters);
+
+  /// No description provided for @listEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy địa điểm nào. Hãy thử từ khác, bớt bộ lọc hoặc thêm địa điểm còn thiếu.'**
+  String get listEmpty;
+
+  /// No description provided for @mapNoMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có địa điểm phù hợp ở khu vực này.'**
+  String get mapNoMatch;
+
+  /// No description provided for @placeDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết địa điểm'**
+  String get placeDetails;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chi tiết'**
+  String get viewDetails;
+
+  /// No description provided for @viewOnMap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trên bản đồ'**
+  String get viewOnMap;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung này không còn nữa.'**
+  String get errorNotFound;
+
+  /// No description provided for @photoOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh {number} trên {total}'**
+  String photoOf(int number, int total);
+
   /// No description provided for @mapZoomIn.
   ///
   /// In vi, this message translates to:

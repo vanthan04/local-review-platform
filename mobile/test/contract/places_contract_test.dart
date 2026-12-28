@@ -9,6 +9,7 @@ import 'package:local_review_map/features/map/domain/geo.dart';
 import 'package:local_review_map/features/media/data/media_repository.dart';
 import 'package:local_review_map/features/places/data/places_repository.dart';
 import 'package:local_review_map/features/places/domain/place.dart';
+import 'package:local_review_map/features/places/domain/place_filters.dart';
 
 import '../support/fakes.dart';
 
@@ -67,8 +68,20 @@ void main() {
       east: 106.75,
       west: 106.65,
     ));
-    // Not approved yet, so it must not be on the map.
+    // Not approved yet, so it must not be on the map or in the list.
     expect(map.markers.map((m) => m.id), isNot(contains(first.placeId)));
+    for (final sort in PlaceSort.values) {
+      final list = await places.fetchList(
+        origin: hoChiMinhCity,
+        filters: (
+          query: 'địa điểm kiểm',
+          categoryId: categories.first.id,
+          minRating: null,
+        ),
+        options: (sort: sort, radiusKm: 10),
+      );
+      expect(list.items.map((p) => p.id), isNot(contains(first.placeId)));
+    }
 
     final avatar = await media.upload(pngBytes, MediaPurpose.avatar);
     await auth.updateProfile(

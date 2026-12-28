@@ -55,6 +55,10 @@ class FakeApi implements HttpClientAdapter {
   List<Map<String, dynamic>> mapPlaces = [];
   bool mapTruncated = false;
   final mapQueries = <Map<String, String>>[];
+
+  /// The list, one page after another.
+  List<List<Map<String, dynamic>>> listPages = [[]];
+  final listQueries = <Map<String, String>>[];
   final submittedPlaces = <Map<String, dynamic>>[];
   final uploadHeaders = <Map<String, dynamic>>[];
   int _media = 0;
@@ -144,6 +148,19 @@ class FakeApi implements HttpClientAdapter {
       case 'GET /api/v1/places/map':
         mapQueries.add(options.uri.queryParameters);
         return (200, {'items': mapPlaces, 'truncated': mapTruncated});
+      case 'GET /api/v1/places':
+        final query = options.uri.queryParameters;
+        listQueries.add(query);
+        final page = int.parse(query['cursor'] ?? '0');
+        return (
+          200,
+          {
+            'items': listPages[page],
+            'nextCursor': page + 1 < listPages.length ? '${page + 1}' : null,
+          },
+        );
+      case 'GET /api/v1/places/gone':
+        return _error(404, 'RESOURCE_NOT_FOUND');
       case 'GET /api/v1/places/a':
         return (
           200,
@@ -155,6 +172,9 @@ class FakeApi implements HttpClientAdapter {
             'averageRating': 4.5,
             'reviewCount': 12,
             'images': <Object>[],
+            'latitude': 10.77,
+            'longitude': 106.7,
+            'description': 'Yên tĩnh, có chỗ để xe.',
           },
         );
       case 'GET /api/v1/categories':

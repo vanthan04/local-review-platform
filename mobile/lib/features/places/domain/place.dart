@@ -23,6 +23,8 @@ class Place {
     required this.averageRating,
     required this.reviewCount,
     required this.imageUrls,
+    required this.position,
+    this.description,
   });
 
   factory Place.fromJson(Map<String, dynamic> json) => Place(
@@ -36,6 +38,11 @@ class Place {
       for (final image in json['images'] as List<dynamic>)
         (image as Map<String, dynamic>)['url'] as String,
     ],
+    position: (
+      latitude: (json['latitude'] as num).toDouble(),
+      longitude: (json['longitude'] as num).toDouble(),
+    ),
+    description: json['description'] as String?,
   );
 
   final String id;
@@ -47,6 +54,45 @@ class Place {
 
   /// Work for a limited time.
   final List<String> imageUrls;
+  final GeoPoint position;
+  final String? description;
+}
+
+/// A place in a list of results.
+@immutable
+class PlaceSummary {
+  const PlaceSummary({
+    required this.id,
+    required this.name,
+    required this.address,
+    required this.categoryName,
+    required this.averageRating,
+    required this.reviewCount,
+    required this.distanceMeters,
+    this.thumbnailUrl,
+  });
+
+  factory PlaceSummary.fromJson(Map<String, dynamic> json) => PlaceSummary(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    address: json['address'] as String,
+    categoryName: (json['category'] as Map<String, dynamic>)['name'] as String,
+    averageRating: (json['averageRating'] as num).toDouble(),
+    reviewCount: json['reviewCount'] as int,
+    distanceMeters: json['distanceMeters'] as int,
+    thumbnailUrl: json['thumbnailUrl'] as String?,
+  );
+
+  final String id;
+  final String name;
+  final String address;
+  final String categoryName;
+  final double averageRating;
+  final int reviewCount;
+  final int distanceMeters;
+
+  /// Works for a limited time.
+  final String? thumbnailUrl;
 }
 
 /// What a user submits as a new place.
