@@ -61,11 +61,19 @@ Returns active categories sorted by `sortOrder`.
 
 ## 4. Places
 ### GET `/places`
-Query: `page`, `limit`, `categoryId`, `q`, `sort`.
-### GET `/places/nearby`
-Query: `latitude`, `longitude`, `radius` (meters, default 2000, at most 20000), `categoryId`, `minRating`, `limit` (default 20, at most 50), `cursor`. Public. Returns published places as `{ "items": [...], "nextCursor": "..." }`, ordered by distance; each item has `distanceMeters`. `nextCursor` is null on the last page.
+Lists published places around a position. Public. This replaced GET `/places/nearby` in week 5.
+
+Query:
+- `latitude`, `longitude`: required; distances are measured from here.
+- `radius`: meters, at most 20000. Everywhere when left out.
+- `q`: at most 100 characters. Every word must start a word of the name or address; accents, case and punctuation do not matter. Words after the tenth are ignored.
+- `categoryId`, `minRating`.
+- `sort`: `nearest` (default) or `newest`.
+- `limit` (default 20, at most 50) and `cursor`, with the same other values as the previous page.
+
+Returns `{ "items": [...], "nextCursor": "..." }`. Each item has `id`, `name`, `address`, `latitude`, `longitude`, `category`, `averageRating`, `reviewCount`, `distanceMeters` and `thumbnailUrl` (the first image, expiring, or null). `nextCursor` is null on the last page.
 ### GET `/places/map`
-Query: `north`, `south`, `east`, `west`, optional `categoryId`, `limit` (default and maximum 300). Public. Returns published places as `{ "items": [{ "id", "name", "latitude", "longitude" }], "truncated": false }`. When there are too many, the most reviewed places are returned and `truncated` is true. `west` is greater than `east` when the area crosses the 180th meridian. An area over 5 degrees high or wide returns 422 `LOCATION_QUERY_INVALID`.
+Query: `north`, `south`, `east`, `west`, optional `q`, `categoryId`, `minRating` as in GET `/places`, `limit` (default and maximum 300). Public. Returns published places as `{ "items": [{ "id", "name", "latitude", "longitude" }], "truncated": false }`. When there are too many, the most reviewed places are returned and `truncated` is true. `west` is greater than `east` when the area crosses the 180th meridian. An area over 5 degrees high or wide returns 422 `LOCATION_QUERY_INVALID`.
 ### GET `/places/:placeId`
 Returns place details, images with expiring URLs, and rating summary. Unpublished places return 404, except to their creator and to moderators.
 ### POST `/places`

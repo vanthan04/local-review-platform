@@ -36,6 +36,7 @@ Estimated plan: 10 weeks for one primary developer. Adjust based on experience, 
 ## Week 5 — Search and discovery
 - Search, category filters and sorting.
 - List/map toggle.
+- Simple place detail page with photos, description and address; reviews join it in week 6.
 - Loading, empty and error states.
 **Exit:** user can discover places by query, category and location.
 

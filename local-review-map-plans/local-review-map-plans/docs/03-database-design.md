@@ -177,6 +177,7 @@ Required, append-only audit log. The application never updates or deletes rows.
 - Index refresh sessions by `userId` and `familyId`.
 - Index media by `(status, expiresAt)` for orphan cleanup. The API deletes expired, unattached media every hour.
 - Index `Place` by `(latitude, longitude)` for viewport queries.
+- Trigram index on `place_search_text(normalized_name, address)` for text search. The function and index exist only in the SQL migration.
 - Index moderation actions by `(targetType, targetId, createdAt)` and `(actorId, createdAt)`.
 
 ## 5. Geospatial query requirements

@@ -34,8 +34,8 @@ import {
 import {
   MapPlacesDto,
   MapQueryDto,
-  NearbyPlacesDto,
-  NearbyQueryDto,
+  PlacesQueryDto,
+  PlaceSummariesDto,
 } from './dto/search.dto.js';
 import { PlacesSearchService } from './places-search.service.js';
 import { PlacesService } from './places.service.js';
@@ -57,11 +57,11 @@ export class PlacesController {
     return this.search.inViewport(query);
   }
 
-  @Get('nearby')
+  @Get()
   @Public()
-  @ApiOkResponse({ type: NearbyPlacesDto })
-  nearby(@Query() query: NearbyQueryDto): Promise<NearbyPlacesDto> {
-    return this.search.nearby(query);
+  @ApiOkResponse({ type: PlaceSummariesDto })
+  list(@Query() query: PlacesQueryDto): Promise<PlaceSummariesDto> {
+    return this.search.list(query);
   }
 
   @Post()
