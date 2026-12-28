@@ -1,0 +1,187 @@
+# 06 — API Contract
+
+Base URL: `/api/v1`
+
+## 1. Conventions
+- JSON request/response.
+- UUID identifiers.
+- ISO 8601 UTC timestamps.
+- Bearer access token for protected endpoints.
+- `limit` capped (for example, maximum 50).
+- Coordinates are decimal degrees; `radius` is meters.
+- Return consistent errors: `{ "statusCode": 400, "code": "VALIDATION_ERROR", "message": "...", "requestId": "..." }`.
+
+## 2. Authentication
+### POST `/auth/register`
+Request:
+```json
+{ "email": "user@example.com", "password": "StrongPassword1!", "username": "local_explorer", "displayName": "Local Explorer" }
+```
+Returns 201 with the same shape as login. Passwords have 8–128 characters. Usernames are stored in lower case and match `^[a-z0-9_]{3,30}$`. Returns 409 `EMAIL_ALREADY_USED` or `USERNAME_ALREADY_USED`.
+### POST `/auth/login`
+Request:
+```json
+{ "email": "user@example.com", "password": "StrongPassword1!" }
+```
+Response (representative):
+```json
+{ "accessToken": "...", "refreshToken": "...", "user": { "id": "uuid", "email": "user@example.com", "username": "local_explorer", "displayName": "Local Explorer", "bio": null, "role": "USER", "createdAt": "2026-12-28T00:00:00Z" } }
+```
+`user` has the same shape as `GET /users/me`. Returns 401 `INVALID_CREDENTIALS`. Access tokens last 15 minutes and refresh tokens 30 days.
+### POST `/auth/google`
+Available only when Google OAuth is configured. Request:
+```json
+{ "idToken": "..." }
+```
+Returns the same shape as login, creating an account on first sign-in. Returns 409 `ACCOUNT_EXISTS` if the email already belongs to a password account; the user signs in with their password instead.
+### POST `/auth/forgot-password`
+Request:
+```json
+{ "email": "user@example.com" }
+```
+Always returns 202 with the same body, whether or not the account exists. The email contains a single-use code, valid for 30 minutes, that the user enters in the app.
+### POST `/auth/reset-password`
+Request:
+```json
+{ "token": "...", "newPassword": "StrongPassword2!" }
+```
+Returns 204 and revokes all existing sessions. Returns 422 `RESET_TOKEN_INVALID` if the token is invalid, used or expired.
+### POST `/auth/refresh`
+Request:
+```json
+{ "refreshToken": "..." }
+```
+Returns a new `accessToken` and `refreshToken`. Each refresh token works once: reusing one revokes the whole session, and returns 401 `REFRESH_TOKEN_INVALID`.
+### POST `/auth/logout`
+Send the `refreshToken` in the body; no access token is needed. Revokes that session and returns 204, also for an unknown token.
+
+## 3. Categories
+### GET `/categories`
+Returns active categories sorted by `sortOrder`.
+
+## 4. Places
+### GET `/places`
+Query: `page`, `limit`, `categoryId`, `q`, `sort`.
+### GET `/places/nearby`
+Query: `latitude`, `longitude`, `radius`, `categoryId`, `minRating`, `limit`, `cursor`.
+### GET `/places/map`
+Query: `north`, `south`, `east`, `west`, optional `categoryId`, `limit`.
+### GET `/places/:placeId`
+Returns place details, image metadata and rating summary.
+### POST `/places`
+Request:
+```json
+{ "name": "Example Cafe", "categoryId": "uuid", "description": "A quiet cafe", "address": "District 1, Ho Chi Minh City", "latitude": 10.7769, "longitude": 106.7009, "mediaIds": [] }
+```
+Returns the created place with status `PENDING`. `mediaIds` is optional and accepts only confirmed media owned by the caller.
+
+If similar published places exist, returns 409:
+```json
+{ "statusCode": 409, "code": "PLACE_POSSIBLE_DUPLICATE", "message": "...", "candidates": [{ "id": "uuid", "name": "Example Cafe", "address": "...", "distanceMeters": 18 }], "requestId": "..." }
+```
+To continue, resend the same request with:
+```json
+{ "duplicateAcknowledgement": { "candidateIds": ["uuid"], "reason": "Different cafe on the second floor" } }
+```
+The server repeats the check and returns 409 again if it finds a candidate not listed in `candidateIds`.
+### PATCH `/places/:placeId`
+Only the creator or an authorized moderator/admin. The creator can change any submitted field while the place is `PENDING`. Once it is `PUBLISHED`, a creator request that changes `name`, `address`, `latitude` or `longitude` returns 422 `EDIT_SUGGESTION_REQUIRED`. Creators cannot edit `REJECTED` or `ARCHIVED` places.
+### POST `/places/:placeId/edit-suggestions`
+Any authenticated user, for `PUBLISHED` places only. Request, with at least one changed field:
+```json
+{ "changes": { "name": "Example Cafe & Books" }, "note": "The sign changed last month" }
+```
+`changes` accepts `name`, `address`, `latitude` and `longitude`; coordinates must be sent together. Returns 201 with the suggestion and status `PENDING`.
+### POST `/places/:placeId/report`
+Request:
+```json
+{ "reason": "INCORRECT_INFORMATION", "description": "The location pin is inaccurate" }
+```
+
+## 5. Reviews
+### GET `/places/:placeId/reviews`
+Query: `page`, `limit`, `sort` (`newest`, `highest`, `lowest`).
+### POST `/places/:placeId/reviews`
+Request:
+```json
+{ "rating": 5, "content": "Friendly staff and a comfortable space.", "mediaIds": [] }
+```
+`rating` is required; `content` and `mediaIds` are optional. Returns 403 `SELF_REVIEW_NOT_ALLOWED` if the caller created the place, and 409 `REVIEW_ALREADY_EXISTS` if they already have an active review or a moderator hid or removed their earlier one.
+### PATCH `/reviews/:reviewId`
+Only the review author. Returns 403 if the review is `HIDDEN` or `REMOVED`. Moderators use the moderation endpoint in section 9.
+### DELETE `/reviews/:reviewId`
+Only the review author. Soft-deletes the review by setting `deletedAt`.
+### POST `/reviews/:reviewId/report`
+Request:
+```json
+{ "reason": "SPAM", "description": "Repeated promotional content" }
+```
+
+## 6. Favorites
+- POST `/places/:placeId/favorite`
+- DELETE `/places/:placeId/favorite`
+- GET `/users/me/favorites?page=1&limit=20`
+
+## 7. Media
+### POST `/media/presigned-url`
+Request:
+```json
+{ "fileName": "place.jpg", "contentType": "image/jpeg", "fileSize": 1200000, "purpose": "PLACE_IMAGE" }
+```
+Response:
+```json
+{ "mediaId": "uuid", "uploadUrl": "https://...", "expiresAt": "2026-12-16T10:00:00Z" }
+```
+### POST `/media/confirm`
+Request:
+```json
+{ "mediaId": "uuid" }
+```
+`purpose` is `PLACE_IMAGE`, `REVIEW_IMAGE` or `AVATAR`, and must match where the media is attached. Only confirmed, owned media can be attached to content.
+
+## 8. User
+- GET `/users/me`
+- PATCH `/users/me`
+- DELETE `/users/me`
+- GET `/users/:userId/places`
+- GET `/users/:userId/reviews`
+
+### PATCH `/users/me`
+All fields are optional. Request:
+```json
+{ "displayName": "Local Explorer", "bio": "Coffee and quiet places", "avatarMediaId": "uuid" }
+```
+`avatarMediaId` must be confirmed, owned media with purpose `AVATAR`. Send `null` to remove the avatar.
+
+### DELETE `/users/me`
+Requires re-authentication with the current password, or a fresh Google `idToken` for Google-only accounts. Request:
+```json
+{ "password": "StrongPassword1!" }
+```
+Returns 204. Effects are defined in `11-business-rules.md` section 9.
+
+## 9. Moderation
+Moderator/admin endpoints should be defined separately and guarded by role/permission:
+- GET `/moderation/places?status=PENDING`
+- PATCH `/moderation/places/:placeId/status`
+- GET `/moderation/edit-suggestions?status=PENDING`
+- PATCH `/moderation/edit-suggestions/:suggestionId` (approve or reject; a reason is required to reject)
+- GET `/moderation/reports?status=OPEN`
+- PATCH `/moderation/reports/:reportId`
+- PATCH `/moderation/reviews/:reviewId/status`
+- GET `/moderation/actions?targetType=REVIEW&targetId=uuid` (admin only, paginated, read-only)
+
+### PATCH `/moderation/reviews/:reviewId/status`
+Request:
+```json
+{ "status": "HIDDEN", "reason": "Contains a private phone number" }
+```
+`status` is `PUBLISHED`, `HIDDEN` or `REMOVED`; `reason` is required. Returns 409 `INVALID_STATUS_TRANSITION` if the transition is not allowed by `11-business-rules.md` section 5.
+
+Every moderation write records a `ModerationAction`.
+
+## 10. Contract rules
+- Final DTOs and response shapes must be reflected in Swagger.
+- Do not expose storage secrets or permanent private object URLs.
+- Do not accept actor user IDs from client payloads.
+- Return 401 for unauthenticated, 403 for unauthorized, 404 for inaccessible/missing resources where appropriate, 409 for uniqueness/duplicate conflicts, 422 for semantically invalid submissions.
