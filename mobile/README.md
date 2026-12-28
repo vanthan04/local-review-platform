@@ -7,7 +7,7 @@ flutter pub get
 flutter run --dart-define-from-file=config/dev.json
 ```
 
-`config/dev.json` points to `10.0.2.2`, which is the host machine as seen from the Android emulator. On a physical device, run `adb reverse tcp:3000 tcp:3000` and pass `--dart-define=API_BASE_URL=http://localhost:3000/api/v1` instead.
+`config/dev.json` points to `10.0.2.2`, which is the host machine as seen from the Android emulator. Photos also need the API to run with `S3_PUBLIC_ENDPOINT=http://10.0.2.2:8333`: see the root README. On a physical device, run `adb reverse tcp:3000 tcp:3000` and `adb reverse tcp:8333 tcp:8333`, then pass `--dart-define=API_BASE_URL=http://localhost:3000/api/v1` instead.
 
 | Command | Purpose |
 |---|---|
@@ -22,9 +22,10 @@ docker build -f Dockerfile.test -t local-review-map-mobile-test .
 docker run --rm local-review-map-mobile-test
 ```
 
-With the API running, this checks the app's data layer against it:
+With the API running, this checks the app's data layer against it. The containers reach the photo storage under another name, so start the API for them first, and run `docker compose up -d --wait backend` afterwards to restore the default:
 
 ```sh
+S3_PUBLIC_ENDPOINT=http://storage:8333 docker compose up -d --wait backend
 docker run --rm --network local-review-map_default local-review-map-mobile-test \
   flutter test test/contract \
   --dart-define=CONTRACT_API_URL=http://backend:3000/api/v1 \

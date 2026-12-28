@@ -3,10 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_spacing.dart';
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({required this.icon, required this.message, super.key});
+  const EmptyState({
+    required this.icon,
+    required this.message,
+    this.action,
+    super.key,
+  });
 
   final IconData icon;
   final String message;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +30,10 @@ class EmptyState extends StatelessWidget {
               style: theme.textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
+            if (action case final action?) ...[
+              const SizedBox(height: AppSpacing.xl),
+              action,
+            ],
           ],
         ),
       ),

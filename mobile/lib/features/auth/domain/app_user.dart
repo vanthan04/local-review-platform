@@ -8,6 +8,7 @@ class AppUser {
     required this.username,
     required this.displayName,
     this.bio,
+    this.avatarUrl,
   });
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
@@ -16,6 +17,7 @@ class AppUser {
     username: json['username'] as String,
     displayName: json['displayName'] as String,
     bio: json['bio'] as String?,
+    avatarUrl: json['avatarUrl'] as String?,
   );
 
   final String id;
@@ -23,4 +25,7 @@ class AppUser {
   final String username;
   final String displayName;
   final String? bio;
+
+  /// Works for a limited time.
+  final String? avatarUrl;
 }

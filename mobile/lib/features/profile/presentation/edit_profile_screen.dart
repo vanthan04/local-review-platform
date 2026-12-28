@@ -3,12 +3,18 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
+import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/submit_form.dart';
+import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/app_user.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../auth/presentation/auth_gate.dart';
 import '../../auth/presentation/validators.dart';
+import '../../media/data/media_repository.dart';
+import '../../media/presentation/photo_uploads.dart';
+import '../../media/presentation/photos_field.dart';
+import 'user_avatar.dart';
 
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
@@ -32,21 +38,33 @@ class _EditProfileFormState extends ConsumerState<_EditProfileForm> {
     text: widget.user.displayName,
   );
   late final _bio = TextEditingController(text: widget.user.bio);
+  late final _avatar = PhotoUploads(
+    ref.read(mediaRepositoryProvider),
+    purpose: MediaPurpose.avatar,
+    limit: 1,
+  );
+  bool _removeAvatar = false;
 
   @override
   void dispose() {
     _displayName.dispose();
     _bio.dispose();
+    _avatar.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final bio = _bio.text.trim();
+    final AvatarChange? avatar = switch (_avatar.mediaIds) {
+      [final mediaId] => (mediaId: mediaId),
+      _ => _removeAvatar ? (mediaId: null) : null,
+    };
     await ref
         .read(authControllerProvider.notifier)
         .updateProfile(
           displayName: _displayName.text.trim(),
           bio: bio.isEmpty ? null : bio,
+          avatar: avatar,
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -63,6 +81,20 @@ class _EditProfileFormState extends ConsumerState<_EditProfileForm> {
       submitLabel: l10n.save,
       onSubmit: _save,
       fields: [
+        if (widget.user.avatarUrl != null && !_removeAvatar)
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              UserAvatar(user: widget.user),
+              Flexible(
+                child: TextButton(
+                  onPressed: () => setState(() => _removeAvatar = true),
+                  child: Text(l10n.removeAvatar),
+                ),
+              ),
+            ],
+          ),
+        PhotosField(uploads: _avatar, addLabel: l10n.chooseAvatar),
         TextFormField(
           controller: _displayName,
           validator: Validators(l10n).required,

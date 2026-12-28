@@ -37,6 +37,19 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
+/// Client for signed storage URLs. It must never send an access token.
+final uploadDioProvider = Provider<Dio>((ref) {
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 10),
+      sendTimeout: const Duration(minutes: 2),
+      receiveTimeout: const Duration(seconds: 30),
+    ),
+  );
+  ref.onDispose(dio.close);
+  return dio;
+});
+
 /// Runs an API call and converts Dio failures to [AppException].
 Future<T> guardApiCall<T>(Future<T> Function() call) async {
   try {

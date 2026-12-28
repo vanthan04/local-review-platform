@@ -2,6 +2,7 @@ abstract final class AppRoutes {
   static const explore = '/explore';
   static const saved = '/saved';
   static const contribute = '/contribute';
+  static const addPlace = '/contribute/add';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
   static const login = '/login';

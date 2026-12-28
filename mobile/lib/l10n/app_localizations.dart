@@ -133,11 +133,161 @@ abstract class AppLocalizations {
   /// **'Các địa điểm bạn lưu sẽ xuất hiện ở đây.'**
   String get savedPlaceholder;
 
-  /// No description provided for @contributePlaceholder.
+  /// No description provided for @contributeIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn sẽ thêm địa điểm mới từ đây.'**
-  String get contributePlaceholder;
+  /// **'Biết một nơi hay mà bản đồ chưa có? Hãy thêm để mọi người cùng khám phá.'**
+  String get contributeIntro;
+
+  /// No description provided for @addPlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm địa điểm'**
+  String get addPlace;
+
+  /// No description provided for @placeName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên địa điểm'**
+  String get placeName;
+
+  /// No description provided for @category.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get category;
+
+  /// No description provided for @address.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ'**
+  String get address;
+
+  /// No description provided for @coordinates.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tọa độ'**
+  String get coordinates;
+
+  /// No description provided for @coordinatesHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong ứng dụng bản đồ, nhấn giữ vào địa điểm rồi sao chép cặp số vĩ độ, kinh độ.'**
+  String get coordinatesHelp;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả (không bắt buộc)'**
+  String get descriptionOptional;
+
+  /// No description provided for @addPhotos.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh'**
+  String get addPhotos;
+
+  /// No description provided for @photosHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {count} ảnh. Chỉ dùng ảnh bạn có quyền chia sẻ.'**
+  String photosHelp(int count);
+
+  /// No description provided for @photosUploading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải ảnh lên. Hãy đợi một chút.'**
+  String get photosUploading;
+
+  /// No description provided for @photosFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có ảnh chưa tải lên được. Hãy thử lại hoặc bỏ ảnh đó.'**
+  String get photosFailed;
+
+  /// No description provided for @photoRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải lại ảnh'**
+  String get photoRetry;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ ảnh'**
+  String get photoRemove;
+
+  /// No description provided for @chooseAvatar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh đại diện mới'**
+  String get chooseAvatar;
+
+  /// No description provided for @removeAvatar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa ảnh đại diện'**
+  String get removeAvatar;
+
+  /// No description provided for @submitPlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi địa điểm'**
+  String get submitPlace;
+
+  /// No description provided for @placeSubmittedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi'**
+  String get placeSubmittedTitle;
+
+  /// No description provided for @placeSubmitted.
+  ///
+  /// In vi, this message translates to:
+  /// **'“{name}” đang chờ duyệt. Mọi người sẽ thấy địa điểm này sau khi được duyệt.'**
+  String placeSubmitted(String name);
+
+  /// No description provided for @done.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get done;
+
+  /// No description provided for @duplicateTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thể đã có địa điểm này'**
+  String get duplicateTitle;
+
+  /// No description provided for @duplicateIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần đó đã có địa điểm tương tự:'**
+  String get duplicateIntro;
+
+  /// No description provided for @distanceMeters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách {meters} m'**
+  String distanceMeters(int meters);
+
+  /// No description provided for @duplicateReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm của bạn khác thế nào?'**
+  String get duplicateReason;
+
+  /// No description provided for @duplicateCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gửi'**
+  String get duplicateCancel;
+
+  /// No description provided for @duplicateContinue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn gửi'**
+  String get duplicateContinue;
 
   /// No description provided for @login.
   ///
@@ -318,6 +468,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dùng 3–30 ký tự: chữ không dấu, số hoặc dấu gạch dưới'**
   String get fieldUsernameInvalid;
+
+  /// No description provided for @fieldPlaceNameShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên cần ít nhất 2 ký tự'**
+  String get fieldPlaceNameShort;
+
+  /// No description provided for @fieldAddressShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ cần ít nhất 5 ký tự'**
+  String get fieldAddressShort;
+
+  /// No description provided for @fieldReasonShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy viết ít nhất 5 ký tự'**
+  String get fieldReasonShort;
+
+  /// No description provided for @fieldCoordinatesInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập vĩ độ và kinh độ, ví dụ 10.7769, 106.7009'**
+  String get fieldCoordinatesInvalid;
+
+  /// No description provided for @errorCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục này không còn dùng được. Hãy chọn danh mục khác.'**
+  String get errorCategory;
+
+  /// No description provided for @errorPhotoInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh phải là JPEG, PNG hoặc WebP và không quá 5 MB.'**
+  String get errorPhotoInvalid;
+
+  /// No description provided for @errorPhotoExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh không còn dùng được. Hãy bỏ ảnh và chọn lại.'**
+  String get errorPhotoExpired;
 
   /// No description provided for @errorNetwork.
   ///

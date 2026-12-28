@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_review_map/core/config/app_config.dart';
 import 'package:local_review_map/core/network/api_client.dart';
 import 'package:local_review_map/core/storage/token_store.dart';
+import 'package:local_review_map/features/media/data/photo_picker.dart';
 
 class FakeSecureStorage implements SecureStorage {
   final values = <String, String>{};
@@ -20,7 +21,21 @@ class FakeSecureStorage implements SecureStorage {
   Future<void> delete(String key) async => values.remove(key);
 }
 
-/// Behaves like the auth endpoints of the API, for a single account.
+/// A valid PNG with a single pixel.
+final Uint8List pngBytes = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+  '60e6kgAAAABJRU5ErkJggg==',
+);
+
+class FakePhotoPicker implements PhotoPicker {
+  List<Uint8List> photos = [];
+
+  @override
+  Future<List<Uint8List>> pick({required int limit}) async =>
+      photos.take(limit).toList();
+}
+
+/// Behaves like the API and its photo storage, for a single account.
 class FakeApi implements HttpClientAdapter {
   static const email = 'lan@example.com';
 
@@ -28,6 +43,14 @@ class FakeApi implements HttpClientAdapter {
   String resetCode = 'code-1';
   bool offline = false;
   int refreshCount = 0;
+  bool storageFails = false;
+  bool categoriesFail = false;
+
+  /// Existing places that the next submission has to acknowledge.
+  List<Map<String, dynamic>> duplicates = [];
+  final submittedPlaces = <Map<String, dynamic>>[];
+  final uploadHeaders = <Map<String, dynamic>>[];
+  int _media = 0;
   final requests = <String>[];
   Map<String, dynamic> user = {
     'id': 'user-1',
@@ -67,7 +90,9 @@ class FakeApi implements HttpClientAdapter {
         reason: 'offline',
       );
     }
-    final (status, body) = _answer(route, options);
+    final (status, body) = options.uri.host == 'storage.test'
+        ? _store(options)
+        : _answer(route, options);
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
       status,
@@ -75,6 +100,11 @@ class FakeApi implements HttpClientAdapter {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
     );
+  }
+
+  (int, Object?) _store(RequestOptions options) {
+    uploadHeaders.add(options.headers);
+    return storageFails ? (503, null) : (200, null);
   }
 
   (int, Object?) _answer(String route, RequestOptions options) {
@@ -104,12 +134,50 @@ class FakeApi implements HttpClientAdapter {
         }
         password = data['newPassword'] as String;
         return (204, null);
+      case 'GET /api/v1/categories':
+        if (categoriesFail) return _error(503, 'SERVICE_UNAVAILABLE');
+        return (
+          200,
+          [
+            {'id': 'cafe', 'name': 'Quán cà phê'},
+            {'id': 'park', 'name': 'Địa điểm công cộng'},
+          ],
+        );
     }
     if (_access == null ||
         options.headers['Authorization'] != 'Bearer $_access') {
       return _error(401, 'TOKEN_EXPIRED');
     }
-    if (route == 'PATCH /api/v1/users/me') user = {...user, ...data};
+    switch (route) {
+      case 'POST /api/v1/media/presigned-url':
+        final id = 'media-${++_media}';
+        return (201, {'mediaId': id, 'uploadUrl': 'http://storage.test/$id'});
+      case 'POST /api/v1/media/confirm':
+        return (200, {'mediaId': data['mediaId'], 'status': 'CONFIRMED'});
+      case 'POST /api/v1/places':
+        final acknowledged =
+            (data['duplicateAcknowledgement'] as Map?)?['candidateIds']
+                as List? ??
+            const [];
+        if (duplicates.any((place) => !acknowledged.contains(place['id']))) {
+          return (
+            409,
+            {
+              ..._error(409, 'PLACE_POSSIBLE_DUPLICATE').$2!
+                  as Map<String, dynamic>,
+              'candidates': duplicates,
+            },
+          );
+        }
+        submittedPlaces.add(data);
+        return (201, {'id': 'place-1'});
+      case 'PATCH /api/v1/users/me':
+        user = {...user, ...data};
+        if (data.containsKey('avatarMediaId')) {
+          final id = data['avatarMediaId'];
+          user['avatarUrl'] = id == null ? null : 'http://storage.test/$id';
+        }
+    }
     return (200, user);
   }
 
@@ -122,17 +190,23 @@ class FakeApi implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-ProviderContainer createContainer(FakeApi api, FakeSecureStorage storage) {
+ProviderContainer createContainer(
+  FakeApi api,
+  FakeSecureStorage storage, {
+  PhotoPicker? photoPicker,
+}) {
   final container = ProviderContainer(
     overrides: [
       appConfigProvider.overrideWithValue(
         AppConfig(apiBaseUrl: 'http://api.test/api/v1'),
       ),
       secureStorageProvider.overrideWithValue(storage),
+      photoPickerProvider.overrideWithValue(photoPicker ?? FakePhotoPicker()),
     ],
   );
   container.read(authDioProvider).httpClientAdapter = api;
   container.read(dioProvider).httpClientAdapter = api;
+  container.read(uploadDioProvider).httpClientAdapter = api;
   return container;
 }
 

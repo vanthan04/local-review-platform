@@ -10,6 +10,10 @@ String errorMessage(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'RESET_TOKEN_INVALID') => l10n.errorResetCode,
   ApiException(code: 'RATE_LIMITED') => l10n.errorRateLimited,
   ApiException(code: 'VALIDATION_ERROR') => l10n.errorValidation,
+  ApiException(code: 'CATEGORY_NOT_AVAILABLE') => l10n.errorCategory,
+  ApiException(code: 'UPLOAD_NOT_CONFIRMED') => l10n.errorPhotoExpired,
+  InvalidPhotoException() ||
+  ApiException(code: 'UPLOAD_INVALID') => l10n.errorPhotoInvalid,
   ApiException(statusCode: 401) => l10n.errorSessionEnded,
   _ => l10n.errorUnexpected,
 };

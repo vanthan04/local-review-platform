@@ -31,7 +31,91 @@ class AppLocalizationsVi extends AppLocalizations {
   String get savedPlaceholder => 'Các địa điểm bạn lưu sẽ xuất hiện ở đây.';
 
   @override
-  String get contributePlaceholder => 'Bạn sẽ thêm địa điểm mới từ đây.';
+  String get contributeIntro =>
+      'Biết một nơi hay mà bản đồ chưa có? Hãy thêm để mọi người cùng khám phá.';
+
+  @override
+  String get addPlace => 'Thêm địa điểm';
+
+  @override
+  String get placeName => 'Tên địa điểm';
+
+  @override
+  String get category => 'Danh mục';
+
+  @override
+  String get address => 'Địa chỉ';
+
+  @override
+  String get coordinates => 'Tọa độ';
+
+  @override
+  String get coordinatesHelp =>
+      'Trong ứng dụng bản đồ, nhấn giữ vào địa điểm rồi sao chép cặp số vĩ độ, kinh độ.';
+
+  @override
+  String get descriptionOptional => 'Mô tả (không bắt buộc)';
+
+  @override
+  String get addPhotos => 'Thêm ảnh';
+
+  @override
+  String photosHelp(int count) {
+    return 'Tối đa $count ảnh. Chỉ dùng ảnh bạn có quyền chia sẻ.';
+  }
+
+  @override
+  String get photosUploading => 'Đang tải ảnh lên. Hãy đợi một chút.';
+
+  @override
+  String get photosFailed =>
+      'Có ảnh chưa tải lên được. Hãy thử lại hoặc bỏ ảnh đó.';
+
+  @override
+  String get photoRetry => 'Tải lại ảnh';
+
+  @override
+  String get photoRemove => 'Bỏ ảnh';
+
+  @override
+  String get chooseAvatar => 'Chọn ảnh đại diện mới';
+
+  @override
+  String get removeAvatar => 'Xóa ảnh đại diện';
+
+  @override
+  String get submitPlace => 'Gửi địa điểm';
+
+  @override
+  String get placeSubmittedTitle => 'Đã gửi';
+
+  @override
+  String placeSubmitted(String name) {
+    return '“$name” đang chờ duyệt. Mọi người sẽ thấy địa điểm này sau khi được duyệt.';
+  }
+
+  @override
+  String get done => 'Xong';
+
+  @override
+  String get duplicateTitle => 'Có thể đã có địa điểm này';
+
+  @override
+  String get duplicateIntro => 'Gần đó đã có địa điểm tương tự:';
+
+  @override
+  String distanceMeters(int meters) {
+    return 'Cách $meters m';
+  }
+
+  @override
+  String get duplicateReason => 'Địa điểm của bạn khác thế nào?';
+
+  @override
+  String get duplicateCancel => 'Không gửi';
+
+  @override
+  String get duplicateContinue => 'Vẫn gửi';
 
   @override
   String get login => 'Đăng nhập';
@@ -125,6 +209,31 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get fieldUsernameInvalid =>
       'Dùng 3–30 ký tự: chữ không dấu, số hoặc dấu gạch dưới';
+
+  @override
+  String get fieldPlaceNameShort => 'Tên cần ít nhất 2 ký tự';
+
+  @override
+  String get fieldAddressShort => 'Địa chỉ cần ít nhất 5 ký tự';
+
+  @override
+  String get fieldReasonShort => 'Hãy viết ít nhất 5 ký tự';
+
+  @override
+  String get fieldCoordinatesInvalid =>
+      'Nhập vĩ độ và kinh độ, ví dụ 10.7769, 106.7009';
+
+  @override
+  String get errorCategory =>
+      'Danh mục này không còn dùng được. Hãy chọn danh mục khác.';
+
+  @override
+  String get errorPhotoInvalid =>
+      'Ảnh phải là JPEG, PNG hoặc WebP và không quá 5 MB.';
+
+  @override
+  String get errorPhotoExpired =>
+      'Ảnh không còn dùng được. Hãy bỏ ảnh và chọn lại.';
 
   @override
   String get errorNetwork =>

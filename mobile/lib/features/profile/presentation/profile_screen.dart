@@ -7,6 +7,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../auth/presentation/auth_gate.dart';
+import 'user_avatar.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -21,6 +22,11 @@ class ProfileScreen extends ConsumerWidget {
         body: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: UserAvatar(user: user),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Text(user.displayName, style: text.headlineSmall),
             Text('@${user.username}', style: text.bodyMedium),
             if (user.bio case final bio?) ...[

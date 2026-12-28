@@ -5,6 +5,9 @@ import '../../../core/network/api_client.dart';
 import '../../../core/storage/token_store.dart';
 import '../domain/app_user.dart';
 
+/// A new avatar, or its removal when `mediaId` is null.
+typedef AvatarChange = ({String? mediaId});
+
 typedef AuthSession = ({TokenPair tokens, AppUser user});
 
 class AuthRepository {
@@ -59,10 +62,15 @@ class AuthRepository {
   Future<AppUser> updateMe({
     required String displayName,
     required String? bio,
+    AvatarChange? avatar,
   }) => guardApiCall(() async {
     final response = await _dio.patch<Map<String, dynamic>>(
       'users/me',
-      data: {'displayName': displayName, 'bio': bio},
+      data: {
+        'displayName': displayName,
+        'bio': bio,
+        if (avatar != null) 'avatarMediaId': avatar.mediaId,
+      },
     );
     return AppUser.fromJson(response.data!);
   });

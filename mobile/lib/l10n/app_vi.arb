@@ -7,7 +7,53 @@
   "navProfile": "Cá nhân",
   "explorePlaceholder": "Bản đồ địa điểm sẽ xuất hiện ở đây.",
   "savedPlaceholder": "Các địa điểm bạn lưu sẽ xuất hiện ở đây.",
-  "contributePlaceholder": "Bạn sẽ thêm địa điểm mới từ đây.",
+  "contributeIntro": "Biết một nơi hay mà bản đồ chưa có? Hãy thêm để mọi người cùng khám phá.",
+  "addPlace": "Thêm địa điểm",
+  "placeName": "Tên địa điểm",
+  "category": "Danh mục",
+  "address": "Địa chỉ",
+  "coordinates": "Tọa độ",
+  "coordinatesHelp": "Trong ứng dụng bản đồ, nhấn giữ vào địa điểm rồi sao chép cặp số vĩ độ, kinh độ.",
+  "descriptionOptional": "Mô tả (không bắt buộc)",
+  "addPhotos": "Thêm ảnh",
+  "photosHelp": "Tối đa {count} ảnh. Chỉ dùng ảnh bạn có quyền chia sẻ.",
+  "@photosHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosUploading": "Đang tải ảnh lên. Hãy đợi một chút.",
+  "photosFailed": "Có ảnh chưa tải lên được. Hãy thử lại hoặc bỏ ảnh đó.",
+  "photoRetry": "Tải lại ảnh",
+  "photoRemove": "Bỏ ảnh",
+  "chooseAvatar": "Chọn ảnh đại diện mới",
+  "removeAvatar": "Xóa ảnh đại diện",
+  "submitPlace": "Gửi địa điểm",
+  "placeSubmittedTitle": "Đã gửi",
+  "placeSubmitted": "“{name}” đang chờ duyệt. Mọi người sẽ thấy địa điểm này sau khi được duyệt.",
+  "@placeSubmitted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Xong",
+  "duplicateTitle": "Có thể đã có địa điểm này",
+  "duplicateIntro": "Gần đó đã có địa điểm tương tự:",
+  "distanceMeters": "Cách {meters} m",
+  "@distanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicateReason": "Địa điểm của bạn khác thế nào?",
+  "duplicateCancel": "Không gửi",
+  "duplicateContinue": "Vẫn gửi",
   "login": "Đăng nhập",
   "logout": "Đăng xuất",
   "createAccount": "Tạo tài khoản",
@@ -45,6 +91,13 @@
   "fieldEmailInvalid": "Email không hợp lệ",
   "fieldPasswordShort": "Mật khẩu cần ít nhất 8 ký tự",
   "fieldUsernameInvalid": "Dùng 3–30 ký tự: chữ không dấu, số hoặc dấu gạch dưới",
+  "fieldPlaceNameShort": "Tên cần ít nhất 2 ký tự",
+  "fieldAddressShort": "Địa chỉ cần ít nhất 5 ký tự",
+  "fieldReasonShort": "Hãy viết ít nhất 5 ký tự",
+  "fieldCoordinatesInvalid": "Nhập vĩ độ và kinh độ, ví dụ 10.7769, 106.7009",
+  "errorCategory": "Danh mục này không còn dùng được. Hãy chọn danh mục khác.",
+  "errorPhotoInvalid": "Ảnh phải là JPEG, PNG hoặc WebP và không quá 5 MB.",
+  "errorPhotoExpired": "Ảnh không còn dùng được. Hãy bỏ ảnh và chọn lại.",
   "errorNetwork": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
   "errorInvalidCredentials": "Email hoặc mật khẩu không đúng.",
   "errorEmailUsed": "Email này đã có tài khoản.",

@@ -9,6 +9,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/favorites/presentation/saved_screen.dart';
+import '../features/places/presentation/add_place_screen.dart';
 import '../features/places/presentation/contribute_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -76,6 +77,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => AuthGate(
                   builder: (context, user) => const ContributeScreen(),
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    builder: (context, state) => AuthGate(
+                      builder: (context, user) => const AddPlaceScreen(),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

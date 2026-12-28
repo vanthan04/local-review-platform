@@ -69,6 +69,11 @@ class ApiException extends AppException {
   String toString() => 'ApiException($statusCode $code, request $requestId)';
 }
 
+/// The photo has an unsupported format or is too large.
+class InvalidPhotoException extends AppException {
+  const InvalidPhotoException();
+}
+
 class UnexpectedException extends AppException {
   const UnexpectedException();
 }

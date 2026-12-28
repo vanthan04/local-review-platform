@@ -58,9 +58,14 @@ class AuthController extends AsyncNotifier<AppUser?> {
   Future<void> updateProfile({
     required String displayName,
     required String? bio,
+    AvatarChange? avatar,
   }) async {
     state = AsyncData(
-      await _repository.updateMe(displayName: displayName, bio: bio),
+      await _repository.updateMe(
+        displayName: displayName,
+        bio: bio,
+        avatar: avatar,
+      ),
     );
   }
 
