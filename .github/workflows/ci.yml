@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Throwaway database of this job. The name must end in _test.
+      TEST_DATABASE_URL: postgresql://local:local@localhost:5432/local_review_map_test
+    services:
+      db:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: local
+          POSTGRES_PASSWORD: local
+          POSTGRES_DB: local_review_map
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U local -d local_review_map"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Migrate an empty database and run e2e tests
+        run: npm run test:e2e
+      - name: Check that the migrations match the Prisma schema
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+
+  mobile:
+    name: Mobile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Flutter
+        # Dockerfile.test holds the version and checksum.
+        run: |
+          version=$(sed -n 's/^ARG FLUTTER_VERSION=//p' Dockerfile.test)
+          sha256=$(sed -n 's/^ARG FLUTTER_SHA256=//p' Dockerfile.test)
+          archive="$RUNNER_TEMP/flutter.tar.xz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${version}-stable.tar.xz"
+          echo "$sha256  $archive" | sha256sum -c -
+          tar -xf "$archive" -C "$RUNNER_TEMP"
+          rm "$archive"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --disable-analytics
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - name: Start the API
+        working-directory: .
+        run: |
+          docker compose up -d --wait db mail
+          docker compose run --rm migrate
+          docker compose up -d --build --wait backend
+      - name: Test the app's data layer against the API
+        run: >-
+          flutter test test/contract
+          --dart-define=CONTRACT_API_URL=http://localhost:3000/api/v1
+          --dart-define=CONTRACT_MAIL_URL=http://localhost:8025
+      - name: Show API logs
+        if: failure()
+        working-directory: .
+        run: docker compose logs --no-color --tail 200
+      - name: Build Android debug app
+        run: flutter build apk --debug --dart-define-from-file=config/dev.json

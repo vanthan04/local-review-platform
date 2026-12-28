@@ -1,5 +1,7 @@
 # Local Review Map
 
+[![CI](https://github.com/vanthan04/local-review-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/vanthan04/local-review-platform/actions/workflows/ci.yml)
+
 Community-driven discovery and review of local places.
 
 - `backend/` — NestJS API
@@ -24,3 +26,7 @@ docker compose up -d --build --wait backend
 To run the API outside Docker, run `docker compose up -d --wait db mail`, stop the `backend` container, copy `backend/.env.example` to `backend/.env`, then in `backend/` run `npm ci`, `npm run db:generate` and `npm run start:dev`.
 
 After pulling new migrations, run `docker compose build migrate` before `docker compose run --rm migrate`.
+
+## CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and on pull requests. It checks and tests the API with a real database, tests the app, runs the app's data layer against the API, and builds an Android debug app.
