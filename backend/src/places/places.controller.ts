@@ -6,6 +6,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -22,7 +23,7 @@ import {
   type AuthenticatedUser,
   CurrentUser,
 } from '../auth/current-user.decorator.js';
-import { OptionalAuth } from '../auth/public.decorator.js';
+import { OptionalAuth, Public } from '../auth/public.decorator.js';
 import { ErrorResponseDto } from '../common/error-response.dto.js';
 import {
   CreatePlaceDto,
@@ -30,13 +31,38 @@ import {
   PossibleDuplicateDto,
   UpdatePlaceDto,
 } from './dto/place.dto.js';
+import {
+  MapPlacesDto,
+  MapQueryDto,
+  NearbyPlacesDto,
+  NearbyQueryDto,
+} from './dto/search.dto.js';
+import { PlacesSearchService } from './places-search.service.js';
 import { PlacesService } from './places.service.js';
 
 @ApiTags('places')
 @ApiBearerAuth()
 @Controller('places')
 export class PlacesController {
-  constructor(private readonly places: PlacesService) {}
+  constructor(
+    private readonly places: PlacesService,
+    private readonly search: PlacesSearchService,
+  ) {}
+
+  @Get('map')
+  @Public()
+  @ApiOkResponse({ type: MapPlacesDto })
+  @ApiUnprocessableEntityResponse({ type: ErrorResponseDto })
+  map(@Query() query: MapQueryDto): Promise<MapPlacesDto> {
+    return this.search.inViewport(query);
+  }
+
+  @Get('nearby')
+  @Public()
+  @ApiOkResponse({ type: NearbyPlacesDto })
+  nearby(@Query() query: NearbyQueryDto): Promise<NearbyPlacesDto> {
+    return this.search.nearby(query);
+  }
 
   @Post()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })

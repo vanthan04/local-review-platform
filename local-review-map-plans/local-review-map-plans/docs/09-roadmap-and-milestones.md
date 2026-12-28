@@ -20,7 +20,7 @@ Estimated plan: 10 weeks for one primary developer. Adjust based on experience, 
 
 ## Week 3 — Place management
 - Categories and place CRUD.
-- Add-place form. Coordinates are typed or pasted until the map arrives in week 4.
+- Add-place form.
 - S3 upload flow, including avatars.
 - Place status, duplicate candidate response and acknowledgement.
 **Exit:** user can submit a place with optional photos.

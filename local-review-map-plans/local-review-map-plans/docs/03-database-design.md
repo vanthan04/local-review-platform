@@ -175,7 +175,8 @@ Required, append-only audit log. The application never updates or deletes rows.
 - Index reports by `(status, createdAt)`.
 - Index edit suggestions by `(status, createdAt)` and `(placeId, status)`.
 - Index refresh sessions by `userId` and `familyId`.
-- Index media by `(status, expiresAt)` for orphan cleanup.
+- Index media by `(status, expiresAt)` for orphan cleanup. The API deletes expired, unattached media every hour.
+- Index `Place` by `(latitude, longitude)` for viewport queries.
 - Index moderation actions by `(targetType, targetId, createdAt)` and `(actorId, createdAt)`.
 
 ## 5. Geospatial query requirements

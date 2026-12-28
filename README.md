@@ -28,6 +28,12 @@ To run the API outside Docker, run `docker compose up -d --wait db mail storage`
 
 Upload and image links point to `localhost:8333`. For the Android emulator, start the API with `S3_PUBLIC_ENDPOINT=http://10.0.2.2:8333` in the environment.
 
+To try the map, add 80 made-up places around Ho Chi Minh City to the local database:
+
+```sh
+docker compose exec -T db psql -U local local_review_map < backend/prisma/sample-places.sql
+```
+
 After pulling new migrations, run `docker compose build migrate` before `docker compose run --rm migrate`.
 
 ## CI

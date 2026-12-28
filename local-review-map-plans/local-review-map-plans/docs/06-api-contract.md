@@ -63,9 +63,9 @@ Returns active categories sorted by `sortOrder`.
 ### GET `/places`
 Query: `page`, `limit`, `categoryId`, `q`, `sort`.
 ### GET `/places/nearby`
-Query: `latitude`, `longitude`, `radius`, `categoryId`, `minRating`, `limit`, `cursor`.
+Query: `latitude`, `longitude`, `radius` (meters, default 2000, at most 20000), `categoryId`, `minRating`, `limit` (default 20, at most 50), `cursor`. Public. Returns published places as `{ "items": [...], "nextCursor": "..." }`, ordered by distance; each item has `distanceMeters`. `nextCursor` is null on the last page.
 ### GET `/places/map`
-Query: `north`, `south`, `east`, `west`, optional `categoryId`, `limit`.
+Query: `north`, `south`, `east`, `west`, optional `categoryId`, `limit` (default and maximum 300). Public. Returns published places as `{ "items": [{ "id", "name", "latitude", "longitude" }], "truncated": false }`. When there are too many, the most reviewed places are returned and `truncated` is true. `west` is greater than `east` when the area crosses the 180th meridian. An area over 5 degrees high or wide returns 422 `LOCATION_QUERY_INVALID`.
 ### GET `/places/:placeId`
 Returns place details, images with expiring URLs, and rating summary. Unpublished places return 404, except to their creator and to moderators.
 ### POST `/places`

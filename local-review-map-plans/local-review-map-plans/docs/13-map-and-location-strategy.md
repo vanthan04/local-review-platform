@@ -12,6 +12,12 @@ Evaluate Google Maps SDK and Mapbox based on:
 
 Do not choose a provider solely because its map tiles look good. Prototype map rendering, marker interaction, search and one nearby query before committing.
 
+**Decision (2026-12-28):** MapLibre (`maplibre_gl`) with OpenFreeMap tiles, which use OpenStreetMap data.
+- Free, commercial use allowed, no account or API key. Attribution is required and shown on the map.
+- No uptime guarantee: the service may stop without notice. The app reads the style URL from `MAP_STYLE_URL`, so switching provider needs a new app build but no code change. Before public launch, choose a provider with a service level or host the tiles.
+- Street data in Vietnam may be less detailed than Google Maps. Check it in the launch area.
+- No geocoding: users type the address and place the pin.
+
 ## 2. Separate map rendering from community data
 - Map SDK renders the map and may provide geocoding/search services.
 - Local Review Map owns its user-contributed place records and reviews.

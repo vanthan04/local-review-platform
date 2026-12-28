@@ -75,7 +75,7 @@ export class MediaService {
    */
   async confirm(ownerId: string, id: string): Promise<ConfirmedUploadDto> {
     const media = await this.prisma.media.findFirst({
-      where: { id, ownerId },
+      where: { id, ownerId, expiresAt: { gt: new Date() } },
       select: { status: true, storageKey: true, purpose: true },
     });
     if (!media) throw new NotFoundException('The upload does not exist.');
@@ -130,7 +130,14 @@ export class MediaService {
   ): Promise<void> {
     if (ids.length === 0) return;
     const { count } = await tx.media.updateMany({
-      where: { id: { in: ids }, ownerId, purpose, status: 'CONFIRMED' },
+      where: {
+        id: { in: ids },
+        ownerId,
+        purpose,
+        status: 'CONFIRMED',
+        // Expired files may be deleted at any moment.
+        expiresAt: { gt: new Date() },
+      },
       data: { status: 'ATTACHED' },
     });
     if (count !== ids.length) {

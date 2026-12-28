@@ -230,6 +230,7 @@ model Place {
 
   @@unique([createdById, clientRequestId])
   @@index([location], type: Gist)
+  @@index([latitude, longitude])
   @@index([status])
   @@index([categoryId])
   @@index([createdAt])

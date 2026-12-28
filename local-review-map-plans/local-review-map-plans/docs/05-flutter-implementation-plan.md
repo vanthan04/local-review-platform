@@ -6,7 +6,7 @@
 - GoRouter for navigation and route guards.
 - Dio for HTTP.
 - Freezed + json_serializable for immutable models/serialization.
-- Google Maps Flutter initially; evaluate Mapbox if customization or pricing requires it.
+- MapLibre with OpenFreeMap tiles; see `13-map-and-location-strategy.md`.
 - Geolocator for device location.
 - Image picker for photo selection.
 - Secure storage for refresh/access token handling.
