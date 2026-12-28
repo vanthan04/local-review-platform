@@ -9,6 +9,7 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MediaModule } from './media/media.module.js';
+import { ModerationModule } from './moderation/moderation.module.js';
 import { PlacesModule } from './places/places.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module.js';
     CategoriesModule,
     MediaModule,
     PlacesModule,
+    ModerationModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

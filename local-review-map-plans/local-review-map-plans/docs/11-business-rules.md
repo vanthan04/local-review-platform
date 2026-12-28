@@ -20,7 +20,10 @@ Suggested lifecycle:
 - `PUBLISHED`: visible in public discovery.
 - `REJECTED`: rejected with an internal reason; user may be informed safely.
 - `ARCHIVED`: no longer active/visible in ordinary discovery.
-Only authorized moderators/admins may change moderation status.
+Only authorized moderators/admins may change moderation status:
+- `PENDING` → `PUBLISHED` (approve) or `REJECTED` (a reason is required).
+- `REJECTED` → `PUBLISHED`, for example after an appeal.
+- Archiving a published place arrives in week 7.
 
 ## 4. Place edits
 - The creator can edit their submission directly while it is `PENDING`.

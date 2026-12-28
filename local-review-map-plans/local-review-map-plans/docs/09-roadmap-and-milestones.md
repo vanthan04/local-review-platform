@@ -48,7 +48,7 @@ Estimated plan: 10 weeks for one primary developer. Adjust based on experience, 
 ## Week 7 — Contributions and trust
 - Favorites.
 - User contribution lists.
-- Reports and basic moderation, including review hide/restore/remove and the audit log.
+- Reports and the remaining moderation: archiving places, review hide/restore/remove and reading the audit log. Approving and rejecting places was done after week 4.
 - Edit suggestions for published places.
 - Ownership and permission hardening.
 **Exit:** core contribution lifecycle works and content can be reported.

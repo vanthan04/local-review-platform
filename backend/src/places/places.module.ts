@@ -8,5 +8,6 @@ import { PlacesService } from './places.service.js';
   imports: [MediaModule],
   controllers: [PlacesController],
   providers: [PlacesService, PlacesSearchService],
+  exports: [PlacesService],
 })
 export class PlacesModule {}

@@ -85,7 +85,7 @@ To continue, resend the same request with:
 ```
 The server repeats the check and returns 409 again if it finds a candidate not listed in `candidateIds`. Candidates are published places within 150 m whose normalized name is similar; the name must match more closely when the category differs.
 ### PATCH `/places/:placeId`
-Only the creator or an authorized moderator/admin. The creator can change any submitted field while the place is `PENDING`. Once it is `PUBLISHED`, a creator request that changes `name`, `address`, `latitude` or `longitude` returns 422 `EDIT_SUGGESTION_REQUIRED`. Creators cannot edit `REJECTED` or `ARCHIVED` places. Editing by moderators arrives with the moderation endpoints.
+Only the creator or an authorized moderator/admin. The creator can change any submitted field while the place is `PENDING`. Once it is `PUBLISHED`, a creator request that changes `name`, `address`, `latitude` or `longitude` returns 422 `EDIT_SUGGESTION_REQUIRED`. Creators cannot edit `REJECTED` or `ARCHIVED` places. Editing by moderators arrives in week 7.
 ### POST `/places/:placeId/edit-suggestions`
 Any authenticated user, for `PUBLISHED` places only. Request, with at least one changed field:
 ```json
@@ -172,6 +172,16 @@ Moderator/admin endpoints should be defined separately and guarded by role/permi
 - PATCH `/moderation/reviews/:reviewId/status`
 - GET `/moderation/actions?targetType=REVIEW&targetId=uuid` (admin only, paginated, read-only)
 
+The place endpoints exist; the others arrive in week 7.
+
+### GET `/moderation/places`
+Query: `status` (default `PENDING`), `limit` (default 20, at most 50), `cursor`. Returns `{ "items": [...], "nextCursor": "..." }`, oldest first. Each item has the fields of GET `/places/:placeId` plus `updatedAt`, `createdBy` (`id`, `username`, `displayName`), `duplicateJustification` and `similarPlaces`: up to 5 published or pending places within 150 m with a similar name, each with `status` and `distanceMeters`.
+### PATCH `/moderation/places/:placeId/status`
+Request:
+```json
+{ "status": "REJECTED", "reason": "Shows a private home", "updatedAt": "2026-12-28T08:00:00.000Z" }
+```
+`status` is `PUBLISHED` (from `PENDING` or `REJECTED`) or `REJECTED` (from `PENDING`). `reason` is internal and required to reject. `updatedAt` is the value from the reviewed item. Returns 409 `PLACE_CHANGED` if the place was edited since then, and 409 `INVALID_STATUS_TRANSITION` if the current status does not allow the change.
 ### PATCH `/moderation/reviews/:reviewId/status`
 Request:
 ```json

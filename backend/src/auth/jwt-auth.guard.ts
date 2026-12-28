@@ -1,13 +1,16 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PrismaService } from '../database/prisma.service.js';
+import type { UserRole } from '../generated/prisma/client.js';
 import type { AuthenticatedRequest } from './current-user.decorator.js';
 import { ACCESS, type Access } from './public.decorator.js';
+import { ROLES } from './roles.decorator.js';
 import { TokenService } from './token.service.js';
 
 @Injectable()
@@ -37,6 +40,11 @@ export class JwtAuthGuard implements CanActivate {
       select: { id: true, role: true },
     });
     if (!user) throw new UnauthorizedException();
+    const roles = this.reflector.getAllAndOverride<UserRole[] | undefined>(
+      ROLES,
+      [context.getHandler(), context.getClass()],
+    );
+    if (roles && !roles.includes(user.role)) throw new ForbiddenException();
     request.user = user;
     return true;
   }

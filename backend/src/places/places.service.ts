@@ -17,10 +17,9 @@ import {
   UpdatePlaceDto,
 } from './dto/place.dto.js';
 import { normalizeName } from './normalize-name.js';
+import { DUPLICATE_RADIUS_METERS, hasSimilarName } from './similar-places.js';
 
-const DUPLICATE_RADIUS_METERS = 150;
-
-const placeSelect = {
+export const placeSelect = {
   id: true,
   name: true,
   description: true,
@@ -180,12 +179,10 @@ export class PlacesService {
       WHERE status = 'PUBLISHED'
         AND deleted_at IS NULL
         AND ST_DWithin(location, origin, ${DUPLICATE_RADIUS_METERS}::float8)
-        AND (
-          similarity(normalized_name, ${normalizedName})
-            >= CASE WHEN category_id = ${categoryId}::uuid THEN 0.3 ELSE 0.5 END
-          OR ' ' || normalized_name || ' ' LIKE '% ' || ${normalizedName} || ' %'
-          OR ' ' || ${normalizedName} || ' ' LIKE '% ' || normalized_name || ' %'
-        )
+        AND ${hasSimilarName(
+          Prisma.sql`${normalizedName}`,
+          Prisma.sql`${categoryId}::uuid`,
+        )}
       ORDER BY similarity(normalized_name, ${normalizedName}) DESC, "distanceMeters", id
       LIMIT 5`;
   }
@@ -217,7 +214,7 @@ export class PlacesService {
     }
   }
 
-  private async toDto(place: PlaceRecord): Promise<PlaceDto> {
+  async toDto(place: PlaceRecord): Promise<PlaceDto> {
     return {
       ...place,
       averageRating: place.averageRating.toNumber(),

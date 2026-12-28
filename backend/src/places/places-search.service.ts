@@ -1,10 +1,7 @@
-import {
-  BadRequestException,
-  Injectable,
-  UnprocessableEntityException,
-} from '@nestjs/common';
+import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { isNumber, isUUID } from 'class-validator';
 import { categorySelect } from '../categories/categories.controller.js';
+import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import {
@@ -58,7 +55,13 @@ export class PlacesSearchService {
 
   async nearby(query: NearbyQueryDto): Promise<NearbyPlacesDto> {
     const { latitude, longitude, radius, categoryId, minRating, limit } = query;
-    const after = query.cursor ? decodeCursor(query.cursor) : null;
+    const after = query.cursor
+      ? decodeCursor(query.cursor, ([distance, id]): Position | null =>
+          isNumber(distance) && isUUID(id)
+            ? { distance: distance as number, id: id as string }
+            : null,
+        )
+      : null;
     const rows = await this.prisma.$queryRaw<Position[]>`
       SELECT id, distance FROM (
         SELECT id, ST_Distance(location, origin) AS distance
@@ -98,32 +101,10 @@ export class PlacesSearchService {
           distanceMeters: Math.round(distance),
         };
       }),
-      nextCursor: rows.length > limit ? encodeCursor(page[limit - 1]) : null,
+      nextCursor:
+        rows.length > limit
+          ? encodeCursor([page[limit - 1].distance, page[limit - 1].id])
+          : null,
     };
   }
-}
-
-function encodeCursor({ distance, id }: Position): string {
-  return Buffer.from(JSON.stringify([distance, id])).toString('base64url');
-}
-
-function decodeCursor(cursor: string): Position {
-  try {
-    const value: unknown = JSON.parse(
-      Buffer.from(cursor, 'base64url').toString(),
-    );
-    if (Array.isArray(value)) {
-      const [distance, id] = value as unknown[];
-      if (isNumber(distance) && isUUID(id)) {
-        return { distance: distance as number, id: id as string };
-      }
-    }
-  } catch {
-    // Reported below.
-  }
-  throw new BadRequestException({
-    code: 'VALIDATION_ERROR',
-    message: 'The submitted data is invalid.',
-    details: [{ field: 'cursor', reason: 'cursor is not valid' }],
-  });
 }

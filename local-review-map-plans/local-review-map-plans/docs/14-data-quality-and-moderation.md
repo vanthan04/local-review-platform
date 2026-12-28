@@ -48,7 +48,7 @@ Define community guidelines covering:
 - Provide user-facing status where appropriate.
 
 ## 7. MVP moderation operations
-- Admin can assign moderator role.
+- The operator assigns the moderator and admin roles with the `set-role` command on the server, so no endpoint can grant a role. The audit row names the changed user as the actor and gives the command line as the reason.
 - Moderator can view pending places, pending edit suggestions and open reports.
 - Moderator can change status and add internal reason.
 - Normal users cannot access moderation endpoints.

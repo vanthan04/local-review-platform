@@ -34,6 +34,14 @@ To try the map, add 80 made-up places around Ho Chi Minh City to the local datab
 docker compose exec -T db psql -U local local_review_map < backend/prisma/sample-places.sql
 ```
 
+New places stay hidden until a moderator approves them. Make a registered account a moderator with:
+
+```sh
+docker compose exec backend node dist/cli/set-role.js <username or email> MODERATOR
+```
+
+Then use the `moderation` endpoints in Swagger.
+
 After pulling new migrations, run `docker compose build migrate` before `docker compose run --rm migrate`.
 
 ## CI
