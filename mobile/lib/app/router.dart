@@ -1,0 +1,105 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/auth/presentation/auth_controller.dart';
+import '../features/auth/presentation/auth_gate.dart';
+import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_screen.dart';
+import '../features/explore/presentation/explore_screen.dart';
+import '../features/favorites/presentation/saved_screen.dart';
+import '../features/places/presentation/contribute_screen.dart';
+import '../features/profile/presentation/edit_profile_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import 'app_shell.dart';
+import 'routes.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final authChanges = ValueNotifier<Object?>(null);
+  ref.listen(
+    authControllerProvider,
+    (_, next) => authChanges.value = next,
+    fireImmediately: true,
+  );
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.explore,
+    refreshListenable: authChanges,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      return AppRoutes.redirect(
+        state.uri,
+        signedIn: auth.value != null,
+        // Unknown while a saved session is being restored: AuthGate waits.
+        signedOut: auth.hasValue && !auth.isLoading && auth.value == null,
+      );
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        // Same order as the destinations in AppShell.
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.explore,
+                builder: (context, state) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.saved,
+                builder: (context, state) =>
+                    AuthGate(builder: (context, user) => const SavedScreen()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.contribute,
+                builder: (context, state) => AuthGate(
+                  builder: (context, user) => const ContributeScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) => const EditProfileScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(() {
+    router.dispose();
+    authChanges.dispose();
+  });
+  return router;
+});

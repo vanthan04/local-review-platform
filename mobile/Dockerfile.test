@@ -1,0 +1,25 @@
+# Runs analysis and tests on Linux, for machines where Windows blocks flutter_tester.exe.
+FROM node:24-slim
+
+ARG FLUTTER_VERSION=3.50.4
+ARG FLUTTER_SHA256=42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl git libfontconfig1 unzip xz-utils \
+  && rm -rf /var/lib/apt/lists/* \
+  && mkdir /app && chown node:node /opt /app
+
+USER node
+RUN curl -fsSL --retry 3 -o /tmp/flutter.tar.xz \
+    "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+  && echo "${FLUTTER_SHA256}  /tmp/flutter.tar.xz" | sha256sum -c - \
+  && tar -xf /tmp/flutter.tar.xz -C /opt \
+  && rm /tmp/flutter.tar.xz
+ENV PATH="/opt/flutter/bin:${PATH}"
+RUN flutter --disable-analytics
+
+WORKDIR /app
+COPY --chown=node:node pubspec.yaml pubspec.lock ./
+RUN flutter pub get --enforce-lockfile
+COPY --chown=node:node . .
+CMD ["sh", "-c", "flutter analyze && flutter test"]

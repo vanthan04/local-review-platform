@@ -1,0 +1,7 @@
+.dart_tool
+build
+.idea
+*.iml
+android
+ios
+Dockerfile.test*

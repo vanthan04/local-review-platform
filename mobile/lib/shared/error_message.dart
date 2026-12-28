@@ -1,0 +1,15 @@
+import '../core/errors/app_exception.dart';
+import '../l10n/app_localizations.dart';
+
+/// Turns an error into text for the user.
+String errorMessage(AppLocalizations l10n, Object error) => switch (error) {
+  NetworkException() => l10n.errorNetwork,
+  ApiException(code: 'INVALID_CREDENTIALS') => l10n.errorInvalidCredentials,
+  ApiException(code: 'EMAIL_ALREADY_USED') => l10n.errorEmailUsed,
+  ApiException(code: 'USERNAME_ALREADY_USED') => l10n.errorUsernameUsed,
+  ApiException(code: 'RESET_TOKEN_INVALID') => l10n.errorResetCode,
+  ApiException(code: 'RATE_LIMITED') => l10n.errorRateLimited,
+  ApiException(code: 'VALIDATION_ERROR') => l10n.errorValidation,
+  ApiException(statusCode: 401) => l10n.errorSessionEnded,
+  _ => l10n.errorUnexpected,
+};

@@ -1,0 +1,90 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/errors/app_exception.dart';
+import '../../../core/storage/token_store.dart';
+import '../data/auth_repository.dart';
+import '../domain/app_user.dart';
+
+/// The signed-in user, or null when signed out.
+///
+/// Loading and error appear only while a saved session is being restored.
+/// Forms show their own progress and errors.
+class AuthController extends AsyncNotifier<AppUser?> {
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
+  TokenStore get _tokens => ref.read(tokenStoreProvider);
+
+  @override
+  Future<AppUser?> build() async {
+    final tokens = ref.watch(tokenStoreProvider);
+    void onTokensChanged() {
+      // Cleared after a failed refresh: the session has ended.
+      if (tokens.current == null && state.value != null) {
+        state = const AsyncData(null);
+      }
+    }
+
+    tokens.addListener(onTokensChanged);
+    ref.onDispose(() => tokens.removeListener(onTokensChanged));
+
+    if (tokens.current == null && await tokens.restore() == null) return null;
+    try {
+      return await _repository.fetchMe();
+    } on ApiException catch (error) {
+      if (error.statusCode != 401) rethrow;
+      await tokens.clear();
+      return null;
+    }
+  }
+
+  Future<void> login({required String email, required String password}) async =>
+      _start(await _repository.login(email: email, password: password));
+
+  Future<void> register({
+    required String email,
+    required String password,
+    required String username,
+    required String displayName,
+  }) async => _start(
+    await _repository.register(
+      email: email,
+      password: password,
+      username: username,
+      displayName: displayName,
+    ),
+  );
+
+  Future<void> updateProfile({
+    required String displayName,
+    required String? bio,
+  }) async {
+    state = AsyncData(
+      await _repository.updateMe(displayName: displayName, bio: bio),
+    );
+  }
+
+  /// Signs out on this device even when the server cannot be reached.
+  Future<void> logout() async {
+    final tokens = _tokens.current;
+    await _tokens.clear();
+    state = const AsyncData(null);
+    if (tokens == null) return;
+    try {
+      await _repository.logout(tokens.refreshToken);
+    } on AppException {
+      // The refresh token stays valid on the server until it expires.
+    }
+  }
+
+  Future<void> _start(AuthSession session) async {
+    await _tokens.save(session.tokens);
+    state = AsyncData(session.user);
+  }
+}
+
+final authControllerProvider = AsyncNotifierProvider<AuthController, AppUser?>(
+  AuthController.new,
+  // Screens offer a retry button instead.
+  retry: (_, _) => null,
+);

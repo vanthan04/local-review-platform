@@ -1,0 +1,407 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_vi.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Local Review Map'**
+  String get appTitle;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khám phá'**
+  String get navExplore;
+
+  /// No description provided for @navSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu'**
+  String get navSaved;
+
+  /// No description provided for @navContribute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng góp'**
+  String get navContribute;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cá nhân'**
+  String get navProfile;
+
+  /// No description provided for @explorePlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ địa điểm sẽ xuất hiện ở đây.'**
+  String get explorePlaceholder;
+
+  /// No description provided for @savedPlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các địa điểm bạn lưu sẽ xuất hiện ở đây.'**
+  String get savedPlaceholder;
+
+  /// No description provided for @contributePlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ thêm địa điểm mới từ đây.'**
+  String get contributePlaceholder;
+
+  /// No description provided for @login.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get login;
+
+  /// No description provided for @logout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất'**
+  String get logout;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get createAccount;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mật khẩu?'**
+  String get forgotPassword;
+
+  /// No description provided for @backToExplore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về trang khám phá'**
+  String get backToExplore;
+
+  /// No description provided for @email.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu'**
+  String get password;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu mới'**
+  String get newPassword;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện mật khẩu'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn mật khẩu'**
+  String get hidePassword;
+
+  /// No description provided for @displayName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên hiển thị'**
+  String get displayName;
+
+  /// No description provided for @username.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên người dùng'**
+  String get username;
+
+  /// No description provided for @usernameHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'3–30 ký tự: chữ không dấu, số hoặc dấu gạch dưới'**
+  String get usernameHelp;
+
+  /// No description provided for @bio.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới thiệu'**
+  String get bio;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại mật khẩu'**
+  String get resetPassword;
+
+  /// No description provided for @resetIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập email của bạn để nhận mã đặt lại mật khẩu.'**
+  String get resetIntro;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi mã'**
+  String get sendCode;
+
+  /// No description provided for @resetCodeIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu {email} có tài khoản, bạn sẽ nhận được mã trong vài phút. Hãy sao chép mã từ email vào đây.'**
+  String resetCodeIntro(String email);
+
+  /// No description provided for @resetCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đặt lại'**
+  String get resetCode;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mật khẩu'**
+  String get changePassword;
+
+  /// No description provided for @useAnotherEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại hoặc dùng email khác'**
+  String get useAnotherEmail;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đổi mật khẩu. Hãy đăng nhập lại.'**
+  String get passwordChanged;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa hồ sơ'**
+  String get editProfile;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu hồ sơ.'**
+  String get profileSaved;
+
+  /// No description provided for @save.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get save;
+
+  /// No description provided for @retry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get retry;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không được để trống'**
+  String get fieldRequired;
+
+  /// No description provided for @fieldEmailInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email không hợp lệ'**
+  String get fieldEmailInvalid;
+
+  /// No description provided for @fieldPasswordShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu cần ít nhất 8 ký tự'**
+  String get fieldPasswordShort;
+
+  /// No description provided for @fieldUsernameInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng 3–30 ký tự: chữ không dấu, số hoặc dấu gạch dưới'**
+  String get fieldUsernameInvalid;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email hoặc mật khẩu không đúng.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailUsed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email này đã có tài khoản.'**
+  String get errorEmailUsed;
+
+  /// No description provided for @errorUsernameUsed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên người dùng này đã có người dùng.'**
+  String get errorUsernameUsed;
+
+  /// No description provided for @errorResetCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã không đúng hoặc đã hết hạn.'**
+  String get errorResetCode;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn thử quá nhiều lần. Hãy đợi một phút.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin chưa hợp lệ. Hãy kiểm tra lại.'**
+  String get errorValidation;
+
+  /// No description provided for @errorSessionEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.'**
+  String get errorSessionEnded;
+
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có lỗi xảy ra. Hãy thử lại sau.'**
+  String get errorUnexpected;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['vi'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'vi':
+      return AppLocalizationsVi();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

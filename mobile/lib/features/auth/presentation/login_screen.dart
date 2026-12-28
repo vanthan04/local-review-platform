@@ -1,0 +1,79 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/routes.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/submit_form.dart';
+import 'auth_controller.dart';
+import 'password_field.dart';
+import 'validators.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final validators = Validators(l10n);
+    return SubmitForm(
+      title: l10n.login,
+      leading: IconButton(
+        icon: const Icon(Icons.close),
+        tooltip: l10n.backToExplore,
+        onPressed: () => context.go(AppRoutes.explore),
+      ),
+      submitLabel: l10n.login,
+      // The router leaves this screen once the user is signed in.
+      onSubmit: () => ref
+          .read(authControllerProvider.notifier)
+          .login(email: _email.text.trim(), password: _password.text),
+      fields: [
+        TextFormField(
+          controller: _email,
+          validator: validators.email,
+          keyboardType: TextInputType.emailAddress,
+          autocorrect: false,
+          autofillHints: const [AutofillHints.email],
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(labelText: l10n.email),
+        ),
+        PasswordField(
+          controller: _password,
+          label: l10n.password,
+          validator: validators.required,
+        ),
+      ],
+      footer: [
+        TextButton(
+          onPressed: () => context.push(AppRoutes.forgotPassword),
+          child: Text(l10n.forgotPassword),
+        ),
+        TextButton(
+          onPressed: () => context.push(
+            Uri(
+              path: AppRoutes.register,
+              queryParameters: GoRouterState.of(context).uri.queryParameters,
+            ).toString(),
+          ),
+          child: Text(l10n.createAccount),
+        ),
+      ],
+    );
+  }
+}
