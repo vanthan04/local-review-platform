@@ -1,0 +1,11 @@
+# Backend notes for coding agents
+
+Read `../local-review-map-plans/local-review-map-plans/docs/10-ai-agent-development-rules.md` first.
+
+- NestJS 12, Prisma 7 and Vitest. The project is ESM: relative imports end in `.js`, and mocks use `vi.fn()`.
+- `src/app.setup.ts` holds the HTTP configuration shared by the server and the e2e tests.
+- Throw Nest HTTP exceptions with `{ code, message }` when a stable error code is needed; `AllExceptionsFilter` adds the rest.
+- Every route needs an access token unless it is marked `@Public()`. Read the actor with `@CurrentUser()`.
+- `src/generated/` is Prisma output: run `npm run db:generate`, never edit it.
+- `places.location` is set by a database trigger from `latitude` and `longitude`. CHECK constraints and the partial unique review index exist only in the SQL migration, so keep them when changing those tables.
+- Prisma is pinned to 7.10.1 because `@prisma/client` 8 was not published as stable when the project started. The `overrides` in `package.json` replace vulnerable transitive packages of the Prisma CLI.

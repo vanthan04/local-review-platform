@@ -1,0 +1,59 @@
+name: local-review-map
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      # Local development only.
+      POSTGRES_USER: local
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: local_review_map
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # TCP, so the temporary server used during initialization does not count.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "local", "-d", "local_review_map"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mail:
+    # Catches outgoing email locally: http://localhost:8025
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  migrate:
+    build:
+      context: ./backend
+      target: migrate
+    profiles: [tools]
+    environment:
+      DATABASE_URL: postgresql://local:local@db:5432/local_review_map
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://local:local@db:5432/local_review_map
+      JWT_ACCESS_SECRET: local-development-only-change-me-0000
+      SMTP_URL: smtp://mail:1025
+      MAIL_FROM: Local Review Map <noreply@localhost>
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+
+volumes:
+  db-data:

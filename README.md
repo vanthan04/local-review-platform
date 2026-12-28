@@ -1,0 +1,26 @@
+# Local Review Map
+
+Community-driven discovery and review of local places.
+
+- `backend/` — NestJS API
+- [`mobile/`](mobile/README.md) — Flutter app
+- [`local-review-map-plans/`](local-review-map-plans/local-review-map-plans/README.md) — product and technical plans
+
+## Run locally
+
+Requires Node.js 24 and Docker.
+
+```sh
+docker compose up -d --wait db
+docker compose run --rm migrate
+docker compose up -d --build --wait backend
+```
+
+- API: http://localhost:3000/api/v1
+- Swagger: http://localhost:3000/api/docs
+- Local mailbox (password reset email): http://localhost:8025
+- Readiness: http://localhost:3000/api/v1/health/ready
+
+To run the API outside Docker, run `docker compose up -d --wait db mail`, stop the `backend` container, copy `backend/.env.example` to `backend/.env`, then in `backend/` run `npm ci`, `npm run db:generate` and `npm run start:dev`.
+
+After pulling new migrations, run `docker compose build migrate` before `docker compose run --rm migrate`.

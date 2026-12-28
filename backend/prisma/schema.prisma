@@ -1,0 +1,386 @@
+// Data model from docs/03-database-design.md.
+// PostGIS, CHECK constraints and partial indexes live in the SQL migrations.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum OAuthProvider {
+  GOOGLE
+
+  @@map("oauth_provider")
+}
+
+enum PlaceStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+
+  @@map("place_status")
+}
+
+enum EditSuggestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("edit_suggestion_status")
+}
+
+enum MediaPurpose {
+  PLACE_IMAGE
+  REVIEW_IMAGE
+  AVATAR
+
+  @@map("media_purpose")
+}
+
+enum MediaStatus {
+  PENDING
+  CONFIRMED
+  ATTACHED
+
+  @@map("media_status")
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+
+  @@map("review_status")
+}
+
+enum ReportTargetType {
+  PLACE
+  REVIEW
+
+  @@map("report_target_type")
+}
+
+enum ReportReason {
+  INCORRECT_INFORMATION
+  DUPLICATE
+  CLOSED_OR_REMOVED
+  INAPPROPRIATE_CONTENT
+  SPAM
+  OTHER
+
+  @@map("report_reason")
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+
+  @@map("report_status")
+}
+
+enum ModerationTargetType {
+  PLACE
+  REVIEW
+  REPORT
+  EDIT_SUGGESTION
+  USER
+
+  @@map("moderation_target_type")
+}
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  /// Lower-case. Null only after account deletion.
+  email         String?   @unique
+  passwordHash  String?   @map("password_hash")
+  /// Lower-case.
+  username      String    @unique
+  displayName   String    @map("display_name")
+  avatarMediaId String?   @unique @map("avatar_media_id") @db.Uuid
+  bio           String?
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  avatar             Media?                @relation("Avatar", fields: [avatarMediaId], references: [id], onDelete: Restrict)
+  oauthAccounts      OAuthAccount[]
+  refreshSessions    RefreshSession[]
+  passwordResets     PasswordResetToken[]
+  media              Media[]               @relation("MediaOwner")
+  places             Place[]
+  placeImages        PlaceImage[]
+  reviews            Review[]
+  favorites          Favorite[]
+  reports            Report[]              @relation("Reporter")
+  handledReports     Report[]              @relation("ReportHandler")
+  editSuggestions    PlaceEditSuggestion[] @relation("SuggestionAuthor")
+  handledSuggestions PlaceEditSuggestion[] @relation("SuggestionHandler")
+  moderationActions  ModerationAction[]
+
+  @@map("users")
+}
+
+model OAuthAccount {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  provider       OAuthProvider
+  providerUserId String        @map("provider_user_id")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+/// One row per issued refresh token.
+model RefreshSession {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  familyId     String    @map("family_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  replacedById String?   @unique @map("replaced_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user       User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  replacedBy RefreshSession? @relation("Rotation", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces   RefreshSession? @relation("Rotation")
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Category {
+  id        String  @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String  @unique
+  iconKey   String? @map("icon_key")
+  isActive  Boolean @default(true) @map("is_active")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  places Place[]
+
+  @@map("categories")
+}
+
+model Place {
+  id                     String      @id @default(uuid()) @db.Uuid
+  name                   String
+  normalizedName         String      @map("normalized_name")
+  description            String?
+  address                String
+  latitude               Float
+  longitude              Float
+  /// Maintained by a database trigger from latitude and longitude. Never write it.
+  location               Unsupported("geography(Point, 4326)")?
+  categoryId             String      @map("category_id") @db.Uuid
+  createdById            String      @map("created_by_id") @db.Uuid
+  status                 PlaceStatus @default(PENDING)
+  duplicateJustification String?     @map("duplicate_justification")
+  averageRating          Decimal     @default(0) @map("average_rating") @db.Decimal(3, 2)
+  reviewCount            Int         @default(0) @map("review_count")
+  createdAt              DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt              DateTime?   @map("deleted_at") @db.Timestamptz(3)
+
+  category        Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy       User                  @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  images          PlaceImage[]
+  reviews         Review[]
+  favorites       Favorite[]
+  reports         Report[]
+  editSuggestions PlaceEditSuggestion[]
+
+  @@index([location], type: Gist)
+  @@index([status])
+  @@index([categoryId])
+  @@index([createdAt])
+  @@index([createdById])
+  @@map("places")
+}
+
+model PlaceEditSuggestion {
+  id              String               @id @default(uuid()) @db.Uuid
+  placeId         String               @map("place_id") @db.Uuid
+  submittedById   String               @map("submitted_by_id") @db.Uuid
+  proposedChanges Json                 @map("proposed_changes")
+  previousValues  Json                 @map("previous_values")
+  note            String?
+  status          EditSuggestionStatus @default(PENDING)
+  handledById     String?              @map("handled_by_id") @db.Uuid
+  handledAt       DateTime?            @map("handled_at") @db.Timestamptz(3)
+  decisionReason  String?              @map("decision_reason")
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  place       Place @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  submittedBy User  @relation("SuggestionAuthor", fields: [submittedById], references: [id], onDelete: Restrict)
+  handledBy   User? @relation("SuggestionHandler", fields: [handledById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([placeId, status])
+  @@map("place_edit_suggestions")
+}
+
+model Media {
+  id          String       @id @default(uuid()) @db.Uuid
+  ownerId     String       @map("owner_id") @db.Uuid
+  purpose     MediaPurpose
+  storageKey  String       @unique @map("storage_key")
+  contentType String       @map("content_type")
+  fileSize    Int          @map("file_size")
+  status      MediaStatus  @default(PENDING)
+  expiresAt   DateTime     @map("expires_at") @db.Timestamptz(3)
+  confirmedAt DateTime?    @map("confirmed_at") @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner       User         @relation("MediaOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  avatarOf    User?        @relation("Avatar")
+  placeImage  PlaceImage?
+  reviewImage ReviewImage?
+
+  @@index([status, expiresAt])
+  @@index([ownerId])
+  @@map("media")
+}
+
+model PlaceImage {
+  id          String   @id @default(uuid()) @db.Uuid
+  placeId     String   @map("place_id") @db.Uuid
+  mediaId     String   @unique @map("media_id") @db.Uuid
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdById String   @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  place     Place @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  media     Media @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdBy User  @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([placeId, sortOrder])
+  @@map("place_images")
+}
+
+/// One active review per user and place: see the partial unique index in the migration.
+model Review {
+  id        String       @id @default(uuid()) @db.Uuid
+  placeId   String       @map("place_id") @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  rating    Int          @db.SmallInt
+  content   String?
+  status    ReviewStatus @default(PUBLISHED)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime?    @map("deleted_at") @db.Timestamptz(3)
+
+  place   Place         @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  user    User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  images  ReviewImage[]
+  reports Report[]
+
+  @@index([placeId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("reviews")
+}
+
+model ReviewImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  reviewId  String   @map("review_id") @db.Uuid
+  mediaId   String   @unique @map("media_id") @db.Uuid
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+  media  Media  @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@index([reviewId, sortOrder])
+  @@map("review_images")
+}
+
+model Favorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  placeId   String   @map("place_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  place Place @relation(fields: [placeId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, placeId])
+  @@index([userId, createdAt])
+  @@map("favorites")
+}
+
+model Report {
+  id          String           @id @default(uuid()) @db.Uuid
+  reporterId  String           @map("reporter_id") @db.Uuid
+  targetType  ReportTargetType @map("target_type")
+  placeId     String?          @map("place_id") @db.Uuid
+  reviewId    String?          @map("review_id") @db.Uuid
+  reason      ReportReason
+  description String?
+  status      ReportStatus     @default(OPEN)
+  handledById String?          @map("handled_by_id") @db.Uuid
+  handledAt   DateTime?        @map("handled_at") @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  reporter  User    @relation("Reporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  handledBy User?   @relation("ReportHandler", fields: [handledById], references: [id], onDelete: Restrict)
+  place     Place?  @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  review    Review? @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+/// Append-only audit log. Never update or delete rows.
+model ModerationAction {
+  id         String               @id @default(uuid()) @db.Uuid
+  actorId    String               @map("actor_id") @db.Uuid
+  targetType ModerationTargetType @map("target_type")
+  targetId   String               @map("target_id") @db.Uuid
+  action     String
+  before     Json?
+  after      Json?
+  reason     String?
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([targetType, targetId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("moderation_actions")
+}
