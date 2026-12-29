@@ -108,6 +108,43 @@
       }
     }
   },
+  "reviews": "Đánh giá",
+  "reviewsEmpty": "Chưa có đánh giá nào.",
+  "sortHighest": "Điểm cao",
+  "sortLowest": "Điểm thấp",
+  "stars": "{count} sao",
+  "@stars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewDate": "{date}",
+  "@reviewDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
+  "writeReview": "Viết đánh giá",
+  "editReview": "Sửa đánh giá",
+  "submitReview": "Gửi đánh giá",
+  "reviewContent": "Nhận xét (không bắt buộc)",
+  "ratingRequired": "Hãy chọn số sao",
+  "reviewSaved": "Đã lưu đánh giá.",
+  "myReview": "Đánh giá của bạn",
+  "reviewHidden": "Đánh giá này đã bị ẩn, chỉ bạn nhìn thấy.",
+  "reviewOwnPlace": "Bạn không thể đánh giá địa điểm do mình thêm.",
+  "reviewBlocked": "Bạn không thể viết đánh giá mới cho địa điểm này.",
+  "deleteReview": "Xóa đánh giá",
+  "deleteReviewTitle": "Xóa đánh giá này?",
+  "deleteReviewMessage": "Đánh giá và ảnh đính kèm sẽ bị xóa. Bạn không thể hoàn tác.",
+  "keepReview": "Giữ lại",
+  "reviewDeleted": "Đã xóa đánh giá.",
+  "errorReviewExists": "Bạn đã đánh giá địa điểm này rồi. Gửi lại để thay nội dung cũ.",
   "pickLocation": "Chọn vị trí",
   "pickLocationHelp": "Di chuyển bản đồ để ghim nằm đúng lối vào địa điểm.",
   "usePosition": "Dùng vị trí này",

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/routes.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/error_message.dart';
+import '../../../shared/paging/next_page.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/load_error.dart';
 import '../../places/domain/place.dart';
@@ -22,7 +22,7 @@ class PlaceList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(placeListProvider);
     final controller = ref.read(placeListProvider.notifier);
-    final places = state.places;
+    final places = state.items;
     final error = state.error;
     if (places.isEmpty && error != null) {
       return LoadError(error: error, onRetry: controller.loadMore);
@@ -55,62 +55,10 @@ class PlaceList extends ConsumerWidget {
           final place = places[index - 1];
           return _PlaceTile(place: place, onTap: () => onOpen(place.id));
         }
-        if (error != null) {
-          return Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              children: [
-                Text(errorMessage(l10n, error), textAlign: TextAlign.center),
-                TextButton(
-                  onPressed: controller.loadMore,
-                  child: Text(l10n.retry),
-                ),
-              ],
-            ),
-          );
-        }
-        // Built only when the end of the list comes near.
-        return _NextPage(
-          key: ValueKey(places.length),
-          onVisible: controller.loadMore,
-        );
+        return NextPage(state: state, onLoad: controller.loadMore);
       },
     );
   }
-}
-
-class _NextPage extends StatefulWidget {
-  const _NextPage({required this.onVisible, super.key});
-
-  final VoidCallback onVisible;
-
-  @override
-  State<_NextPage> createState() => _NextPageState();
-}
-
-class _NextPageState extends State<_NextPage> {
-  @override
-  void initState() {
-    super.initState();
-    _notify();
-  }
-
-  @override
-  void didUpdateWidget(_NextPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // The filters may have changed before the first page arrived.
-    _notify();
-  }
-
-  void _notify() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (mounted) widget.onVisible();
-  });
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(AppSpacing.xl),
-    child: Center(child: CircularProgressIndicator()),
-  );
 }
 
 class _PlaceTile extends StatelessWidget {

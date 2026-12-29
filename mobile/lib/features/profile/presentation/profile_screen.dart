@@ -24,7 +24,7 @@ class ProfileScreen extends ConsumerWidget {
           children: [
             Align(
               alignment: Alignment.centerLeft,
-              child: UserAvatar(user: user),
+              child: UserAvatar(name: user.displayName, url: user.avatarUrl),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(user.displayName, style: text.headlineSmall),

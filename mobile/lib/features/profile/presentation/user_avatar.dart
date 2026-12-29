@@ -1,16 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../auth/domain/app_user.dart';
-
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({required this.user, this.radius = 40, super.key});
+  const UserAvatar({
+    required this.name,
+    required this.url,
+    this.radius = 40,
+    super.key,
+  });
 
-  final AppUser user;
+  final String name;
+  final String? url;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final url = user.avatarUrl;
+    final url = this.url;
+    final text = Theme.of(context).textTheme;
     return ExcludeSemantics(
       child: CircleAvatar(
         radius: radius,
@@ -18,8 +23,8 @@ class UserAvatar extends StatelessWidget {
         // The initial stays visible when the image cannot be loaded.
         onForegroundImageError: url == null ? null : (_, _) {},
         child: Text(
-          user.displayName.characters.first.toUpperCase(),
-          style: Theme.of(context).textTheme.headlineMedium,
+          name.characters.first.toUpperCase(),
+          style: radius < 30 ? text.titleMedium : text.headlineMedium,
           textScaler: TextScaler.noScaling,
         ),
       ),

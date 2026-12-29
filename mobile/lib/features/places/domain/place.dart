@@ -93,6 +93,17 @@ class PlaceSummary {
 
   /// Works for a limited time.
   final String? thumbnailUrl;
+
+  PlaceSummary withRatingOf(Place place) => PlaceSummary(
+    id: id,
+    name: name,
+    address: address,
+    categoryName: categoryName,
+    averageRating: place.averageRating,
+    reviewCount: place.reviewCount,
+    distanceMeters: distanceMeters,
+    thumbnailUrl: thumbnailUrl,
+  );
 }
 
 /// What a user submits as a new place.

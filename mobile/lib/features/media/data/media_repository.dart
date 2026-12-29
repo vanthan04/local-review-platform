@@ -8,6 +8,7 @@ import '../../../core/network/api_client.dart';
 
 enum MediaPurpose {
   placeImage('PLACE_IMAGE'),
+  reviewImage('REVIEW_IMAGE'),
   avatar('AVATAR');
 
   const MediaPurpose(this.apiValue);

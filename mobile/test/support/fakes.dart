@@ -59,6 +59,16 @@ class FakeApi implements HttpClientAdapter {
   /// The list, one page after another.
   List<List<Map<String, dynamic>>> listPages = [[]];
   final listQueries = <Map<String, String>>[];
+
+  /// Of place `a`, one page after another.
+  List<List<Map<String, dynamic>>> reviewPages = [[]];
+  final reviewQueries = <Map<String, String>>[];
+  Map<String, dynamic>? myReview;
+  String? reviewBlockedBy;
+
+  /// Saves the next review but loses the answer.
+  bool loseReviewAnswer = false;
+  final sentReviews = <(String method, Map<String, dynamic> data)>[];
   final submittedPlaces = <Map<String, dynamic>>[];
   final uploadHeaders = <Map<String, dynamic>>[];
   int _media = 0;
@@ -104,6 +114,13 @@ class FakeApi implements HttpClientAdapter {
     final (status, body) = options.uri.host == 'storage.test'
         ? _store(options)
         : _answer(route, options);
+    if (loseReviewAnswer && route == 'POST /api/v1/places/a/reviews') {
+      loseReviewAnswer = false;
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'lost',
+      );
+    }
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
       status,
@@ -159,6 +176,20 @@ class FakeApi implements HttpClientAdapter {
             'nextCursor': page + 1 < listPages.length ? '${page + 1}' : null,
           },
         );
+      case 'GET /api/v1/places/a/reviews':
+        final query = options.uri.queryParameters;
+        reviewQueries.add(query);
+        final page = int.parse(query['cursor'] ?? '0');
+        return (
+          200,
+          {
+            'items': [
+              if (page == 0 && myReview?['status'] == 'PUBLISHED') myReview,
+              ...reviewPages[page],
+            ],
+            'nextCursor': page + 1 < reviewPages.length ? '${page + 1}' : null,
+          },
+        );
       case 'GET /api/v1/places/gone':
         return _error(404, 'RESOURCE_NOT_FOUND');
       case 'GET /api/v1/places/a':
@@ -169,8 +200,8 @@ class FakeApi implements HttpClientAdapter {
             'name': 'Quán A',
             'address': '1 Đường Ví Dụ',
             'category': {'name': 'Quán cà phê'},
-            'averageRating': 4.5,
-            'reviewCount': 12,
+            'averageRating': myReview == null ? 4.5 : 4.6,
+            'reviewCount': myReview == null ? 12 : 13,
             'images': <Object>[],
             'latitude': 10.77,
             'longitude': 106.7,
@@ -192,6 +223,26 @@ class FakeApi implements HttpClientAdapter {
       return _error(401, 'TOKEN_EXPIRED');
     }
     switch (route) {
+      case 'GET /api/v1/places/a/reviews/mine':
+        return (
+          200,
+          {
+            'review': myReview,
+            'blockedBy': myReview == null
+                ? reviewBlockedBy
+                : 'REVIEW_ALREADY_EXISTS',
+          },
+        );
+      case 'POST /api/v1/places/a/reviews':
+        if (myReview != null) return _error(409, 'REVIEW_ALREADY_EXISTS');
+        sentReviews.add(('POST', data));
+        return (201, myReview = review('mine', author: user, data: data));
+      case 'PATCH /api/v1/reviews/mine':
+        sentReviews.add(('PATCH', data));
+        return (200, myReview = review('mine', author: user, data: data));
+      case 'DELETE /api/v1/reviews/mine':
+        myReview = null;
+        return (204, null);
       case 'POST /api/v1/media/presigned-url':
         final id = 'media-${++_media}';
         return (201, {'mediaId': id, 'uploadUrl': 'http://storage.test/$id'});
@@ -223,6 +274,24 @@ class FakeApi implements HttpClientAdapter {
     }
     return (200, user);
   }
+
+  static Map<String, dynamic> review(
+    String id, {
+    Map<String, dynamic>? author,
+    Map<String, dynamic> data = const {'rating': 4},
+    String status = 'PUBLISHED',
+  }) => {
+    'id': id,
+    'rating': data['rating'],
+    'content': data['content'],
+    'status': status,
+    'createdAt': '2026-12-28T05:00:00.000Z',
+    'author': author ?? {'id': 'guest-$id', 'displayName': 'Khách $id'},
+    'images': [
+      for (final mediaId in data['mediaIds'] as List? ?? const <Object>[])
+        {'mediaId': mediaId, 'url': 'http://storage.test/$mediaId'},
+    ],
+  };
 
   (int, Object?) _error(int status, String code) => (
     status,

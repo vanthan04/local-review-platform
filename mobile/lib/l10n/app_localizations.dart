@@ -361,6 +361,138 @@ abstract class AppLocalizations {
   /// **'★ {average} ({count} đánh giá)'**
   String rating(double average, int count);
 
+  /// No description provided for @reviews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá'**
+  String get reviews;
+
+  /// No description provided for @reviewsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đánh giá nào.'**
+  String get reviewsEmpty;
+
+  /// No description provided for @sortHighest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm cao'**
+  String get sortHighest;
+
+  /// No description provided for @sortLowest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm thấp'**
+  String get sortLowest;
+
+  /// No description provided for @stars.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} sao'**
+  String stars(int count);
+
+  /// No description provided for @reviewDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'{date}'**
+  String reviewDate(DateTime date);
+
+  /// No description provided for @writeReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết đánh giá'**
+  String get writeReview;
+
+  /// No description provided for @editReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đánh giá'**
+  String get editReview;
+
+  /// No description provided for @submitReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đánh giá'**
+  String get submitReview;
+
+  /// No description provided for @reviewContent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét (không bắt buộc)'**
+  String get reviewContent;
+
+  /// No description provided for @ratingRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy chọn số sao'**
+  String get ratingRequired;
+
+  /// No description provided for @reviewSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu đánh giá.'**
+  String get reviewSaved;
+
+  /// No description provided for @myReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá của bạn'**
+  String get myReview;
+
+  /// No description provided for @reviewHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá này đã bị ẩn, chỉ bạn nhìn thấy.'**
+  String get reviewHidden;
+
+  /// No description provided for @reviewOwnPlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không thể đánh giá địa điểm do mình thêm.'**
+  String get reviewOwnPlace;
+
+  /// No description provided for @reviewBlocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không thể viết đánh giá mới cho địa điểm này.'**
+  String get reviewBlocked;
+
+  /// No description provided for @deleteReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa đánh giá'**
+  String get deleteReview;
+
+  /// No description provided for @deleteReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa đánh giá này?'**
+  String get deleteReviewTitle;
+
+  /// No description provided for @deleteReviewMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá và ảnh đính kèm sẽ bị xóa. Bạn không thể hoàn tác.'**
+  String get deleteReviewMessage;
+
+  /// No description provided for @keepReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lại'**
+  String get keepReview;
+
+  /// No description provided for @reviewDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa đánh giá.'**
+  String get reviewDeleted;
+
+  /// No description provided for @errorReviewExists.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã đánh giá địa điểm này rồi. Gửi lại để thay nội dung cũ.'**
+  String get errorReviewExists;
+
   /// No description provided for @pickLocation.
   ///
   /// In vi, this message translates to:

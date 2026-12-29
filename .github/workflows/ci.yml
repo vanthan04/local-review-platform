@@ -100,6 +100,7 @@ jobs:
           docker compose up -d --wait db mail
           docker compose run --rm migrate
           docker compose up -d --build --wait backend
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U local local_review_map < backend/prisma/sample-places.sql
       - name: Test the app's data layer against the API
         run: >-
           flutter test test/contract

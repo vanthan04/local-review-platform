@@ -177,6 +177,82 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get reviews => 'Đánh giá';
+
+  @override
+  String get reviewsEmpty => 'Chưa có đánh giá nào.';
+
+  @override
+  String get sortHighest => 'Điểm cao';
+
+  @override
+  String get sortLowest => 'Điểm thấp';
+
+  @override
+  String stars(int count) {
+    return '$count sao';
+  }
+
+  @override
+  String reviewDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String get writeReview => 'Viết đánh giá';
+
+  @override
+  String get editReview => 'Sửa đánh giá';
+
+  @override
+  String get submitReview => 'Gửi đánh giá';
+
+  @override
+  String get reviewContent => 'Nhận xét (không bắt buộc)';
+
+  @override
+  String get ratingRequired => 'Hãy chọn số sao';
+
+  @override
+  String get reviewSaved => 'Đã lưu đánh giá.';
+
+  @override
+  String get myReview => 'Đánh giá của bạn';
+
+  @override
+  String get reviewHidden => 'Đánh giá này đã bị ẩn, chỉ bạn nhìn thấy.';
+
+  @override
+  String get reviewOwnPlace => 'Bạn không thể đánh giá địa điểm do mình thêm.';
+
+  @override
+  String get reviewBlocked =>
+      'Bạn không thể viết đánh giá mới cho địa điểm này.';
+
+  @override
+  String get deleteReview => 'Xóa đánh giá';
+
+  @override
+  String get deleteReviewTitle => 'Xóa đánh giá này?';
+
+  @override
+  String get deleteReviewMessage =>
+      'Đánh giá và ảnh đính kèm sẽ bị xóa. Bạn không thể hoàn tác.';
+
+  @override
+  String get keepReview => 'Giữ lại';
+
+  @override
+  String get reviewDeleted => 'Đã xóa đánh giá.';
+
+  @override
+  String get errorReviewExists =>
+      'Bạn đã đánh giá địa điểm này rồi. Gửi lại để thay nội dung cũ.';
+
+  @override
   String get pickLocation => 'Chọn vị trí';
 
   @override

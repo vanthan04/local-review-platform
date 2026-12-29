@@ -85,7 +85,10 @@ class _EditProfileFormState extends ConsumerState<_EditProfileForm> {
           Row(
             spacing: AppSpacing.md,
             children: [
-              UserAvatar(user: widget.user),
+              UserAvatar(
+                name: widget.user.displayName,
+                url: widget.user.avatarUrl,
+              ),
               Flexible(
                 child: TextButton(
                   onPressed: () => setState(() => _removeAvatar = true),

@@ -1,12 +1,20 @@
-import 'package:flutter/foundation.dart';
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../data/media_repository.dart';
 
 class PhotoUpload {
-  PhotoUpload._(this.bytes);
+  PhotoUpload._(Uint8List this._bytes) : image = MemoryImage(_bytes);
 
-  final Uint8List bytes;
+  /// A photo that an earlier submission already uploaded.
+  PhotoUpload.uploaded({required String url, required String this.mediaId})
+    : _bytes = null,
+      image = NetworkImage(url);
+
+  final Uint8List? _bytes;
+  final ImageProvider image;
   double progress = 0;
   String? mediaId;
   AppException? error;
@@ -16,13 +24,18 @@ class PhotoUpload {
 
 /// Photos of a form. Each one uploads as soon as it is chosen.
 class PhotoUploads extends ChangeNotifier {
-  PhotoUploads(this._repository, {required this.purpose, required this.limit});
+  PhotoUploads(
+    this._repository, {
+    required this.purpose,
+    required this.limit,
+    Iterable<PhotoUpload> initial = const [],
+  }) : _photos = [...initial];
 
   final MediaRepository _repository;
   final MediaPurpose purpose;
   final int limit;
 
-  final _photos = <PhotoUpload>[];
+  final List<PhotoUpload> _photos;
   bool _disposed = false;
 
   List<PhotoUpload> get photos => List.unmodifiable(_photos);
@@ -52,7 +65,7 @@ class PhotoUploads extends ChangeNotifier {
     _notify();
     try {
       photo.mediaId = await _repository.upload(
-        photo.bytes,
+        photo._bytes!,
         purpose,
         onProgress: (progress) {
           photo.progress = progress;

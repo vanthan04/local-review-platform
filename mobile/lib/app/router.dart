@@ -14,6 +14,7 @@ import '../features/places/presentation/contribute_screen.dart';
 import '../features/places/presentation/place_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/reviews/presentation/review_form_screen.dart';
 import 'app_shell.dart';
 import 'routes.dart';
 
@@ -64,6 +65,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'place/:id',
                     builder: (context, state) =>
                         PlaceScreen(placeId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: 'review',
+                        builder: (context, state) => AuthGate(
+                          builder: (context, user) => ReviewFormScreen(
+                            placeId: state.pathParameters['id']!,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

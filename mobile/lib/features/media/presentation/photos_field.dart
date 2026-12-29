@@ -114,10 +114,9 @@ class _Thumbnail extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.memory(
-              photo.bytes,
+            Image(
+              image: ResizeImage(photo.image, width: 336),
               fit: BoxFit.cover,
-              cacheWidth: 336,
               errorBuilder: (_, _, _) =>
                   const Icon(Icons.broken_image_outlined),
             ),

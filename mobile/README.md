@@ -22,7 +22,7 @@ docker build -f Dockerfile.test -t local-review-map-mobile-test .
 docker run --rm local-review-map-mobile-test
 ```
 
-With the API running, this checks the app's data layer against it. The containers reach the photo storage under another name, so start the API for them first, and run `docker compose up -d --wait backend` afterwards to restore the default:
+With the API running and the sample places added (see the main README), this checks the app's data layer against it. The containers reach the photo storage under another name, so start the API for them first, and run `docker compose up -d --wait backend` afterwards to restore the default:
 
 ```sh
 S3_PUBLIC_ENDPOINT=http://storage:8333 docker compose up -d --wait backend

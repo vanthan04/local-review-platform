@@ -141,5 +141,19 @@ class ExploreController extends Notifier<ExploreState> {
   }
 }
 
+typedef MapTarget = ({String placeId, GeoPoint position});
+
+/// A place that another screen asks the Explore map to show.
+class MapTargetController extends Notifier<MapTarget?> {
+  @override
+  MapTarget? build() => null;
+
+  void set(MapTarget? target) => state = target;
+}
+
+final mapTargetProvider = NotifierProvider<MapTargetController, MapTarget?>(
+  MapTargetController.new,
+);
+
 final exploreControllerProvider =
     NotifierProvider<ExploreController, ExploreState>(ExploreController.new);

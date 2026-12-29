@@ -11,6 +11,8 @@ String errorMessage(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'RATE_LIMITED') => l10n.errorRateLimited,
   ApiException(code: 'VALIDATION_ERROR') => l10n.errorValidation,
   ApiException(code: 'CATEGORY_NOT_AVAILABLE') => l10n.errorCategory,
+  ApiException(code: 'REVIEW_ALREADY_EXISTS') => l10n.errorReviewExists,
+  ApiException(code: 'SELF_REVIEW_NOT_ALLOWED') => l10n.reviewOwnPlace,
   ApiException(code: 'UPLOAD_NOT_CONFIRMED') => l10n.errorPhotoExpired,
   InvalidPhotoException() ||
   ApiException(code: 'UPLOAD_INVALID') => l10n.errorPhotoInvalid,

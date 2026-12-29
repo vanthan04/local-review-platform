@@ -28,16 +28,25 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _showMyLocation = false;
   bool _showsList = false;
 
-  Future<void> _openPlace(String id) async {
-    final position = await context.push<GeoPoint>(AppRoutes.place(id));
-    if (position == null || !mounted) return;
+  void _openPlace(String id) => context.push(AppRoutes.place(id));
+
+  void _showTarget() {
+    final target = ref.read(mapTargetProvider);
+    final map = _map;
+    if (target == null || map == null) return;
+    ref.read(mapTargetProvider.notifier).set(null);
     setState(() => _showsList = false);
-    ref.read(exploreControllerProvider.notifier).select(id);
-    await _map?.moveTo(position, zoom: 16);
+    ref.read(exploreControllerProvider.notifier).select(target.placeId);
+    map.moveTo(target.position, zoom: 16);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    ref.listen(mapTargetProvider, (_, _) => _showTarget());
+    return _buildScreen(context);
+  }
+
+  Widget _buildScreen(BuildContext context) => Scaffold(
     body: SafeArea(
       bottom: false,
       child: Column(
@@ -77,7 +86,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               markers: state.markers,
               selectedId: state.selectedId,
               showMyLocation: _showMyLocation,
-              onReady: (map) => _map = map,
+              onReady: (map) {
+                _map = map;
+                _showTarget();
+              },
               onAreaChanged: controller.showArea,
               onMarkerTap: controller.select,
               onMapTap: () => controller.select(null),
