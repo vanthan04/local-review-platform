@@ -13,6 +13,16 @@ class PlaceCategory {
   final String name;
 }
 
+enum PlaceStatus {
+  pending,
+  published,
+  rejected,
+  archived;
+
+  static PlaceStatus fromJson(Object? json) =>
+      values.byName((json! as String).toLowerCase());
+}
+
 @immutable
 class Place {
   const Place({
@@ -24,6 +34,7 @@ class Place {
     required this.reviewCount,
     required this.imageUrls,
     required this.position,
+    required this.status,
     this.description,
   });
 
@@ -42,6 +53,7 @@ class Place {
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
     ),
+    status: PlaceStatus.fromJson(json['status']),
     description: json['description'] as String?,
   );
 
@@ -55,6 +67,7 @@ class Place {
   /// Work for a limited time.
   final List<String> imageUrls;
   final GeoPoint position;
+  final PlaceStatus status;
   final String? description;
 }
 
@@ -68,7 +81,7 @@ class PlaceSummary {
     required this.categoryName,
     required this.averageRating,
     required this.reviewCount,
-    required this.distanceMeters,
+    this.distanceMeters,
     this.thumbnailUrl,
   });
 
@@ -79,7 +92,7 @@ class PlaceSummary {
     categoryName: (json['category'] as Map<String, dynamic>)['name'] as String,
     averageRating: (json['averageRating'] as num).toDouble(),
     reviewCount: json['reviewCount'] as int,
-    distanceMeters: json['distanceMeters'] as int,
+    distanceMeters: json['distanceMeters'] as int?,
     thumbnailUrl: json['thumbnailUrl'] as String?,
   );
 
@@ -89,7 +102,9 @@ class PlaceSummary {
   final String categoryName;
   final double averageRating;
   final int reviewCount;
-  final int distanceMeters;
+
+  /// Only in search results.
+  final int? distanceMeters;
 
   /// Works for a limited time.
   final String? thumbnailUrl;
@@ -105,6 +120,12 @@ class PlaceSummary {
     thumbnailUrl: thumbnailUrl,
   );
 }
+
+/// A place that the user added.
+typedef MyPlace = ({PlaceSummary place, PlaceStatus status});
+
+/// New values for a published place. Null means no change.
+typedef PlaceChanges = ({String? name, String? address, GeoPoint? position});
 
 /// What a user submits as a new place.
 @immutable

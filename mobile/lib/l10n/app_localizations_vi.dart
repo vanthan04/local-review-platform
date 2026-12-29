@@ -283,6 +283,116 @@ class AppLocalizationsVi extends AppLocalizations {
   String get savedPlaceholder => 'Các địa điểm bạn lưu sẽ xuất hiện ở đây.';
 
   @override
+  String get explorePlaces => 'Tìm địa điểm để lưu';
+
+  @override
+  String get savePlace => 'Lưu địa điểm';
+
+  @override
+  String get unsavePlace => 'Bỏ lưu';
+
+  @override
+  String get myPlaces => 'Địa điểm';
+
+  @override
+  String get myReviewsEmpty => 'Bạn chưa viết đánh giá nào.';
+
+  @override
+  String get statusPending => 'Đang chờ duyệt';
+
+  @override
+  String get statusPublished => 'Đã đăng';
+
+  @override
+  String get statusRejected => 'Không được duyệt';
+
+  @override
+  String get statusArchived => 'Đã ngừng hiển thị';
+
+  @override
+  String get placePending => 'Địa điểm này đang chờ duyệt, chỉ bạn nhìn thấy.';
+
+  @override
+  String get placeRejected =>
+      'Địa điểm này không được duyệt, chỉ bạn nhìn thấy.';
+
+  @override
+  String get placeArchived => 'Địa điểm này đã ngừng hiển thị với mọi người.';
+
+  @override
+  String get reportPlace => 'Báo cáo địa điểm';
+
+  @override
+  String get reportReview => 'Báo cáo đánh giá';
+
+  @override
+  String get reportIntro =>
+      'Người kiểm duyệt sẽ xem báo cáo của bạn. Người đăng không biết ai đã báo cáo.';
+
+  @override
+  String get reportReason => 'Lý do';
+
+  @override
+  String get reasonIncorrect => 'Thông tin sai';
+
+  @override
+  String get reasonDuplicate => 'Trùng địa điểm khác';
+
+  @override
+  String get reasonClosed => 'Đã đóng cửa hoặc không còn';
+
+  @override
+  String get reasonInappropriate => 'Nội dung không phù hợp';
+
+  @override
+  String get reasonSpam => 'Quảng cáo, spam';
+
+  @override
+  String get reasonOther => 'Lý do khác';
+
+  @override
+  String get reportDescription => 'Nói rõ hơn';
+
+  @override
+  String get sendReport => 'Gửi báo cáo';
+
+  @override
+  String get reportSent => 'Đã gửi báo cáo. Cảm ơn bạn.';
+
+  @override
+  String get errorReportExists =>
+      'Bạn đã báo cáo nội dung này. Báo cáo đang chờ xem xét.';
+
+  @override
+  String get suggestEdit => 'Đề xuất sửa';
+
+  @override
+  String get suggestIntro =>
+      'Sửa những chỗ chưa đúng. Thay đổi chỉ hiện sau khi được duyệt.';
+
+  @override
+  String currentValue(String value) {
+    return 'Hiện tại: $value';
+  }
+
+  @override
+  String get suggestNote => 'Ghi chú cho người duyệt (không bắt buộc)';
+
+  @override
+  String get sendSuggestion => 'Gửi đề xuất';
+
+  @override
+  String get suggestionSent =>
+      'Đề xuất của bạn đang chờ duyệt. Cảm ơn bạn đã giúp bản đồ chính xác hơn.';
+
+  @override
+  String get errorSuggestionPending =>
+      'Đề xuất trước của bạn cho địa điểm này vẫn đang chờ duyệt.';
+
+  @override
+  String get errorNoChanges => 'Bạn chưa thay đổi gì.';
+
+  @override
   String get contributeIntro =>
       'Biết một nơi hay mà bản đồ chưa có? Hãy thêm để mọi người cùng khám phá.';
 

@@ -8,8 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/paging/next_page.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/load_error.dart';
-import '../../places/domain/place.dart';
-import '../../places/presentation/place_rating.dart';
+import '../../places/presentation/place_tile.dart';
 import 'place_list_controller.dart';
 
 class PlaceList extends ConsumerWidget {
@@ -53,85 +52,18 @@ class PlaceList extends ConsumerWidget {
         }
         if (index <= places.length) {
           final place = places[index - 1];
-          return _PlaceTile(place: place, onTap: () => onOpen(place.id));
+          final meters = place.distanceMeters ?? 0;
+          final distance = meters < 1000
+              ? l10n.distanceM(meters)
+              : l10n.distanceKm(meters / 1000);
+          return PlaceTile(
+            place: place,
+            detail: '$distance · ${place.address}',
+            onTap: () => onOpen(place.id),
+          );
         }
         return NextPage(state: state, onLoad: controller.loadMore);
       },
-    );
-  }
-}
-
-class _PlaceTile extends StatelessWidget {
-  const _PlaceTile({required this.place, required this.onTap});
-
-  static const double _imageSize = 72;
-
-  final PlaceSummary place;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final placeholder = ColoredBox(
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Icon(
-        Icons.place_outlined,
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
-    final meters = place.distanceMeters;
-    return MergeSemantics(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.md,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: SizedBox.square(
-                  dimension: _imageSize,
-                  child: switch (place.thumbnailUrl) {
-                    final url? => Image.network(
-                      url,
-                      fit: BoxFit.cover,
-                      cacheHeight: 216,
-                      excludeFromSemantics: true,
-                      errorBuilder: (_, _, _) => placeholder,
-                    ),
-                    null => placeholder,
-                  },
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Text(place.name, style: theme.textTheme.titleMedium),
-                    PlaceRating(
-                      categoryName: place.categoryName,
-                      average: place.averageRating,
-                      count: place.reviewCount,
-                    ),
-                    Text(
-                      '${meters < 1000 ? l10n.distanceM(meters) : l10n.distanceKm(meters / 1000)}'
-                      ' · ${place.address}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

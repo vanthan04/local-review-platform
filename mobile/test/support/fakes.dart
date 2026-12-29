@@ -69,6 +69,19 @@ class FakeApi implements HttpClientAdapter {
   /// Saves the next review but loses the answer.
   bool loseReviewAnswer = false;
   final sentReviews = <(String method, Map<String, dynamic> data)>[];
+
+  /// Of place `a`.
+  bool saved = false;
+  String placeStatus = 'PUBLISHED';
+
+  /// Added by the user, one page after another.
+  List<List<Map<String, dynamic>>> myPlacePages = [[]];
+  List<Map<String, dynamic>> myReviews = [];
+
+  /// The code that refuses the next report or suggestion.
+  String? refusal;
+  final sentReports = <(String path, Map<String, dynamic> data)>[];
+  final sentSuggestions = <Map<String, dynamic>>[];
   final submittedPlaces = <Map<String, dynamic>>[];
   final uploadHeaders = <Map<String, dynamic>>[];
   int _media = 0;
@@ -203,6 +216,7 @@ class FakeApi implements HttpClientAdapter {
             'averageRating': myReview == null ? 4.5 : 4.6,
             'reviewCount': myReview == null ? 12 : 13,
             'images': <Object>[],
+            'status': placeStatus,
             'latitude': 10.77,
             'longitude': 106.7,
             'description': 'Yên tĩnh, có chỗ để xe.',
@@ -223,6 +237,41 @@ class FakeApi implements HttpClientAdapter {
       return _error(401, 'TOKEN_EXPIRED');
     }
     switch (route) {
+      case 'GET /api/v1/places/a/favorite':
+        return (200, {'saved': saved});
+      case 'POST /api/v1/places/a/favorite':
+        saved = true;
+        return (204, null);
+      case 'DELETE /api/v1/places/a/favorite':
+        saved = false;
+        return (204, null);
+      case 'GET /api/v1/users/me/favorites':
+        return (
+          200,
+          {
+            'items': [if (saved) placeCard('a')],
+            'nextCursor': null,
+          },
+        );
+      case 'GET /api/v1/users/me/places':
+        final page = int.parse(options.uri.queryParameters['cursor'] ?? '0');
+        return (
+          200,
+          {
+            'items': myPlacePages[page],
+            'nextCursor': page + 1 < myPlacePages.length ? '${page + 1}' : null,
+          },
+        );
+      case 'GET /api/v1/users/me/reviews':
+        return (200, {'items': myReviews, 'nextCursor': null});
+      case 'POST /api/v1/places/a/report' || 'POST /api/v1/reviews/1/report':
+        if (refusal case final code?) return _error(409, code);
+        sentReports.add((options.uri.path.substring(8), data));
+        return (201, {'id': 'report-1', 'status': 'OPEN'});
+      case 'POST /api/v1/places/a/edit-suggestions':
+        if (refusal case final code?) return _error(409, code);
+        sentSuggestions.add(data);
+        return (201, {'id': 'suggestion-1', 'status': 'PENDING'});
       case 'GET /api/v1/places/a/reviews/mine':
         return (
           200,
@@ -274,6 +323,19 @@ class FakeApi implements HttpClientAdapter {
     }
     return (200, user);
   }
+
+  static Map<String, dynamic> placeCard(String id, {String? status}) => {
+    'id': id,
+    'name': 'Quán ${id.toUpperCase()}',
+    'address': '1 Đường Ví Dụ',
+    'category': {'id': 'cafe', 'name': 'Quán cà phê'},
+    'averageRating': 0,
+    'reviewCount': 0,
+    'latitude': 10.77,
+    'longitude': 106.7,
+    'thumbnailUrl': null,
+    'status': ?status,
+  };
 
   static Map<String, dynamic> review(
     String id, {

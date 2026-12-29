@@ -38,6 +38,32 @@ class ReviewsRepository {
     return MyReview.fromJson(response.data!);
   });
 
+  /// Everything the user wrote, including hidden reviews.
+  Future<ResultPage<ReviewOfPlace>> fetchAllMine({
+    String? cursor,
+    CancelToken? cancelToken,
+  }) => guardApiCall(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      'users/me/reviews',
+      queryParameters: {'cursor': ?cursor},
+      cancelToken: cancelToken,
+    );
+    return (
+      items: [
+        for (final json in response.data!['items'] as List<dynamic>)
+          if (json case {
+            'place': {'id': final String placeId, 'name': final String name},
+          })
+            (
+              review: Review.fromJson(json as Map<String, dynamic>),
+              placeId: placeId,
+              placeName: name,
+            ),
+      ],
+      nextCursor: response.data!['nextCursor'] as String?,
+    );
+  });
+
   Future<void> create(String placeId, ReviewDraft draft) => guardApiCall(
     () => _dio.post<void>('places/$placeId/reviews', data: _toJson(draft)),
   );

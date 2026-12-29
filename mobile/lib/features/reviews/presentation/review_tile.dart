@@ -7,9 +7,10 @@ import '../domain/review.dart';
 import 'star_rating.dart';
 
 class ReviewTile extends StatelessWidget {
-  const ReviewTile({required this.review, super.key});
+  const ReviewTile({required this.review, this.onReport, super.key});
 
   final Review review;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +47,12 @@ class ReviewTile extends StatelessWidget {
                 ],
               ),
             ),
+            if (onReport != null)
+              IconButton(
+                onPressed: onReport,
+                tooltip: l10n.reportReview,
+                icon: const Icon(Icons.flag_outlined),
+              ),
           ],
         ),
         if (review.content case final content?) Text(content),

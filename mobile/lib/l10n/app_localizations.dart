@@ -547,6 +547,210 @@ abstract class AppLocalizations {
   /// **'Các địa điểm bạn lưu sẽ xuất hiện ở đây.'**
   String get savedPlaceholder;
 
+  /// No description provided for @explorePlaces.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm địa điểm để lưu'**
+  String get explorePlaces;
+
+  /// No description provided for @savePlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu địa điểm'**
+  String get savePlace;
+
+  /// No description provided for @unsavePlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lưu'**
+  String get unsavePlace;
+
+  /// No description provided for @myPlaces.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm'**
+  String get myPlaces;
+
+  /// No description provided for @myReviewsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa viết đánh giá nào.'**
+  String get myReviewsEmpty;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ duyệt'**
+  String get statusPending;
+
+  /// No description provided for @statusPublished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng'**
+  String get statusPublished;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không được duyệt'**
+  String get statusRejected;
+
+  /// No description provided for @statusArchived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ngừng hiển thị'**
+  String get statusArchived;
+
+  /// No description provided for @placePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm này đang chờ duyệt, chỉ bạn nhìn thấy.'**
+  String get placePending;
+
+  /// No description provided for @placeRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm này không được duyệt, chỉ bạn nhìn thấy.'**
+  String get placeRejected;
+
+  /// No description provided for @placeArchived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm này đã ngừng hiển thị với mọi người.'**
+  String get placeArchived;
+
+  /// No description provided for @reportPlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo địa điểm'**
+  String get reportPlace;
+
+  /// No description provided for @reportReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo đánh giá'**
+  String get reportReview;
+
+  /// No description provided for @reportIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người kiểm duyệt sẽ xem báo cáo của bạn. Người đăng không biết ai đã báo cáo.'**
+  String get reportIntro;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do'**
+  String get reportReason;
+
+  /// No description provided for @reasonIncorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin sai'**
+  String get reasonIncorrect;
+
+  /// No description provided for @reasonDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng địa điểm khác'**
+  String get reasonDuplicate;
+
+  /// No description provided for @reasonClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đóng cửa hoặc không còn'**
+  String get reasonClosed;
+
+  /// No description provided for @reasonInappropriate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung không phù hợp'**
+  String get reasonInappropriate;
+
+  /// No description provided for @reasonSpam.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quảng cáo, spam'**
+  String get reasonSpam;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do khác'**
+  String get reasonOther;
+
+  /// No description provided for @reportDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói rõ hơn'**
+  String get reportDescription;
+
+  /// No description provided for @sendReport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi báo cáo'**
+  String get sendReport;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi báo cáo. Cảm ơn bạn.'**
+  String get reportSent;
+
+  /// No description provided for @errorReportExists.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã báo cáo nội dung này. Báo cáo đang chờ xem xét.'**
+  String get errorReportExists;
+
+  /// No description provided for @suggestEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề xuất sửa'**
+  String get suggestEdit;
+
+  /// No description provided for @suggestIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa những chỗ chưa đúng. Thay đổi chỉ hiện sau khi được duyệt.'**
+  String get suggestIntro;
+
+  /// No description provided for @currentValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện tại: {value}'**
+  String currentValue(String value);
+
+  /// No description provided for @suggestNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú cho người duyệt (không bắt buộc)'**
+  String get suggestNote;
+
+  /// No description provided for @sendSuggestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đề xuất'**
+  String get sendSuggestion;
+
+  /// No description provided for @suggestionSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề xuất của bạn đang chờ duyệt. Cảm ơn bạn đã giúp bản đồ chính xác hơn.'**
+  String get suggestionSent;
+
+  /// No description provided for @errorSuggestionPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề xuất trước của bạn cho địa điểm này vẫn đang chờ duyệt.'**
+  String get errorSuggestionPending;
+
+  /// No description provided for @errorNoChanges.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa thay đổi gì.'**
+  String get errorNoChanges;
+
   /// No description provided for @contributeIntro.
   ///
   /// In vi, this message translates to:

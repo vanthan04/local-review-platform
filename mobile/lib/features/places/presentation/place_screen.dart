@@ -6,10 +6,14 @@ import '../../../app/routes.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/paging/next_page.dart';
+import '../../../shared/paging/paged_notifier.dart';
 import '../../../shared/widgets/load_error.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../explore/presentation/explore_controller.dart';
 import '../../explore/presentation/place_list_controller.dart';
+import '../../favorites/presentation/save_button.dart';
+import '../../reports/data/reports_repository.dart';
+import '../../reports/presentation/report_screen.dart';
 import '../../reviews/domain/review.dart';
 import '../../reviews/presentation/my_review_section.dart';
 import '../../reviews/presentation/review_tile.dart';
@@ -20,9 +24,12 @@ import 'place_rating.dart';
 
 /// Shows one place with its reviews.
 class PlaceScreen extends ConsumerWidget {
-  const PlaceScreen({required this.placeId, super.key});
+  const PlaceScreen({required this.placeId, required this.location, super.key});
 
   final String placeId;
+
+  /// The location of this screen, which its forms are below.
+  final String location;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,9 +41,17 @@ class PlaceScreen extends ConsumerWidget {
       }
     });
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).placeDetails)),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).placeDetails),
+        actions: [
+          if (place.value?.status == PlaceStatus.published) ...[
+            SaveButton(placeId: placeId, location: location),
+            _Menu(placeId: placeId, location: location),
+          ],
+        ],
+      ),
       body: switch (place) {
-        AsyncValue(:final value?) => _Details(place: value),
+        AsyncValue(:final value?) => _Details(place: value, location: location),
         AsyncValue(:final error?, isLoading: false) => LoadError(
           error: error,
           onRetry: () => ref.invalidate(placeProvider(placeId)),
@@ -47,10 +62,53 @@ class PlaceScreen extends ConsumerWidget {
   }
 }
 
+enum _Action { suggestEdit, report }
+
+class _Menu extends ConsumerWidget {
+  const _Menu({required this.placeId, required this.location});
+
+  final String placeId;
+  final String location;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<_Action>(
+      onSelected: (action) {
+        switch (action) {
+          case _Action.report:
+            openReport(
+              context,
+              ref,
+              target: ReportTarget.place,
+              id: placeId,
+              location: location,
+            );
+          case _Action.suggestEdit:
+            final route = AppRoutes.suggestEdit(location);
+            if (ref.read(authControllerProvider).value == null) {
+              context.go(AppRoutes.loginTo(route));
+            } else {
+              context.push(route);
+            }
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: _Action.suggestEdit,
+          child: Text(l10n.suggestEdit),
+        ),
+        PopupMenuItem(value: _Action.report, child: Text(l10n.reportPlace)),
+      ],
+    );
+  }
+}
+
 class _Details extends ConsumerStatefulWidget {
-  const _Details({required this.place});
+  const _Details({required this.place, required this.location});
 
   final Place place;
+  final String location;
 
   @override
   ConsumerState<_Details> createState() => _DetailsState();
@@ -63,7 +121,11 @@ class _DetailsState extends ConsumerState<_Details> {
   Widget build(BuildContext context) {
     final place = widget.place;
     final query = (placeId: place.id, sort: _sort);
-    final reviews = ref.watch(reviewListProvider(query));
+    // Only its creator sees a place that is not published. It has no reviews.
+    final isPublished = place.status == PlaceStatus.published;
+    final reviews = isPublished
+        ? ref.watch(reviewListProvider(query))
+        : const PagedState<Review>(hasMore: false);
     final userId = ref.watch(
       authControllerProvider.select((auth) => auth.value?.id),
     );
@@ -79,6 +141,18 @@ class _DetailsState extends ConsumerState<_Details> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.md,
             children: [
+              if (!isPublished)
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Text(switch (place.status) {
+                      PlaceStatus.rejected => l10n.placeRejected,
+                      PlaceStatus.archived => l10n.placeArchived,
+                      _ => l10n.placePending,
+                    }),
+                  ),
+                ),
               Text(place.name, style: text.headlineSmall),
               PlaceRating(
                 categoryName: place.categoryName,
@@ -106,10 +180,15 @@ class _DetailsState extends ConsumerState<_Details> {
               ),
               if (place.description case final description?)
                 Text(description, style: text.bodyLarge),
-              const Divider(),
-              Text(l10n.reviews, style: text.titleLarge),
-              MyReviewSection(placeId: place.id),
-              if (place.reviewCount > 1)
+              if (isPublished) ...[
+                const Divider(),
+                Text(l10n.reviews, style: text.titleLarge),
+                MyReviewSection(
+                  placeId: place.id,
+                  placeLocation: widget.location,
+                ),
+              ],
+              if (isPublished && place.reviewCount > 1)
                 Wrap(
                   spacing: AppSpacing.sm,
                   children: [
@@ -125,7 +204,7 @@ class _DetailsState extends ConsumerState<_Details> {
                       ),
                   ],
                 ),
-              if (reviews.items.isEmpty && !reviews.hasMore)
+              if (isPublished && reviews.items.isEmpty && !reviews.hasMore)
                 Text(l10n.reviewsEmpty),
             ],
           ),
@@ -141,7 +220,16 @@ class _DetailsState extends ConsumerState<_Details> {
                 AppSpacing.lg,
                 AppSpacing.xl,
               ),
-              child: ReviewTile(review: review),
+              child: ReviewTile(
+                review: review,
+                onReport: () => openReport(
+                  context,
+                  ref,
+                  target: ReportTarget.review,
+                  id: review.id,
+                  location: widget.location,
+                ),
+              ),
             ),
         if (reviews.hasMore)
           NextPage(

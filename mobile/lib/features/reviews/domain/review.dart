@@ -74,4 +74,6 @@ class MyReview {
   final bool canWrite;
 }
 
+typedef ReviewOfPlace = ({Review review, String placeId, String placeName});
+
 typedef ReviewDraft = ({int rating, String? content, List<String> mediaIds});

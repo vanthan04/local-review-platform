@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/paging/paged_notifier.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../contributions/presentation/contributions_controller.dart';
 import '../../places/data/places_repository.dart';
 import '../data/reviews_repository.dart';
 import '../domain/review.dart';
@@ -49,4 +50,5 @@ final myReviewProvider = FutureProvider.autoDispose.family<MyReview, String>((
 void refreshReviews(WidgetRef ref, String placeId) => ref
   ..invalidate(myReviewProvider(placeId))
   ..invalidate(reviewListProvider)
+  ..invalidate(myReviewsProvider)
   ..invalidate(placeProvider(placeId));

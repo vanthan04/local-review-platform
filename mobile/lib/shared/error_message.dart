@@ -12,6 +12,10 @@ String errorMessage(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'VALIDATION_ERROR') => l10n.errorValidation,
   ApiException(code: 'CATEGORY_NOT_AVAILABLE') => l10n.errorCategory,
   ApiException(code: 'REVIEW_ALREADY_EXISTS') => l10n.errorReviewExists,
+  ApiException(code: 'REPORT_ALREADY_EXISTS') => l10n.errorReportExists,
+  ApiException(code: 'EDIT_SUGGESTION_PENDING') => l10n.errorSuggestionPending,
+  NoChangesException() ||
+  ApiException(code: 'NO_CHANGES') => l10n.errorNoChanges,
   ApiException(code: 'SELF_REVIEW_NOT_ALLOWED') => l10n.reviewOwnPlace,
   ApiException(code: 'UPLOAD_NOT_CONFIRMED') => l10n.errorPhotoExpired,
   InvalidPhotoException() ||

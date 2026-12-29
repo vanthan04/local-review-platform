@@ -10,8 +10,9 @@ import '../features/auth/presentation/register_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/favorites/presentation/saved_screen.dart';
 import '../features/places/presentation/add_place_screen.dart';
-import '../features/places/presentation/contribute_screen.dart';
+import '../features/contributions/presentation/contribute_screen.dart';
 import '../features/places/presentation/place_screen.dart';
+import '../features/places/presentation/suggest_edit_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/reviews/presentation/review_form_screen.dart';
@@ -60,23 +61,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.explore,
                 builder: (context, state) => const ExploreScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'place/:id',
-                    builder: (context, state) =>
-                        PlaceScreen(placeId: state.pathParameters['id']!),
-                    routes: [
-                      GoRoute(
-                        path: 'review',
-                        builder: (context, state) => AuthGate(
-                          builder: (context, user) => ReviewFormScreen(
-                            placeId: state.pathParameters['id']!,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                routes: [_placeRoute()],
               ),
             ],
           ),
@@ -86,6 +71,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.saved,
                 builder: (context, state) =>
                     AuthGate(builder: (context, user) => const SavedScreen()),
+                routes: [_placeRoute()],
               ),
             ],
           ),
@@ -103,6 +89,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       builder: (context, user) => const AddPlaceScreen(),
                     ),
                   ),
+                  _placeRoute(),
                 ],
               ),
             ],
@@ -131,3 +118,28 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// The screens of one place, for every tab that lists places.
+GoRoute _placeRoute() => GoRoute(
+  path: 'place/:id',
+  builder: (context, state) => PlaceScreen(
+    placeId: state.pathParameters['id']!,
+    location: state.matchedLocation,
+  ),
+  routes: [
+    GoRoute(
+      path: 'review',
+      builder: (context, state) => AuthGate(
+        builder: (context, user) =>
+            ReviewFormScreen(placeId: state.pathParameters['id']!),
+      ),
+    ),
+    GoRoute(
+      path: 'suggest',
+      builder: (context, state) => AuthGate(
+        builder: (context, user) =>
+            SuggestEditScreen(placeId: state.pathParameters['id']!),
+      ),
+    ),
+  ],
+);

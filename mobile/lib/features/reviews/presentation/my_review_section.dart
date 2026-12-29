@@ -15,15 +15,22 @@ import 'reviews_controller.dart';
 
 /// The user's own review of a place, or a way to write one.
 class MyReviewSection extends ConsumerWidget {
-  const MyReviewSection({required this.placeId, super.key});
+  const MyReviewSection({
+    required this.placeId,
+    required this.placeLocation,
+    super.key,
+  });
 
   final String placeId;
 
+  /// The location of the place's screen.
+  final String placeLocation;
+
   void _write(BuildContext context, WidgetRef ref) {
-    final route = AppRoutes.review(placeId);
-    // Going, unlike pushing, comes back here after signing in.
+    final route = AppRoutes.review(placeLocation);
+    // Comes back to the form after signing in.
     if (ref.read(authControllerProvider).value == null) {
-      context.go(route);
+      context.go(AppRoutes.loginTo(route));
     } else {
       context.push(route);
     }

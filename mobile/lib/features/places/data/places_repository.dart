@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../map/domain/geo.dart';
 import '../../map/domain/map_marker.dart';
+import '../../../shared/paging/paged_notifier.dart';
 import '../domain/place.dart';
 import '../domain/place_filters.dart';
 
@@ -95,6 +96,47 @@ class PlacesRepository {
     final response = await _dio.get<Map<String, dynamic>>('places/$id');
     return Place.fromJson(response.data!);
   });
+
+  /// Places that the user added, whatever their status.
+  Future<ResultPage<MyPlace>> fetchMine({
+    String? cursor,
+    CancelToken? cancelToken,
+  }) => guardApiCall(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      'users/me/places',
+      queryParameters: {'cursor': ?cursor},
+      cancelToken: cancelToken,
+    );
+    return (
+      items: [
+        for (final json in response.data!['items'] as List<dynamic>)
+          (
+            place: PlaceSummary.fromJson(json as Map<String, dynamic>),
+            status: PlaceStatus.fromJson(json['status']),
+          ),
+      ],
+      nextCursor: response.data!['nextCursor'] as String?,
+    );
+  });
+
+  Future<void> suggestEdit(
+    String placeId,
+    PlaceChanges changes, {
+    String? note,
+  }) => guardApiCall(
+    () => _dio.post<void>(
+      'places/$placeId/edit-suggestions',
+      data: {
+        'changes': {
+          'name': ?changes.name,
+          'address': ?changes.address,
+          'latitude': ?changes.position?.latitude,
+          'longitude': ?changes.position?.longitude,
+        },
+        'note': note,
+      },
+    ),
+  );
 
   Future<SubmitPlaceResult> submit(
     NewPlace place, {

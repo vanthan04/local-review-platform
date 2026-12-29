@@ -74,6 +74,11 @@ class InvalidPhotoException extends AppException {
   const InvalidPhotoException();
 }
 
+/// The form has the same values as before.
+class NoChangesException extends AppException {
+  const NoChangesException();
+}
+
 class UnexpectedException extends AppException {
   const UnexpectedException();
 }
