@@ -4,13 +4,13 @@ import 'dart:ui';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:local_review_map/core/config/app_config.dart';
-import 'package:local_review_map/core/network/api_client.dart';
-import 'package:local_review_map/core/platform/external_apps.dart';
-import 'package:local_review_map/core/storage/token_store.dart';
-import 'package:local_review_map/features/map/data/location_service.dart';
-import 'package:local_review_map/features/map/presentation/app_map.dart';
-import 'package:local_review_map/features/media/data/photo_picker.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/core/network/api_client.dart';
+import 'package:local_review/core/platform/external_apps.dart';
+import 'package:local_review/core/storage/token_store.dart';
+import 'package:local_review/features/map/data/location_service.dart';
+import 'package:local_review/features/map/presentation/app_map.dart';
+import 'package:local_review/features/media/data/photo_picker.dart';
 
 import 'fake_map.dart';
 

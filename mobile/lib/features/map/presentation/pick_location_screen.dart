@@ -1,9 +1,8 @@
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/map/presentation/app_map.dart';
+import 'package:local_review/features/map/presentation/my_location_button.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import 'app_map.dart';
-import 'my_location_button.dart';
 
 /// The user moves the map under a fixed pin. Returns the chosen position.
 class PickLocationScreen extends StatefulWidget {

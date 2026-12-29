@@ -1,4 +1,4 @@
-name: local-review-map
+name: local-review
 
 services:
   db:
@@ -7,14 +7,14 @@ services:
       # Local development only.
       POSTGRES_USER: local
       POSTGRES_PASSWORD: local
-      POSTGRES_DB: local_review_map
+      POSTGRES_DB: local_review
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
       # TCP, so the temporary server used during initialization does not count.
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "local", "-d", "local_review_map"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "local", "-d", "local_review"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -29,7 +29,7 @@ services:
   storage:
     # S3-compatible storage for local development only.
     image: chrislusf/seaweedfs:4.59
-    command: mini -dir=/data -bucket=local-review-map,local-review-map-test
+    command: mini -dir=/data -bucket=local-review,local-review-test
     environment:
       AWS_ACCESS_KEY_ID: local
       AWS_SECRET_ACCESS_KEY: local-secret
@@ -49,7 +49,7 @@ services:
       target: migrate
     profiles: [tools]
     environment:
-      DATABASE_URL: postgresql://local:local@db:5432/local_review_map
+      DATABASE_URL: postgresql://local:local@db:5432/local_review
     depends_on:
       db:
         condition: service_healthy
@@ -60,7 +60,7 @@ services:
       target: runtime
     environment:
       NODE_ENV: development
-      DATABASE_URL: postgresql://local:local@db:5432/local_review_map
+      DATABASE_URL: postgresql://local:local@db:5432/local_review
       JWT_ACCESS_SECRET: local-development-only-change-me-0000
       SMTP_URL: smtp://mail:1025
       MAIL_FROM: Local Review Map <noreply@localhost>
@@ -68,7 +68,7 @@ services:
       # The address in upload and image links, as seen by the app.
       S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:8333}
       S3_REGION: us-east-1
-      S3_BUCKET: local-review-map
+      S3_BUCKET: local-review
       S3_ACCESS_KEY_ID: local
       S3_SECRET_ACCESS_KEY: local-secret
     ports:

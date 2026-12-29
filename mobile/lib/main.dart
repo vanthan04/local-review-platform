@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/app.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'app/app.dart';
-import 'core/config/app_config.dart';
-import 'features/telemetry/presentation/telemetry_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

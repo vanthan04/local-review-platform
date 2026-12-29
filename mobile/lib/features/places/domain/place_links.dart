@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
-
-import '../../map/domain/geo.dart';
-import 'place.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/places/domain/place.dart';
 
 /// Works in a browser on every device.
 Uri webMapLink(GeoPoint position) => Uri.https(

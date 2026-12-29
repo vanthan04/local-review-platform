@@ -1,6 +1,5 @@
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../l10n/app_localizations.dart';
 
 const maxStars = 5;
 

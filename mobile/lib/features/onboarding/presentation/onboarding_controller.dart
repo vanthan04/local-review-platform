@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/storage/token_store.dart';
+import 'package:local_review/core/storage/token_store.dart';
 
 /// Whether the introduction still has to be shown.
 class OnboardingController extends AsyncNotifier<bool> {

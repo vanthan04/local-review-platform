@@ -1,10 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../config/app_config.dart';
-import '../errors/app_exception.dart';
-import '../storage/token_store.dart';
-import 'auth_interceptor.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/core/network/auth_interceptor.dart';
+import 'package:local_review/core/storage/token_store.dart';
 
 Dio _createDio(Ref ref) {
   // Dio resolves relative paths only against a base URL ending in a slash.

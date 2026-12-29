@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/presentation/place_rating.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/error_message.dart';
-import '../../places/data/places_repository.dart';
-import '../../places/domain/place.dart';
-import '../../places/presentation/place_rating.dart';
 
 /// Shows the selected place at the bottom of the map.
 class PlacePreview extends ConsumerWidget {

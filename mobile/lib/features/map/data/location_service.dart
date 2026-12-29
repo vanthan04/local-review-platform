@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-
-import '../domain/geo.dart';
+import 'package:local_review/features/map/domain/geo.dart';
 
 enum LocationProblem {
   denied,

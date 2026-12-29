@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/core/platform/external_apps.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/domain/place_links.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../core/platform/external_apps.dart';
-import '../../../l10n/app_localizations.dart';
-import '../domain/place.dart';
-import '../domain/place_links.dart';
 
 class SharePlaceButton extends ConsumerWidget {
   const SharePlaceButton({required this.place, super.key});

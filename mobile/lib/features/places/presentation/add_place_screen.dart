@@ -2,25 +2,24 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/core/uuid.dart';
+import 'package:local_review/features/contributions/presentation/contributions_controller.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/media/data/media_repository.dart';
+import 'package:local_review/features/media/presentation/photo_uploads.dart';
+import 'package:local_review/features/media/presentation/photos_field.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/presentation/duplicate_dialog.dart';
+import 'package:local_review/features/places/presentation/place_position_field.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/widgets/empty_state.dart';
+import 'package:local_review/shared/widgets/load_error.dart';
+import 'package:local_review/shared/widgets/submit_form.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../core/uuid.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/load_error.dart';
-import '../../../shared/widgets/submit_form.dart';
-import '../../contributions/presentation/contributions_controller.dart';
-import '../../map/domain/geo.dart';
-import '../../media/data/media_repository.dart';
-import '../../media/presentation/photo_uploads.dart';
-import '../../media/presentation/photos_field.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import '../data/places_repository.dart';
-import '../domain/place.dart';
-import 'duplicate_dialog.dart';
-import 'place_position_field.dart';
 
 class AddPlaceScreen extends ConsumerWidget {
   const AddPlaceScreen({super.key});

@@ -1,13 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../../../core/storage/token_store.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import '../data/auth_repository.dart';
-import '../domain/app_user.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/core/storage/token_store.dart';
+import 'package:local_review/features/auth/data/auth_repository.dart';
+import 'package:local_review/features/auth/domain/app_user.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
 
 /// The signed-in user, or null when signed out.
 ///

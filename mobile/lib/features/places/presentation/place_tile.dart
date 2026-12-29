@@ -1,8 +1,7 @@
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/presentation/place_rating.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../domain/place.dart';
-import 'place_rating.dart';
 
 /// A place in a list, with one more line of [detail].
 class PlaceTile extends StatelessWidget {

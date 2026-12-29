@@ -1,8 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../core/errors/app_exception.dart';
+import 'package:local_review/core/errors/app_exception.dart';
 
 @immutable
 class PagedState<T> {

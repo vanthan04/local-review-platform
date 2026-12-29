@@ -1,13 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../../../shared/paging/paged_notifier.dart';
-import '../../auth/presentation/auth_controller.dart';
-import '../../places/domain/place.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import '../data/favorites_repository.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/favorites/data/favorites_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 
 class SavedPlacesController extends PagedNotifier<PlaceSummary> {
   @override

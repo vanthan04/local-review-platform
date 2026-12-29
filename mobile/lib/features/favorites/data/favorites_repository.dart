@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/network/api_client.dart';
-import '../../../shared/paging/paged_notifier.dart';
-import '../../places/domain/place.dart';
+import 'package:local_review/core/network/api_client.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 
 class FavoritesRepository {
   const FavoritesRepository(this._dio);

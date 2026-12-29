@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../shared/paging/paged_notifier.dart';
-import '../data/moderation_repository.dart';
-import '../domain/moderation.dart';
+import 'package:local_review/features/moderation/data/moderation_repository.dart';
+import 'package:local_review/features/moderation/domain/moderation.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 
 class PendingPlacesController extends PagedNotifier<ModeratedPlace> {
   @override

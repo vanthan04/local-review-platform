@@ -1,30 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/auth/presentation/require_user.dart';
+import 'package:local_review/features/explore/presentation/explore_controller.dart';
+import 'package:local_review/features/explore/presentation/place_list_controller.dart';
+import 'package:local_review/features/favorites/presentation/save_button.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/presentation/place_link_buttons.dart';
+import 'package:local_review/features/places/presentation/place_rating.dart';
+import 'package:local_review/features/reports/data/reports_repository.dart';
+import 'package:local_review/features/reports/presentation/report_screen.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
+import 'package:local_review/features/reviews/presentation/my_review_section.dart';
+import 'package:local_review/features/reviews/presentation/review_tile.dart';
+import 'package:local_review/features/reviews/presentation/reviews_controller.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/paging/next_page.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
+import 'package:local_review/shared/widgets/load_error.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/paging/next_page.dart';
-import '../../../shared/paging/paged_notifier.dart';
-import '../../../shared/widgets/load_error.dart';
-import '../../auth/presentation/auth_controller.dart';
-import '../../auth/presentation/require_user.dart';
-import '../../explore/presentation/explore_controller.dart';
-import '../../explore/presentation/place_list_controller.dart';
-import '../../favorites/presentation/save_button.dart';
-import '../../reports/data/reports_repository.dart';
-import '../../reports/presentation/report_screen.dart';
-import '../../reviews/domain/review.dart';
-import '../../reviews/presentation/my_review_section.dart';
-import '../../reviews/presentation/review_tile.dart';
-import '../../reviews/presentation/reviews_controller.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import '../data/places_repository.dart';
-import '../domain/place.dart';
-import 'place_link_buttons.dart';
-import 'place_rating.dart';
 
 /// Shows one place with its reviews.
 class PlaceScreen extends ConsumerWidget {

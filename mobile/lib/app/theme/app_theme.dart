@@ -1,6 +1,5 @@
+import 'package:local_review/app/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'app_spacing.dart';
 
 abstract final class AppTheme {
   static const _seed = Color(0xFF00696E);

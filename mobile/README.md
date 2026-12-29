@@ -18,15 +18,15 @@ flutter run --dart-define-from-file=config/dev.json
 If Windows Smart App Control blocks `flutter_tester.exe`, run the analysis and tests in Docker instead. The first build downloads about 1.5 GB and the image takes about 6 GB; later builds reuse it. Run from `mobile/`:
 
 ```sh
-docker build -f Dockerfile.test -t local-review-map-mobile-test .
-docker run --rm local-review-map-mobile-test
+docker build -f Dockerfile.test -t local-review-mobile-test .
+docker run --rm local-review-mobile-test
 ```
 
 With the API running and the sample places added (see the main README), this checks the app's data layer against it. The containers reach the photo storage under another name, so start the API for them first, and run `docker compose up -d --wait backend` afterwards to restore the default:
 
 ```sh
 S3_PUBLIC_ENDPOINT=http://storage:8333 docker compose up -d --wait backend
-docker run --rm --network local-review-map_default local-review-map-mobile-test \
+docker run --rm --network local-review_default local-review-mobile-test \
   flutter test test/contract \
   --dart-define=CONTRACT_API_URL=http://backend:3000/api/v1 \
   --dart-define=CONTRACT_MAIL_URL=http://mail:8025

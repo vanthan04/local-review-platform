@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../domain/geo.dart';
-import '../domain/map_marker.dart';
-import 'maplibre_map_view.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/map/domain/map_marker.dart';
+import 'package:local_review/features/map/presentation/maplibre_map_view.dart';
 
 typedef MapCamera = ({GeoPoint center, double zoom});
 

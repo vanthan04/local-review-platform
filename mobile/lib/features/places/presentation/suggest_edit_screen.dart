@@ -1,15 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/presentation/place_position_field.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/widgets/empty_state.dart';
+import 'package:local_review/shared/widgets/load_error.dart';
+import 'package:local_review/shared/widgets/submit_form.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/load_error.dart';
-import '../../../shared/widgets/submit_form.dart';
-import '../data/places_repository.dart';
-import '../domain/place.dart';
-import 'place_position_field.dart';
 
 /// Suggests a new name, address or position for a published place.
 class SuggestEditScreen extends ConsumerWidget {

@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../core/errors/app_exception.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/error_message.dart';
-import 'auth_controller.dart';
 
 /// Checks a saved session again after that failed, for example offline.
 void retrySession(WidgetRef ref) {

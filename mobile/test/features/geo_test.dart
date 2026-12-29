@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/core/uuid.dart';
-import 'package:local_review_map/features/map/domain/geo.dart';
+import 'package:local_review/core/uuid.dart';
+import 'package:local_review/features/map/domain/geo.dart';
 
 void main() {
   test('longitudes stay between -180 and 180', () {

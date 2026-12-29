@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/core/errors/app_exception.dart';
-import 'package:local_review_map/features/auth/data/auth_repository.dart';
-import 'package:local_review_map/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/auth/data/auth_repository.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
 
 import '../support/fakes.dart';
 

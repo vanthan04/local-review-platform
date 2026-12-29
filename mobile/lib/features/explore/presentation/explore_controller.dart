@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../../map/domain/geo.dart';
-import '../../map/domain/map_marker.dart';
-import '../../map/presentation/app_map.dart';
-import '../../places/data/places_repository.dart';
-import 'explore_filters.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/explore/presentation/explore_filters.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/map/domain/map_marker.dart';
+import 'package:local_review/features/map/presentation/app_map.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
 
 @immutable
 class ExploreState {

@@ -2,12 +2,11 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/map/presentation/app_map.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../core/config/app_config.dart';
-import '../domain/geo.dart';
-import 'app_map.dart';
 
 class MapLibreMapView extends ConsumerStatefulWidget {
   const MapLibreMapView({required this.config, super.key});

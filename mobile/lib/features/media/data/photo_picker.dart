@@ -1,8 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-
-import '../../../core/errors/app_exception.dart';
+import 'package:local_review/core/errors/app_exception.dart';
 
 abstract interface class PhotoPicker {
   /// Lets the user choose up to [limit] photos. Empty when cancelled.

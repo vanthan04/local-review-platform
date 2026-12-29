@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-
-import '../storage/token_store.dart';
+import 'package:local_review/core/storage/token_store.dart';
 
 /// Adds the access token, and refreshes it once when the API answers 401.
 class AuthInterceptor extends Interceptor {

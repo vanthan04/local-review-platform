@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/app/app.dart';
-import 'package:local_review_map/app/router.dart';
-import 'package:local_review_map/features/places/domain/place.dart';
-import 'package:local_review_map/features/places/domain/place_links.dart';
+import 'package:local_review/app/app.dart';
+import 'package:local_review/app/router.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/domain/place_links.dart';
 
 import '../support/fakes.dart';
 

@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/core/config/app_config.dart';
-import 'package:local_review_map/core/errors/app_exception.dart';
-import 'package:local_review_map/core/storage/token_store.dart';
-import 'package:local_review_map/core/uuid.dart';
-import 'package:local_review_map/features/auth/data/auth_repository.dart';
-import 'package:local_review_map/features/auth/presentation/auth_controller.dart';
-import 'package:local_review_map/features/contributions/data/activity_repository.dart';
-import 'package:local_review_map/features/moderation/data/moderation_repository.dart';
-import 'package:local_review_map/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/core/storage/token_store.dart';
+import 'package:local_review/core/uuid.dart';
+import 'package:local_review/features/auth/data/auth_repository.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/contributions/data/activity_repository.dart';
+import 'package:local_review/features/moderation/data/moderation_repository.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
 
 import '../support/fakes.dart';
 

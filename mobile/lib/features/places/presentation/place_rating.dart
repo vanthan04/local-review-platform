@@ -1,6 +1,5 @@
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../l10n/app_localizations.dart';
 
 /// The category and rating of a place on one line.
 class PlaceRating extends StatelessWidget {

@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import 'telemetry_controller.dart';
 
 /// Open to everyone, because usage data does not need an account.
 class PrivacyScreen extends ConsumerWidget {

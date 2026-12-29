@@ -2,11 +2,10 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../../../core/storage/token_store.dart';
-import '../../../core/uuid.dart';
-import '../data/telemetry_repository.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/core/storage/token_store.dart';
+import 'package:local_review/core/uuid.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
 
 enum TelemetryConsent { undecided, allowed, refused }
 

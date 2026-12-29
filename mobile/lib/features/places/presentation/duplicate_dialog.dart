@@ -1,8 +1,7 @@
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../domain/place.dart';
 
 /// Either why the new place is different, or a similar place to look at.
 typedef DuplicateChoice = ({String? reason, String? openPlaceId});

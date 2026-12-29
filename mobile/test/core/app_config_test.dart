@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/core/config/app_config.dart';
+import 'package:local_review/core/config/app_config.dart';
 
 void main() {
   test('accepts an http or https base URL', () {

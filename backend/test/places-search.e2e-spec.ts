@@ -17,8 +17,9 @@ describe('Place search and media cleanup (e2e)', () => {
   let otherCategoryId: string;
 
   /**
-   * The plan of the search query behind a request. The tables of this test are
-   * small, so reading and sorting all rows is made to look expensive.
+   * The plan of the search query behind a request. Reading and sorting all rows
+   * is made to look expensive, and there are enough places to choose between the
+   * indexes. They are rolled back, so that no other test sees them.
    */
   async function planOf(path: string): Promise<string> {
     const query = vi.spyOn(prisma, '$queryRaw');
@@ -29,11 +30,29 @@ describe('Place search and media cleanup (e2e)', () => {
     ];
     query.mockRestore();
     const sql = Prisma.sql(strings, ...values);
-    const [, rows] = await prisma.$transaction([
-      prisma.$executeRaw`SELECT set_config('enable_seqscan', 'off', true), set_config('enable_sort', 'off', true)`,
-      prisma.$queryRaw<{ 'QUERY PLAN': string }[]>`EXPLAIN ${sql}`,
-    ]);
-    return rows.map((row) => row['QUERY PLAN']).join('\n');
+    const rollback = new Error('Rollback');
+    let plan = '';
+    await prisma
+      .$transaction(async (tx) => {
+        await tx.$executeRaw`
+          INSERT INTO places (id, name, normalized_name, address, latitude,
+            longitude, category_id, created_by_id, status, updated_at)
+          SELECT gen_random_uuid(), 'Plan ' || n, 'plan ' || n, 'Address ' || n,
+            9 + (n % 50) * 0.08, 105 + (n / 50) * 0.08,
+            ${categoryId}::uuid, ${userId}::uuid, 'PUBLISHED', now()
+          FROM generate_series(0, 2499) AS n`;
+        await tx.$executeRaw`ANALYZE places`;
+        await tx.$executeRaw`SELECT set_config('enable_seqscan', 'off', true), set_config('enable_sort', 'off', true)`;
+        const rows = await tx.$queryRaw<
+          { 'QUERY PLAN': string }[]
+        >`EXPLAIN ${sql}`;
+        plan = rows.map((row) => row['QUERY PLAN']).join('\n');
+        throw rollback;
+      })
+      .catch((error: unknown) => {
+        if (error !== rollback) throw error;
+      });
+    return plan;
   }
 
   beforeAll(async () => {

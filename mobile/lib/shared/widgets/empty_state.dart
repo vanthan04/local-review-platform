@@ -1,6 +1,5 @@
+import 'package:local_review/app/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../app/theme/app_spacing.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({

@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/features/auth/presentation/require_user.dart';
+import 'package:local_review/features/reports/data/reports_repository.dart';
+import 'package:local_review/features/reports/presentation/report_reason_label.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/widgets/submit_form.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/submit_form.dart';
-import '../../auth/presentation/require_user.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import '../data/reports_repository.dart';
-import 'report_reason_label.dart';
 
 /// Opens the report form, or signs in first and returns to [location].
 Future<void> openReport(

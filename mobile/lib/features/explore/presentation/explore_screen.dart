@@ -1,23 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/explore/presentation/explore_controller.dart';
+import 'package:local_review/features/explore/presentation/explore_filters.dart';
+import 'package:local_review/features/explore/presentation/explore_header.dart';
+import 'package:local_review/features/explore/presentation/place_list.dart';
+import 'package:local_review/features/explore/presentation/place_preview.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/map/domain/map_marker.dart';
+import 'package:local_review/features/map/presentation/app_map.dart';
+import 'package:local_review/features/map/presentation/my_location_button.dart';
+import 'package:local_review/features/places/domain/place_filters.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/error_message.dart';
-import '../../map/domain/geo.dart';
-import '../../map/domain/map_marker.dart';
-import '../../map/presentation/app_map.dart';
-import '../../map/presentation/my_location_button.dart';
-import '../../places/domain/place_filters.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import 'explore_controller.dart';
-import 'explore_filters.dart';
-import 'explore_header.dart';
-import 'place_list.dart';
-import 'place_preview.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});

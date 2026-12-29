@@ -1,27 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../features/auth/presentation/auth_controller.dart';
-import '../features/auth/presentation/auth_gate.dart';
-import '../features/auth/presentation/forgot_password_screen.dart';
-import '../features/auth/presentation/login_screen.dart';
-import '../features/auth/presentation/register_screen.dart';
-import '../features/explore/presentation/explore_screen.dart';
-import '../features/favorites/presentation/saved_screen.dart';
-import '../features/places/presentation/add_place_screen.dart';
-import '../features/contributions/presentation/activity_screen.dart';
-import '../features/contributions/presentation/contribute_screen.dart';
-import '../features/moderation/presentation/moderation_screen.dart';
-import '../features/places/presentation/place_screen.dart';
-import '../features/places/presentation/suggest_edit_screen.dart';
-import '../features/profile/presentation/delete_account_screen.dart';
-import '../features/profile/presentation/edit_profile_screen.dart';
-import '../features/profile/presentation/profile_screen.dart';
-import '../features/reviews/presentation/review_form_screen.dart';
-import '../features/telemetry/presentation/privacy_screen.dart';
-import 'app_shell.dart';
-import 'routes.dart';
+import 'package:local_review/app/app_shell.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/auth/presentation/auth_gate.dart';
+import 'package:local_review/features/auth/presentation/forgot_password_screen.dart';
+import 'package:local_review/features/auth/presentation/login_screen.dart';
+import 'package:local_review/features/auth/presentation/register_screen.dart';
+import 'package:local_review/features/contributions/presentation/activity_screen.dart';
+import 'package:local_review/features/contributions/presentation/contribute_screen.dart';
+import 'package:local_review/features/explore/presentation/explore_screen.dart';
+import 'package:local_review/features/favorites/presentation/saved_screen.dart';
+import 'package:local_review/features/moderation/presentation/moderation_screen.dart';
+import 'package:local_review/features/places/presentation/add_place_screen.dart';
+import 'package:local_review/features/places/presentation/place_screen.dart';
+import 'package:local_review/features/places/presentation/suggest_edit_screen.dart';
+import 'package:local_review/features/profile/presentation/delete_account_screen.dart';
+import 'package:local_review/features/profile/presentation/edit_profile_screen.dart';
+import 'package:local_review/features/profile/presentation/profile_screen.dart';
+import 'package:local_review/features/reviews/presentation/review_form_screen.dart';
+import 'package:local_review/features/telemetry/presentation/privacy_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authChanges = ValueNotifier<Object?>(null);

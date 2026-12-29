@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/network/api_client.dart';
-import '../../../core/storage/token_store.dart';
-import '../domain/app_user.dart';
+import 'package:local_review/core/network/api_client.dart';
+import 'package:local_review/core/storage/token_store.dart';
+import 'package:local_review/features/auth/domain/app_user.dart';
 
 /// A new avatar, or its removal when `mediaId` is null.
 typedef AvatarChange = ({String? mediaId});

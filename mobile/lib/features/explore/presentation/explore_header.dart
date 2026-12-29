@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/explore/presentation/explore_filters.dart';
+import 'package:local_review/features/explore/presentation/filter_sheet.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../places/data/places_repository.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import 'explore_filters.dart';
-import 'filter_sheet.dart';
 
 /// Search, filters and the switch between map and list.
 class ExploreHeader extends StatelessWidget {

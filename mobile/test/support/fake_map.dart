@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:local_review_map/features/map/data/location_service.dart';
-import 'package:local_review_map/features/map/domain/geo.dart';
-import 'package:local_review_map/features/map/presentation/app_map.dart';
+import 'package:local_review/features/map/data/location_service.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/map/presentation/app_map.dart';
 
 /// Stands in for the native map, which widget tests cannot show.
 class FakeMap implements AppMapController {

@@ -1,9 +1,8 @@
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../app/theme/app_spacing.dart';
-import '../../l10n/app_localizations.dart';
-import '../error_message.dart';
-import 'paged_notifier.dart';
 
 /// The end of a list that has more pages. Loads the next one when it comes
 /// near, or offers to try again.

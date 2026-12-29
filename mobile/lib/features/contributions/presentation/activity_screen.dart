@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/features/contributions/data/activity_repository.dart';
+import 'package:local_review/features/contributions/presentation/contributions_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/paging/paged_list.dart';
+import 'package:local_review/shared/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/paging/paged_list.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../data/activity_repository.dart';
-import 'contributions_controller.dart';
 
 class ActivityScreen extends ConsumerWidget {
   const ActivityScreen({super.key});

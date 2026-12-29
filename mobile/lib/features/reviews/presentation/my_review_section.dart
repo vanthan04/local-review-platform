@@ -1,17 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/auth/presentation/require_user.dart';
+import 'package:local_review/features/reviews/data/reviews_repository.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
+import 'package:local_review/features/reviews/presentation/review_tile.dart';
+import 'package:local_review/features/reviews/presentation/reviews_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../core/errors/app_exception.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/error_message.dart';
-import '../../auth/presentation/require_user.dart';
-import '../data/reviews_repository.dart';
-import '../domain/review.dart';
-import 'review_tile.dart';
-import 'reviews_controller.dart';
 
 /// The user's own review of a place, or a way to write one.
 class MyReviewSection extends ConsumerWidget {

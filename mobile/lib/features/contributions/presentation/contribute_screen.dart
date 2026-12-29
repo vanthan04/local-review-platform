@@ -1,17 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/contributions/presentation/contributions_controller.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/presentation/place_tile.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
+import 'package:local_review/features/reviews/presentation/review_tile.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/paging/paged_list.dart';
+import 'package:local_review/shared/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/paging/paged_list.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../../places/domain/place.dart';
-import '../../places/presentation/place_tile.dart';
-import '../../reviews/domain/review.dart';
-import '../../reviews/presentation/review_tile.dart';
-import 'contributions_controller.dart';
 
 /// What the user added, and the way to add a place.
 class ContributeScreen extends StatelessWidget {

@@ -4,10 +4,10 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/core/config/app_config.dart';
-import 'package:local_review_map/features/telemetry/data/telemetry_repository.dart';
-import 'package:local_review_map/features/telemetry/presentation/telemetry_controller.dart';
-import 'package:local_review_map/main.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/main.dart';
 
 import '../support/fakes.dart';
 

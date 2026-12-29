@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/onboarding/presentation/onboarding_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import 'onboarding_controller.dart';
 
 /// Shows the introduction before [child] when the app starts the first time.
 class OnboardingGate extends ConsumerWidget {

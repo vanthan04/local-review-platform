@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/auth/presentation/password_field.dart';
+import 'package:local_review/features/auth/presentation/validators.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/widgets/submit_form.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/submit_form.dart';
-import 'auth_controller.dart';
-import 'password_field.dart';
-import 'validators.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});

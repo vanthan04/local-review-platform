@@ -1,15 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/explore/presentation/place_list_controller.dart';
+import 'package:local_review/features/places/presentation/place_tile.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/paging/next_page.dart';
+import 'package:local_review/shared/widgets/empty_state.dart';
+import 'package:local_review/shared/widgets/load_error.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/paging/next_page.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/load_error.dart';
-import '../../places/presentation/place_tile.dart';
-import 'place_list_controller.dart';
 
 class PlaceList extends ConsumerWidget {
   const PlaceList({required this.onOpen, super.key});

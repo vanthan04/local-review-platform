@@ -1,14 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/features/auth/data/auth_repository.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/auth/presentation/password_field.dart';
+import 'package:local_review/features/auth/presentation/validators.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/widgets/submit_form.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/submit_form.dart';
-import '../../auth/data/auth_repository.dart';
-import '../../auth/presentation/auth_controller.dart';
-import '../../auth/presentation/password_field.dart';
-import '../../auth/presentation/validators.dart';
 
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});

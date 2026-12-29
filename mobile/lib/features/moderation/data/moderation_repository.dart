@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/network/api_client.dart';
-import '../../../shared/paging/paged_notifier.dart';
-import '../domain/moderation.dart';
+import 'package:local_review/core/network/api_client.dart';
+import 'package:local_review/features/moderation/domain/moderation.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 
 class ModerationRepository {
   const ModerationRepository(this._dio);

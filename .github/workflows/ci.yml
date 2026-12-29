@@ -22,18 +22,18 @@ jobs:
         working-directory: backend
     env:
       # Throwaway database of this job. The name must end in _test.
-      TEST_DATABASE_URL: postgresql://local:local@localhost:5432/local_review_map_test
+      TEST_DATABASE_URL: postgresql://local:local@localhost:5432/local_review_test
     services:
       db:
         image: postgis/postgis:17-3.5
         env:
           POSTGRES_USER: local
           POSTGRES_PASSWORD: local
-          POSTGRES_DB: local_review_map
+          POSTGRES_DB: local_review
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -U local -d local_review_map"
+          --health-cmd "pg_isready -h 127.0.0.1 -U local -d local_review"
           --health-interval 3s
           --health-timeout 3s
           --health-retries 20
@@ -100,7 +100,7 @@ jobs:
           docker compose up -d --wait db mail
           docker compose run --rm migrate
           docker compose up -d --build --wait backend
-          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U local local_review_map < backend/prisma/sample-places.sql
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U local local_review < backend/prisma/sample-places.sql
       - name: Test the app's data layer against the API
         run: >-
           flutter test test/contract

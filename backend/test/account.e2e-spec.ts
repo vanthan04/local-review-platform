@@ -307,7 +307,7 @@ describe('Account deletion, stats, activity and telemetry (e2e)', () => {
         ...source(),
         id: randomUUID(),
         type: 'StateError',
-        stack: '#0 main (package:local_review_map/main.dart:1:1)',
+        stack: '#0 main (package:local_review/main.dart:1:1)',
       };
       await send('errors', error).expect(204);
       await send('errors', error).expect(204);

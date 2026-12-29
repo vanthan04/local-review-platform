@@ -1,5 +1,5 @@
-import '../core/errors/app_exception.dart';
-import '../l10n/app_localizations.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 
 /// Turns an error into text for the user.
 String errorMessage(AppLocalizations l10n, Object error) => switch (error) {

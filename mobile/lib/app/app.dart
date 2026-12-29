@@ -1,11 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../features/onboarding/presentation/onboarding_screen.dart';
-import '../features/telemetry/presentation/telemetry_controller.dart';
-import '../l10n/app_localizations.dart';
-import 'router.dart';
-import 'theme/app_theme.dart';
+import 'package:local_review/app/router.dart';
+import 'package:local_review/app/theme/app_theme.dart';
+import 'package:local_review/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LocalReviewApp extends ConsumerStatefulWidget {
   const LocalReviewApp({super.key});

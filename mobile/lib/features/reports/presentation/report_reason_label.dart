@@ -1,4 +1,4 @@
-import '../../../l10n/app_localizations.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 
 /// Names a reason as the API sends it.
 String reportReasonLabel(AppLocalizations l10n, String reason) =>

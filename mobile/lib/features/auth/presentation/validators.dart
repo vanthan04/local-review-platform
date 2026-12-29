@@ -1,4 +1,4 @@
-import '../../../l10n/app_localizations.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 
 /// Early feedback only. The API makes the final decision.
 class Validators {

@@ -1,13 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../shared/paging/paged_notifier.dart';
-import '../../auth/presentation/auth_controller.dart';
-import '../../places/data/places_repository.dart';
-import '../../places/domain/place.dart';
-import '../../reviews/data/reviews_repository.dart';
-import '../../reviews/domain/review.dart';
-import '../data/activity_repository.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/contributions/data/activity_repository.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/reviews/data/reviews_repository.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 
 class MyPlacesController extends PagedNotifier<MyPlace> {
   @override

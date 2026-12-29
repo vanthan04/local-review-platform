@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/media/data/photo_picker.dart';
+import 'package:local_review/features/media/presentation/photo_uploads.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../core/errors/app_exception.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/error_message.dart';
-import '../data/photo_picker.dart';
-import 'photo_uploads.dart';
 
 /// Chooses photos and shows their upload progress. The form is valid only
 /// when every photo has been uploaded.

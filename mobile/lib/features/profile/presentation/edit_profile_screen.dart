@@ -1,20 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/auth/data/auth_repository.dart';
+import 'package:local_review/features/auth/domain/app_user.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/auth/presentation/auth_gate.dart';
+import 'package:local_review/features/auth/presentation/validators.dart';
+import 'package:local_review/features/media/data/media_repository.dart';
+import 'package:local_review/features/media/presentation/photo_uploads.dart';
+import 'package:local_review/features/media/presentation/photos_field.dart';
+import 'package:local_review/features/profile/presentation/user_avatar.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/widgets/submit_form.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/submit_form.dart';
-import '../../auth/data/auth_repository.dart';
-import '../../auth/domain/app_user.dart';
-import '../../auth/presentation/auth_controller.dart';
-import '../../auth/presentation/auth_gate.dart';
-import '../../auth/presentation/validators.dart';
-import '../../media/data/media_repository.dart';
-import '../../media/presentation/photo_uploads.dart';
-import '../../media/presentation/photos_field.dart';
-import 'user_avatar.dart';
 
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});

@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../shared/paging/paged_notifier.dart';
-import '../../auth/presentation/auth_controller.dart';
-import '../../contributions/presentation/contributions_controller.dart';
-import '../../places/data/places_repository.dart';
-import '../data/reviews_repository.dart';
-import '../domain/review.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/contributions/presentation/contributions_controller.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/reviews/data/reviews_repository.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 
 typedef ReviewQuery = ({String placeId, ReviewSort sort});
 

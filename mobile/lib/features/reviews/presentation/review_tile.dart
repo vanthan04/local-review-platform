@@ -1,10 +1,9 @@
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/profile/presentation/user_avatar.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
+import 'package:local_review/features/reviews/presentation/star_rating.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../profile/presentation/user_avatar.dart';
-import '../domain/review.dart';
-import 'star_rating.dart';
 
 class ReviewTile extends StatelessWidget {
   const ReviewTile({required this.review, this.onReport, super.key});

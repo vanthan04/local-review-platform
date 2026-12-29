@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/core/config/app_config.dart';
-import 'package:local_review_map/core/errors/app_exception.dart';
-import 'package:local_review_map/core/network/api_client.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/core/network/api_client.dart';
 
 void main() {
   late HttpServer server;

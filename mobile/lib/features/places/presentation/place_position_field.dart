@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/explore/presentation/explore_controller.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/map/presentation/pick_location_screen.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../explore/presentation/explore_controller.dart';
-import '../../map/domain/geo.dart';
-import '../../map/presentation/pick_location_screen.dart';
 
 /// Chooses the position of a place on a map.
 class PlacePositionField extends ConsumerWidget {

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../places/domain/place_filters.dart';
+import 'package:local_review/features/places/domain/place_filters.dart';
 
 class FiltersController extends Notifier<PlaceFilters> {
   @override

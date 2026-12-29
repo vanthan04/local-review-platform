@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
-
-import 'geo.dart';
+import 'package:local_review/features/map/domain/geo.dart';
 
 @immutable
 class MapMarker {

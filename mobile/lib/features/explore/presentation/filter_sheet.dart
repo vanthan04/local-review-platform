@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/explore/presentation/explore_filters.dart';
+import 'package:local_review/features/places/domain/place_filters.dart';
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/theme/app_spacing.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../places/domain/place_filters.dart';
-import 'explore_filters.dart';
 
 /// Opens the filters that are not always on screen.
 class FilterButton extends ConsumerWidget {

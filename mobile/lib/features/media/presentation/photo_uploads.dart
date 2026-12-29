@@ -1,9 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/media/data/media_repository.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../data/media_repository.dart';
 
 class PhotoUpload {
   PhotoUpload._(Uint8List this._bytes) : image = MemoryImage(_bytes);

@@ -1,8 +1,7 @@
+import 'package:local_review/shared/paging/next_page.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
+import 'package:local_review/shared/widgets/load_error.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../widgets/load_error.dart';
-import 'next_page.dart';
-import 'paged_notifier.dart';
 
 /// A list that loads page by page and can be pulled down to load again.
 class PagedList<T extends Object> extends StatelessWidget {

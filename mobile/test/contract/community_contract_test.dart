@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_review_map/core/config/app_config.dart';
-import 'package:local_review_map/core/errors/app_exception.dart';
-import 'package:local_review_map/core/storage/token_store.dart';
-import 'package:local_review_map/features/auth/presentation/auth_controller.dart';
-import 'package:local_review_map/features/favorites/data/favorites_repository.dart';
-import 'package:local_review_map/features/map/domain/geo.dart';
-import 'package:local_review_map/features/places/data/places_repository.dart';
-import 'package:local_review_map/features/places/domain/place.dart';
-import 'package:local_review_map/features/reports/data/reports_repository.dart';
-import 'package:local_review_map/features/reviews/data/reviews_repository.dart';
+import 'package:local_review/core/config/app_config.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/core/storage/token_store.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/favorites/data/favorites_repository.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/reports/data/reports_repository.dart';
+import 'package:local_review/features/reviews/data/reviews_repository.dart';
 
 import '../support/fakes.dart';
 

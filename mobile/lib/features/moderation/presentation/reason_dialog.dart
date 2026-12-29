@@ -1,6 +1,5 @@
+import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../l10n/app_localizations.dart';
 
 /// Asks for the internal reason of a decision. Returns null when cancelled.
 class ReasonDialog extends StatefulWidget {

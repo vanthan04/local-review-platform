@@ -1,25 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/app/routes.dart';
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/auth/presentation/auth_controller.dart';
+import 'package:local_review/features/explore/presentation/explore_controller.dart';
+import 'package:local_review/features/moderation/data/moderation_repository.dart';
+import 'package:local_review/features/moderation/domain/moderation.dart';
+import 'package:local_review/features/moderation/presentation/moderation_controller.dart';
+import 'package:local_review/features/moderation/presentation/reason_dialog.dart';
+import 'package:local_review/features/places/data/places_repository.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/reports/presentation/report_reason_label.dart';
+import 'package:local_review/features/reviews/presentation/review_tile.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
+import 'package:local_review/shared/paging/paged_list.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
+import 'package:local_review/shared/widgets/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../app/routes.dart';
-import '../../../app/theme/app_spacing.dart';
-import '../../../core/errors/app_exception.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/error_message.dart';
-import '../../../shared/paging/paged_list.dart';
-import '../../../shared/paging/paged_notifier.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../../auth/presentation/auth_controller.dart';
-import '../../explore/presentation/explore_controller.dart';
-import '../../places/data/places_repository.dart';
-import '../../places/domain/place.dart';
-import '../../reports/presentation/report_reason_label.dart';
-import '../../reviews/presentation/review_tile.dart';
-import '../data/moderation_repository.dart';
-import '../domain/moderation.dart';
-import 'moderation_controller.dart';
-import 'reason_dialog.dart';
 
 /// What waits for a moderator. The API refuses these requests to others.
 class ModerationScreen extends ConsumerWidget {

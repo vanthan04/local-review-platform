@@ -1,8 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-
-import '../features/telemetry/presentation/consent_banner.dart';
-import '../l10n/app_localizations.dart';
+import 'package:local_review/features/telemetry/presentation/consent_banner.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bottom navigation. Community is left out until P1.
 class AppShell extends StatelessWidget {

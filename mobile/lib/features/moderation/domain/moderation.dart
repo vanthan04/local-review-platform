@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
-
-import '../../places/domain/place.dart';
-import '../../reviews/domain/review.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
 
 typedef SimilarPlace = ({
   String name,

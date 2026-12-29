@@ -1,8 +1,7 @@
+import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/error_message.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../app/theme/app_spacing.dart';
-import '../../l10n/app_localizations.dart';
-import '../error_message.dart';
 
 /// Replaces content that could not be loaded.
 class LoadError extends StatelessWidget {

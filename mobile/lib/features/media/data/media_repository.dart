@@ -2,9 +2,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../../../core/network/api_client.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/core/network/api_client.dart';
 
 enum MediaPurpose {
   placeImage('PLACE_IMAGE'),

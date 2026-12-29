@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/network/api_client.dart';
-import '../../map/domain/geo.dart';
-import '../../map/domain/map_marker.dart';
-import '../../../shared/paging/paged_notifier.dart';
-import '../domain/place.dart';
-import '../domain/place_filters.dart';
+import 'package:local_review/core/network/api_client.dart';
+import 'package:local_review/features/map/domain/geo.dart';
+import 'package:local_review/features/map/domain/map_marker.dart';
+import 'package:local_review/features/places/domain/place.dart';
+import 'package:local_review/features/places/domain/place_filters.dart';
+import 'package:local_review/shared/paging/paged_notifier.dart';
 
 class PlacesRepository {
   const PlacesRepository(this._dio);

@@ -1,22 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:local_review/core/errors/app_exception.dart';
+import 'package:local_review/features/auth/presentation/require_user.dart';
+import 'package:local_review/features/media/data/media_repository.dart';
+import 'package:local_review/features/media/presentation/photo_uploads.dart';
+import 'package:local_review/features/media/presentation/photos_field.dart';
+import 'package:local_review/features/reviews/data/reviews_repository.dart';
+import 'package:local_review/features/reviews/domain/review.dart';
+import 'package:local_review/features/reviews/presentation/reviews_controller.dart';
+import 'package:local_review/features/reviews/presentation/star_rating.dart';
+import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
+import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
+import 'package:local_review/l10n/app_localizations.dart';
+import 'package:local_review/shared/widgets/empty_state.dart';
+import 'package:local_review/shared/widgets/load_error.dart';
+import 'package:local_review/shared/widgets/submit_form.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../../core/errors/app_exception.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/load_error.dart';
-import '../../../shared/widgets/submit_form.dart';
-import '../../auth/presentation/require_user.dart';
-import '../../media/data/media_repository.dart';
-import '../../media/presentation/photo_uploads.dart';
-import '../../media/presentation/photos_field.dart';
-import '../../telemetry/data/telemetry_repository.dart';
-import '../../telemetry/presentation/telemetry_controller.dart';
-import '../data/reviews_repository.dart';
-import '../domain/review.dart';
-import 'reviews_controller.dart';
-import 'star_rating.dart';
 
 /// Writes a review, or edits the one that the user already has.
 class ReviewFormScreen extends ConsumerWidget {
