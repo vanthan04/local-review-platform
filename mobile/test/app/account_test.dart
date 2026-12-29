@@ -123,7 +123,7 @@ void main() {
     expect(find.textContaining('đã được xem xét'), findsOneWidget);
     expect(find.text('Quán A'), findsOneWidget);
     await tap(tester, find.text('“Quán A” đã được duyệt.'));
-    expect(title('Chi tiết địa điểm'), findsOneWidget);
+    expect(title('Chi tiết'), findsOneWidget);
     await tap(tester, find.byType(BackButton));
     expect(title('Hoạt động'), findsOneWidget);
   });

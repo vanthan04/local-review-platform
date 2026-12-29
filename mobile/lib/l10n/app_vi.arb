@@ -67,9 +67,32 @@
   },
   "listEmpty": "Không tìm thấy địa điểm nào. Hãy thử từ khác, bớt bộ lọc hoặc thêm địa điểm còn thiếu.",
   "mapNoMatch": "Không có địa điểm phù hợp ở khu vực này.",
-  "placeDetails": "Chi tiết địa điểm",
+  "placeDetails": "Chi tiết",
   "viewDetails": "Xem chi tiết",
   "viewOnMap": "Xem trên bản đồ",
+  "openMapApp": "Mở bằng ứng dụng bản đồ",
+  "noMapApp": "Không mở được ứng dụng bản đồ nào.",
+  "sharePlace": "Chia sẻ địa điểm",
+  "introSkip": "Bỏ qua",
+  "introNext": "Tiếp",
+  "introStart": "Bắt đầu",
+  "introPage": "Trang {page} trên {total}",
+  "@introPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "introExploreTitle": "Khám phá quanh bạn",
+  "introExplore": "Tìm quán ăn, quán cà phê và địa điểm công cộng trên bản đồ, không cần tài khoản. Ứng dụng chỉ hỏi vị trí khi bạn bấm nút định vị trên bản đồ.",
+  "introReviewTitle": "Đánh giá từ cộng đồng",
+  "introReview": "Xem mọi người nhận xét gì, lưu nơi bạn thích và chia sẻ trải nghiệm của mình.",
+  "introContributeTitle": "Thêm nơi còn thiếu",
+  "introContribute": "Biết một nơi hay mà bản đồ chưa có? Hãy thêm vào. Địa điểm mới được kiểm duyệt trước khi mọi người nhìn thấy.",
   "errorNotFound": "Nội dung này không còn nữa.",
   "photoOf": "Ảnh {number} trên {total}",
   "@photoOf": {
@@ -239,7 +262,7 @@
   },
   "done": "Xong",
   "duplicateTitle": "Có thể đã có địa điểm này",
-  "duplicateIntro": "Gần đó đã có địa điểm tương tự:",
+  "duplicateIntro": "Gần đó đã có địa điểm tương tự. Bấm để xem:",
   "distanceMeters": "Cách {meters} m",
   "@distanceMeters": {
     "placeholders": {

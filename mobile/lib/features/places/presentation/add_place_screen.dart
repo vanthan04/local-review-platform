@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,16 +101,22 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
     while (result is PossibleDuplicates) {
       if (!mounted) return;
       final candidates = result.candidates;
-      final reason = await showDialog<String>(
+      final choice = await showDialog<DuplicateChoice>(
         context: context,
         builder: (_) => DuplicateDialog(candidates: candidates),
       );
-      if (reason == null) return;
+      if (choice == null) return;
+      if (choice.openPlaceId case final id?) {
+        if (!mounted) return;
+        // Coming back returns to the form as it was.
+        unawaited(context.push(AppRoutes.place(id, tab: AppRoutes.contribute)));
+        return;
+      }
       result = await repository.submit(
         place,
         acknowledgement: (
           candidateIds: [for (final candidate in candidates) candidate.id],
-          reason: reason,
+          reason: choice.reason!,
         ),
       );
     }

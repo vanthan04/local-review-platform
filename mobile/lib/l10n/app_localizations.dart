@@ -262,7 +262,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeDetails.
   ///
   /// In vi, this message translates to:
-  /// **'Chi tiết địa điểm'**
+  /// **'Chi tiết'**
   String get placeDetails;
 
   /// No description provided for @viewDetails.
@@ -276,6 +276,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem trên bản đồ'**
   String get viewOnMap;
+
+  /// No description provided for @openMapApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bằng ứng dụng bản đồ'**
+  String get openMapApp;
+
+  /// No description provided for @noMapApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được ứng dụng bản đồ nào.'**
+  String get noMapApp;
+
+  /// No description provided for @sharePlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ địa điểm'**
+  String get sharePlace;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get introNext;
+
+  /// No description provided for @introStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get introStart;
+
+  /// No description provided for @introPage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang {page} trên {total}'**
+  String introPage(int page, int total);
+
+  /// No description provided for @introExploreTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khám phá quanh bạn'**
+  String get introExploreTitle;
+
+  /// No description provided for @introExplore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm quán ăn, quán cà phê và địa điểm công cộng trên bản đồ, không cần tài khoản. Ứng dụng chỉ hỏi vị trí khi bạn bấm nút định vị trên bản đồ.'**
+  String get introExplore;
+
+  /// No description provided for @introReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá từ cộng đồng'**
+  String get introReviewTitle;
+
+  /// No description provided for @introReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem mọi người nhận xét gì, lưu nơi bạn thích và chia sẻ trải nghiệm của mình.'**
+  String get introReview;
+
+  /// No description provided for @introContributeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nơi còn thiếu'**
+  String get introContributeTitle;
+
+  /// No description provided for @introContribute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biết một nơi hay mà bản đồ chưa có? Hãy thêm vào. Địa điểm mới được kiểm duyệt trước khi mọi người nhìn thấy.'**
+  String get introContribute;
 
   /// No description provided for @errorNotFound.
   ///
@@ -874,7 +952,7 @@ abstract class AppLocalizations {
   /// No description provided for @duplicateIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Gần đó đã có địa điểm tương tự:'**
+  /// **'Gần đó đã có địa điểm tương tự. Bấm để xem:'**
   String get duplicateIntro;
 
   /// No description provided for @distanceMeters.

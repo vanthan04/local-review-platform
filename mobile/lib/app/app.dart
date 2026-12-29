@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/telemetry/presentation/telemetry_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
@@ -42,6 +43,7 @@ class _LocalReviewAppState extends ConsumerState<LocalReviewApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
+      builder: (_, child) => OnboardingGate(child: child!),
     );
   }
 }

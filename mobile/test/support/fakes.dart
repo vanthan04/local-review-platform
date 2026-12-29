@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_review_map/core/config/app_config.dart';
 import 'package:local_review_map/core/network/api_client.dart';
+import 'package:local_review_map/core/platform/external_apps.dart';
 import 'package:local_review_map/core/storage/token_store.dart';
 import 'package:local_review_map/features/map/data/location_service.dart';
 import 'package:local_review_map/features/map/presentation/app_map.dart';
@@ -15,18 +17,46 @@ import 'fake_map.dart';
 class FakeSecureStorage implements SecureStorage {
   final values = <String, String>{};
 
+  /// Seen already, unless a test is about the introduction.
+  bool firstStart = false;
+
   /// Refused already, unless a test is about the question itself.
   bool asksForTelemetry = false;
 
   @override
   Future<String?> read(String key) async =>
-      values[key] ?? (key == 'telemetry' && !asksForTelemetry ? 'off' : null);
+      values[key] ??
+      switch (key) {
+        'telemetry' when !asksForTelemetry => 'off',
+        'onboarding' when !firstStart => 'done',
+        _ => null,
+      };
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
 
   @override
   Future<void> delete(String key) async => values.remove(key);
+}
+
+class FakeExternalApps implements ExternalApps {
+  final opened = <Uri>[];
+  final shared = <String>[];
+
+  /// Schemes that no app on the device handles.
+  Set<String> unsupported = {};
+
+  @override
+  Future<bool> open(Uri uri) async {
+    opened.add(uri);
+    return !unsupported.contains(uri.scheme);
+  }
+
+  @override
+  Future<void> share(String text, {required Rect origin}) async {
+    if (origin.isEmpty) throw ArgumentError.value(origin, 'origin');
+    shared.add(text);
+  }
 }
 
 /// A valid PNG with a single pixel.
@@ -471,6 +501,7 @@ ProviderContainer createContainer(
   PhotoPicker? photoPicker,
   FakeMap? map,
   LocationService? location,
+  ExternalApps? apps,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -482,6 +513,7 @@ ProviderContainer createContainer(
       locationServiceProvider.overrideWithValue(
         location ?? FakeLocationService(),
       ),
+      externalAppsProvider.overrideWithValue(apps ?? FakeExternalApps()),
       photoPickerProvider.overrideWithValue(photoPicker ?? FakePhotoPicker()),
     ],
   );

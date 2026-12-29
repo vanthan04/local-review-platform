@@ -74,7 +74,7 @@ void main() {
       'mediaIds': ['media-1'],
     });
 
-    expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+    expect(find.text('Chi tiết'), findsOneWidget);
     expect(find.textContaining('★ 4,6 (13 đánh giá)'), findsOneWidget);
     await tester.ensureVisible(find.text('Đánh giá của bạn'));
     expect(find.text('Rất ngon'), findsOneWidget, reason: 'shown only once');
@@ -126,7 +126,7 @@ void main() {
     await tap(tester, find.byTooltip('3 sao'));
     await tap(tester, submit);
     expect(api.sentReviews.single.$2['rating'], 3);
-    expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+    expect(find.text('Chi tiết'), findsOneWidget);
 
     await tap(tester, find.text('Xem trên bản đồ'));
     expect(map.moves.single.center, (latitude: 10.77, longitude: 106.7));
@@ -187,7 +187,7 @@ void main() {
     expect(find.text('Ngon'), findsOneWidget);
     await tap(tester, find.widgetWithText(FilledButton, 'Lưu'));
     expect(api.sentReviews.map((r) => r.$1), ['POST', 'PATCH']);
-    expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+    expect(find.text('Chi tiết'), findsOneWidget);
   });
 
   testWidgets('edits a review and keeps the photos that stay', (tester) async {

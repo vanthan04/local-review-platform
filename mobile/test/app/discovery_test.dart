@@ -190,7 +190,7 @@ void main() {
     await start(tester);
     await openList(tester);
     await tap(tester, find.text('Quán A'));
-    expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+    expect(find.text('Chi tiết'), findsOneWidget);
     expect(find.text('Yên tĩnh, có chỗ để xe.'), findsOneWidget);
     expect(find.textContaining('★ 4,5 (12 đánh giá)'), findsOneWidget);
 
@@ -204,7 +204,7 @@ void main() {
     expect(map.config.markers, isEmpty);
     expect(map.config.shownMarkers.single.id, 'a');
     await tap(tester, find.text('Xem chi tiết'));
-    expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+    expect(find.text('Chi tiết'), findsOneWidget);
   });
 
   testWidgets('explains a place that is gone', (tester) async {

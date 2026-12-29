@@ -20,7 +20,7 @@ For a leaner MVP, Community can be hidden behind a feature flag and shipped in P
 
 ## 3. Screen specifications
 ### Splash / onboarding
-- Explain community place discovery in 2–3 screens maximum.
+- Explain community place discovery in 2–3 screens maximum, once, with a way to skip them.
 - Ask for location permission only when user enters map discovery.
 - Allow manual map exploration if permission is denied.
 
@@ -46,9 +46,9 @@ For a leaner MVP, Community can be hidden behind a feature flag and shipped in P
 ### Place detail
 - Photo gallery.
 - Name, category, rating and review count.
-- Address and open-in-external-maps action.
+- Address and open-in-external-maps action: Apple Maps on iOS, a choice of installed apps on Android, otherwise Google Maps in the browser.
 - Description.
-- Save, share, suggest-an-edit and report actions.
+- Save, share, suggest-an-edit and report actions. Shared text has the name, address and a map link, until places have a public page.
 - Review summary and review list.
 - Clear “Write a review” call to action; hidden or disabled with an explanation on places the user created.
 
@@ -57,7 +57,7 @@ For a leaner MVP, Community can be hidden behind a feature flag and shipped in P
 - Address text.
 - Map pin selector; allow drag/drop or tap to set coordinates.
 - Optional description and photos.
-- Similar-place warning before final submission: open an existing place, or continue after entering a reason.
+- Similar-place warning before final submission: open an existing place (coming back keeps the form), or continue after entering a reason.
 - Confirmation screen with status.
 
 ### Suggest an edit

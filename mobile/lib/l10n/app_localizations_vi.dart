@@ -112,13 +112,57 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mapNoMatch => 'Không có địa điểm phù hợp ở khu vực này.';
 
   @override
-  String get placeDetails => 'Chi tiết địa điểm';
+  String get placeDetails => 'Chi tiết';
 
   @override
   String get viewDetails => 'Xem chi tiết';
 
   @override
   String get viewOnMap => 'Xem trên bản đồ';
+
+  @override
+  String get openMapApp => 'Mở bằng ứng dụng bản đồ';
+
+  @override
+  String get noMapApp => 'Không mở được ứng dụng bản đồ nào.';
+
+  @override
+  String get sharePlace => 'Chia sẻ địa điểm';
+
+  @override
+  String get introSkip => 'Bỏ qua';
+
+  @override
+  String get introNext => 'Tiếp';
+
+  @override
+  String get introStart => 'Bắt đầu';
+
+  @override
+  String introPage(int page, int total) {
+    return 'Trang $page trên $total';
+  }
+
+  @override
+  String get introExploreTitle => 'Khám phá quanh bạn';
+
+  @override
+  String get introExplore =>
+      'Tìm quán ăn, quán cà phê và địa điểm công cộng trên bản đồ, không cần tài khoản. Ứng dụng chỉ hỏi vị trí khi bạn bấm nút định vị trên bản đồ.';
+
+  @override
+  String get introReviewTitle => 'Đánh giá từ cộng đồng';
+
+  @override
+  String get introReview =>
+      'Xem mọi người nhận xét gì, lưu nơi bạn thích và chia sẻ trải nghiệm của mình.';
+
+  @override
+  String get introContributeTitle => 'Thêm nơi còn thiếu';
+
+  @override
+  String get introContribute =>
+      'Biết một nơi hay mà bản đồ chưa có? Hãy thêm vào. Địa điểm mới được kiểm duyệt trước khi mọi người nhìn thấy.';
 
   @override
   String get errorNotFound => 'Nội dung này không còn nữa.';
@@ -461,7 +505,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get duplicateTitle => 'Có thể đã có địa điểm này';
 
   @override
-  String get duplicateIntro => 'Gần đó đã có địa điểm tương tự:';
+  String get duplicateIntro => 'Gần đó đã có địa điểm tương tự. Bấm để xem:';
 
   @override
   String distanceMeters(int meters) {

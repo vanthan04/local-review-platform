@@ -189,6 +189,32 @@ void main() {
     });
   });
 
+  testWidgets('opens a similar place and returns to the filled form', (
+    tester,
+  ) async {
+    api.duplicates = [
+      {
+        'id': 'a',
+        'name': 'Cà Phê Đen Đá',
+        'address': 'Quận 1',
+        'distanceMeters': 18,
+      },
+    ];
+    await openForm(tester);
+    await fill(tester);
+    await submitUntilDialog(tester);
+    await tester.tap(find.text('Cà Phê Đen Đá'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chi tiết'), findsOneWidget);
+    expect(find.text('Quán A'), findsOneWidget);
+    expect(api.submittedPlaces, isEmpty);
+
+    await tap(tester, find.byType(BackButton));
+    expect(find.text(' Cà Phê Đen '), findsOneWidget);
+    await submitUntilDialog(tester);
+    expect(find.text('Cà Phê Đen Đá'), findsOneWidget);
+  });
+
   testWidgets('a failed photo can be retried or removed', (tester) async {
     picker.photos = [pngBytes];
     api.storageFails = true;

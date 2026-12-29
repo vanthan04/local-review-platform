@@ -78,7 +78,7 @@ void main() {
       expect(api.saved, isTrue);
       await tap(tester, tab('Đã lưu'));
       await tap(tester, find.text('Quán A'));
-      expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+      expect(find.text('Chi tiết'), findsOneWidget);
       await tap(tester, unsave);
       expect(api.saved, isFalse);
       await tap(tester, find.byType(BackButton));
@@ -99,7 +99,7 @@ void main() {
       expect(api.requests, isNot(contains('GET /api/v1/places/a/favorite')));
       await tap(tester, save);
       await signIn(tester);
-      expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+      expect(find.text('Chi tiết'), findsOneWidget);
       await tap(tester, save);
       expect(api.saved, isTrue);
     });
@@ -153,7 +153,7 @@ void main() {
       expect(find.text('Chờ lâu'), findsOneWidget);
       expect(find.textContaining('không còn hiển thị'), findsOneWidget);
       await tap(tester, find.text('Quán A'));
-      expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+      expect(find.text('Chi tiết'), findsOneWidget);
     });
 
     testWidgets('pulling down loads the list again', (tester) async {
@@ -204,7 +204,7 @@ void main() {
       expect(path, 'places/a/report');
       expect(data, {'reason': 'CLOSED_OR_REMOVED', 'description': null});
       expect(find.textContaining('Đã gửi báo cáo'), findsOneWidget);
-      expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+      expect(find.text('Chi tiết'), findsOneWidget);
     });
 
     testWidgets('another reason needs an explanation', (tester) async {
@@ -258,7 +258,7 @@ void main() {
       });
       expect(find.textContaining('đang chờ duyệt'), findsOneWidget);
       await tap(tester, find.text('Xong'));
-      expect(find.text('Chi tiết địa điểm'), findsOneWidget);
+      expect(find.text('Chi tiết'), findsOneWidget);
     });
 
     testWidgets('a visitor signs in and gets the form', (tester) async {

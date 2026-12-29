@@ -23,6 +23,7 @@ import '../../telemetry/data/telemetry_repository.dart';
 import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/places_repository.dart';
 import '../domain/place.dart';
+import 'place_link_buttons.dart';
 import 'place_rating.dart';
 
 /// Shows one place with its reviews.
@@ -47,7 +48,9 @@ class PlaceScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).placeDetails),
         actions: [
-          if (place.value?.status == PlaceStatus.published) ...[
+          if (place.value case final loaded?
+              when loaded.status == PlaceStatus.published) ...[
+            SharePlaceButton(place: loaded),
             SaveButton(placeId: placeId, location: location),
             _Menu(placeId: placeId, location: location),
           ],
@@ -177,16 +180,22 @@ class _DetailsState extends ConsumerState<_Details> {
                   Expanded(child: Text(place.address, style: text.bodyLarge)),
                 ],
               ),
-              OutlinedButton.icon(
-                onPressed: () {
-                  ref.read(mapTargetProvider.notifier).set((
-                    placeId: place.id,
-                    position: place.position,
-                  ));
-                  context.go(AppRoutes.explore);
-                },
-                icon: const Icon(Icons.map_outlined),
-                label: Text(l10n.viewOnMap),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      ref.read(mapTargetProvider.notifier).set((
+                        placeId: place.id,
+                        position: place.position,
+                      ));
+                      context.go(AppRoutes.explore);
+                    },
+                    icon: const Icon(Icons.map_outlined),
+                    label: Text(l10n.viewOnMap),
+                  ),
+                  OpenMapAppButton(place: place),
+                ],
               ),
               if (place.description case final description?)
                 Text(description, style: text.bodyLarge),

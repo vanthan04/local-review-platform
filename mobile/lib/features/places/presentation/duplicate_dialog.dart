@@ -4,8 +4,10 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/place.dart';
 
-/// Shows similar places. Returns why the new place is different, or null when
-/// the user does not want to continue.
+/// Either why the new place is different, or a similar place to look at.
+typedef DuplicateChoice = ({String? reason, String? openPlaceId});
+
+/// Shows similar places. Returns null when the user does not want to continue.
 class DuplicateDialog extends StatefulWidget {
   const DuplicateDialog({required this.candidates, super.key});
 
@@ -25,6 +27,8 @@ class _DuplicateDialogState extends State<DuplicateDialog> {
     super.dispose();
   }
 
+  void _close(DuplicateChoice choice) => Navigator.pop(context, choice);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -39,19 +43,15 @@ class _DuplicateDialogState extends State<DuplicateDialog> {
           children: [
             Text(l10n.duplicateIntro),
             for (final candidate in widget.candidates)
-              Text.rich(
-                TextSpan(
-                  text: candidate.name,
-                  style: Theme.of(context).textTheme.titleSmall,
-                  children: [
-                    TextSpan(
-                      text:
-                          '\n${candidate.address}\n'
-                          '${l10n.distanceMeters(candidate.distanceMeters)}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(candidate.name),
+                subtitle: Text(
+                  '${candidate.address}\n'
+                  '${l10n.distanceMeters(candidate.distanceMeters)}',
                 ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _close((reason: null, openPlaceId: candidate.id)),
               ),
             TextFormField(
               controller: _reason,
@@ -77,7 +77,7 @@ class _DuplicateDialogState extends State<DuplicateDialog> {
         TextButton(
           onPressed: () {
             if (_formKey.currentState!.validate()) {
-              Navigator.pop(context, _reason.text.trim());
+              _close((reason: _reason.text.trim(), openPlaceId: null));
             }
           },
           child: Text(l10n.duplicateContinue),
