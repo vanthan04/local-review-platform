@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/error_message.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../auth/presentation/auth_gate.dart';
 import '../../contributions/presentation/contributions_controller.dart';
@@ -12,6 +14,21 @@ import 'user_avatar.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _refresh(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await Future.wait([
+        ref.read(authControllerProvider.notifier).reload(),
+        ref.refresh(contributionStatsProvider.future),
+      ]);
+    } on AppException catch (error) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(errorMessage(l10n, error))));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,7 +38,7 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context, user) => Scaffold(
         appBar: AppBar(title: Text(l10n.navProfile)),
         body: RefreshIndicator(
-          onRefresh: () => ref.refresh(contributionStatsProvider.future),
+          onRefresh: () => _refresh(context, ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSpacing.lg),

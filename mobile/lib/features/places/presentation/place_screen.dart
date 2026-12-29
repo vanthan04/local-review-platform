@@ -9,6 +9,7 @@ import '../../../shared/paging/next_page.dart';
 import '../../../shared/paging/paged_notifier.dart';
 import '../../../shared/widgets/load_error.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../auth/presentation/require_user.dart';
 import '../../explore/presentation/explore_controller.dart';
 import '../../explore/presentation/place_list_controller.dart';
 import '../../favorites/presentation/save_button.dart';
@@ -76,10 +77,10 @@ class _Menu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return PopupMenuButton<_Action>(
-      onSelected: (action) {
+      onSelected: (action) async {
         switch (action) {
           case _Action.report:
-            openReport(
+            await openReport(
               context,
               ref,
               target: ReportTarget.place,
@@ -88,10 +89,9 @@ class _Menu extends ConsumerWidget {
             );
           case _Action.suggestEdit:
             final route = AppRoutes.suggestEdit(location);
-            if (ref.read(authControllerProvider).value == null) {
-              context.go(AppRoutes.loginTo(route));
-            } else {
-              context.push(route);
+            if (await requireUser(context, ref, from: route) &&
+                context.mounted) {
+              await context.push(route);
             }
         }
       },

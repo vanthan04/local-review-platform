@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../map/domain/geo.dart';
 import '../../map/domain/map_marker.dart';
+import '../../map/presentation/app_map.dart';
 import '../../places/data/places_repository.dart';
 import 'explore_filters.dart';
 
@@ -20,7 +21,7 @@ class ExploreState {
     this.truncated = false,
     this.tooLarge = false,
     this.error,
-    this.selectedId,
+    this.selected,
   });
 
   final List<MapMarker> markers;
@@ -38,7 +39,7 @@ class ExploreState {
   /// The area is too large to load.
   final bool tooLarge;
   final AppException? error;
-  final String? selectedId;
+  final MapMarker? selected;
 
   ExploreState copyWith({
     List<MapMarker>? markers,
@@ -55,10 +56,10 @@ class ExploreState {
     truncated: truncated,
     tooLarge: tooLarge,
     error: error,
-    selectedId: selectedId,
+    selected: selected,
   );
 
-  ExploreState withSelected(String? id) => ExploreState(
+  ExploreState withSelected(MapMarker? marker) => ExploreState(
     markers: markers,
     area: area,
     loading: loading,
@@ -66,7 +67,7 @@ class ExploreState {
     truncated: truncated,
     tooLarge: tooLarge,
     error: error,
-    selectedId: id,
+    selected: marker,
   );
 }
 
@@ -75,6 +76,9 @@ class ExploreController extends Notifier<ExploreState> {
   /// The API rejects larger areas.
   static const double _maxDegrees = 5;
   static const _debounce = Duration(milliseconds: 300);
+
+  /// Where the map was last, for when the screen is built again.
+  MapCamera? camera;
 
   Timer? _timer;
   CancelToken? _request;
@@ -99,7 +103,7 @@ class ExploreController extends Notifier<ExploreState> {
       area: area,
       loading: !tooLarge,
       tooLarge: tooLarge,
-      selectedId: state.selectedId,
+      selected: state.selected,
     );
     if (!tooLarge) _timer = Timer(_debounce, _load);
   }
@@ -110,7 +114,10 @@ class ExploreController extends Notifier<ExploreState> {
     _load();
   }
 
-  void select(String? id) => state = state.withSelected(id);
+  void select(MapMarker? marker) => state = state.withSelected(marker);
+
+  void selectId(String id) =>
+      select(state.markers.where((marker) => marker.id == id).firstOrNull);
 
   Future<void> _load() async {
     final area = state.area;

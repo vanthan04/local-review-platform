@@ -154,7 +154,11 @@ class PlacesRepository {
             },
         },
       );
-      return PlaceSubmitted(response.data!['id'] as String);
+      final saved = response.data!;
+      return PlaceSubmitted(
+        saved['id'] as String,
+        isAsSent: place.isSavedAs(saved),
+      );
     } on DioException catch (error) {
       if (error.response?.data case {
         'code': 'PLACE_POSSIBLE_DUPLICATE',

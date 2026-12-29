@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_review_map/app/app.dart';
+import 'package:local_review_map/features/auth/presentation/auth_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fakes.dart';
@@ -8,6 +11,7 @@ import '../support/fakes.dart';
 void main() {
   late FakeApi api;
   late FakeSecureStorage storage;
+  late ProviderContainer container;
 
   setUp(() {
     api = FakeApi();
@@ -15,7 +19,7 @@ void main() {
   });
 
   Future<void> start(WidgetTester tester) async {
-    final container = createContainer(api, storage);
+    container = createContainer(api, storage);
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -133,6 +137,43 @@ void main() {
     expect(title('Cá nhân'), findsOneWidget);
     expect(find.text('Lan Anh'), findsOneWidget);
     expect(find.text('Thích cà phê'), findsOneWidget);
+  });
+
+  testWidgets('a late answer does not bring back a user who signed out', (
+    tester,
+  ) async {
+    saveSession(api, storage);
+    await start(tester);
+    await openTab(tester, 'Cá nhân');
+    await tester.tap(find.text('Sửa hồ sơ'));
+    await tester.pumpAndSettle();
+    final answer = Completer<void>();
+    api.profileDelay = answer.future;
+    await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(api.requests.last, 'PATCH /api/v1/users/me');
+    unawaited(container.read(authControllerProvider.notifier).logout());
+    await tester.pump();
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(container.read(authControllerProvider).value, isNull);
+    expect(title('Đăng nhập'), findsOneWidget);
+  });
+
+  testWidgets('pulling down loads the profile again', (tester) async {
+    saveSession(api, storage);
+    await start(tester);
+    await openTab(tester, 'Cá nhân');
+    api.user = {...api.user, 'displayName': 'Lan Mới'};
+    await tester.fling(find.text('@lan'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Lan Mới'), findsOneWidget);
+
+    api.offline = true;
+    await tester.fling(find.text('@lan'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Không kết nối được'), findsOneWidget);
+    expect(find.text('Lan Mới'), findsOneWidget);
   });
 
   testWidgets('offers a retry when a saved session cannot be checked', (

@@ -136,7 +136,7 @@
   "ratingRequired": "Hãy chọn số sao",
   "reviewSaved": "Đã lưu đánh giá.",
   "myReview": "Đánh giá của bạn",
-  "reviewHidden": "Đánh giá này đã bị ẩn, chỉ bạn nhìn thấy.",
+  "reviewHidden": "Đánh giá này không còn hiển thị, chỉ bạn nhìn thấy.",
   "reviewOwnPlace": "Bạn không thể đánh giá địa điểm do mình thêm.",
   "reviewBlocked": "Bạn không thể viết đánh giá mới cho địa điểm này.",
   "deleteReview": "Xóa đánh giá",
@@ -228,6 +228,7 @@
   "removeAvatar": "Xóa ảnh đại diện",
   "submitPlace": "Gửi địa điểm",
   "placeSubmittedTitle": "Đã gửi",
+  "placeSubmittedEarlier": "Địa điểm đã được gửi từ lần trước và đang chờ duyệt. Những thay đổi bạn làm sau lần gửi đó chưa được lưu.",
   "placeSubmitted": "“{name}” đang chờ duyệt. Mọi người sẽ thấy địa điểm này sau khi được duyệt.",
   "@placeSubmitted": {
     "placeholders": {

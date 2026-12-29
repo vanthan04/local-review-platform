@@ -22,7 +22,7 @@ class MapViewConfig {
     required this.initialCamera,
     required this.onReady,
     this.markers = const [],
-    this.selectedId,
+    this.selected,
     this.showMyLocation = false,
     this.onAreaChanged,
     this.onMarkerTap,
@@ -32,13 +32,21 @@ class MapViewConfig {
   final MapCamera initialCamera;
   final void Function(AppMapController controller) onReady;
   final List<MapMarker> markers;
-  final String? selectedId;
+
+  /// Shown even when it is not one of [markers], as with a pending place.
+  final MapMarker? selected;
   final bool showMyLocation;
 
   /// Called when the map comes to rest.
   final void Function(GeoArea area)? onAreaChanged;
   final void Function(String id)? onMarkerTap;
   final VoidCallback? onMapTap;
+
+  Iterable<MapMarker> get shownMarkers => [
+    for (final marker in markers)
+      if (marker.id != selected?.id) marker,
+    ?selected,
+  ];
 }
 
 final mapViewBuilderProvider = Provider<Widget Function(MapViewConfig)>(

@@ -97,6 +97,19 @@ void main() {
     });
   });
 
+  test('still sends by itself after a refusal was taken back', () {
+    fakeAsync((time) {
+      start();
+      telemetry.setAllowed(true);
+      time.flushMicrotasks();
+      telemetry.setAllowed(false);
+      time.flushMicrotasks();
+      telemetry.setAllowed(true);
+      time.elapse(const Duration(seconds: 11));
+      expect(names(), ['app_opened']);
+    });
+  });
+
   test('counts one visit for a short break', () async {
     storage.values['telemetry'] = 'saved-id';
     start();

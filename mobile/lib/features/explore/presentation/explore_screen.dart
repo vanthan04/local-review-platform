@@ -7,6 +7,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/error_message.dart';
 import '../../map/domain/geo.dart';
+import '../../map/domain/map_marker.dart';
 import '../../map/presentation/app_map.dart';
 import '../../map/presentation/my_location_button.dart';
 import '../../places/domain/place_filters.dart';
@@ -30,6 +31,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _showMyLocation = false;
   bool _showsList = false;
 
+  /// Signing in, for example, leaves this screen and builds it again.
+  late final MapCamera _initialCamera =
+      ref.read(exploreControllerProvider.notifier).camera ??
+      (center: hoChiMinhCity, zoom: 13);
+
   void _openPlace(String id) => context.push(AppRoutes.place(id));
 
   void _showTarget() {
@@ -38,7 +44,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     if (target == null || map == null) return;
     ref.read(mapTargetProvider.notifier).set(null);
     setState(() => _showsList = false);
-    ref.read(exploreControllerProvider.notifier).select(target.placeId);
+    ref
+        .read(exploreControllerProvider.notifier)
+        .select(MapMarker(id: target.placeId, position: target.position));
     map.moveTo(target.position, zoom: 16);
   }
 
@@ -84,17 +92,21 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         Positioned.fill(
           child: AppMap(
             config: MapViewConfig(
-              initialCamera: (center: hoChiMinhCity, zoom: 13),
+              initialCamera: _initialCamera,
               markers: state.markers,
-              selectedId: state.selectedId,
+              selected: state.selected,
               showMyLocation: _showMyLocation,
               onReady: (map) {
                 _map = map;
                 ref.read(telemetryProvider.notifier).track(AppEvent.mapOpened);
                 _showTarget();
               },
-              onAreaChanged: controller.showArea,
-              onMarkerTap: controller.select,
+              onAreaChanged: (area) {
+                controller
+                  ..camera = _map?.camera
+                  ..showArea(area);
+              },
+              onMarkerTap: controller.selectId,
               onMapTap: () => controller.select(null),
             ),
           ),
@@ -133,7 +145,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   },
                 ),
               ),
-              if (state.selectedId case final id?)
+              if (state.selected?.id case final id?)
                 PlacePreview(
                   placeId: id,
                   onOpen: () => _openPlace(id),

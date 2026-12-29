@@ -31,53 +31,60 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final validators = Validators(l10n);
-    return SubmitForm(
-      title: l10n.login,
-      leading: IconButton(
-        icon: const Icon(Icons.close),
-        tooltip: l10n.backToExplore,
-        onPressed: () => context.go(AppRoutes.explore),
-      ),
-      submitLabel: l10n.login,
-      // The router leaves this screen once the user is signed in.
-      onSubmit: () => ref
-          .read(authControllerProvider.notifier)
-          .login(email: _email.text.trim(), password: _password.text),
-      fields: [
-        TextFormField(
-          controller: _email,
-          validator: validators.email,
-          keyboardType: TextInputType.emailAddress,
-          autocorrect: false,
-          autofillHints: const [AutofillHints.email],
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(labelText: l10n.email),
+    return PopScope(
+      // Usually the only screen, so that going back would close the app.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(AppRoutes.explore);
+      },
+      child: SubmitForm(
+        title: l10n.login,
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          tooltip: l10n.backToExplore,
+          onPressed: () => context.go(AppRoutes.explore),
         ),
-        PasswordField(
-          controller: _password,
-          label: l10n.password,
-          validator: validators.required,
-        ),
-      ],
-      footer: [
-        TextButton(
-          onPressed: () => context.push(AppRoutes.forgotPassword),
-          child: Text(l10n.forgotPassword),
-        ),
-        TextButton(
-          onPressed: () => context.push(
-            Uri(
-              path: AppRoutes.register,
-              queryParameters: GoRouterState.of(context).uri.queryParameters,
-            ).toString(),
+        submitLabel: l10n.login,
+        // The router leaves this screen once the user is signed in.
+        onSubmit: () => ref
+            .read(authControllerProvider.notifier)
+            .login(email: _email.text.trim(), password: _password.text),
+        fields: [
+          TextFormField(
+            controller: _email,
+            validator: validators.email,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(labelText: l10n.email),
           ),
-          child: Text(l10n.createAccount),
-        ),
-        TextButton(
-          onPressed: () => context.push(AppRoutes.privacy),
-          child: Text(l10n.privacy),
-        ),
-      ],
+          PasswordField(
+            controller: _password,
+            label: l10n.password,
+            validator: validators.required,
+          ),
+        ],
+        footer: [
+          TextButton(
+            onPressed: () => context.push(AppRoutes.forgotPassword),
+            child: Text(l10n.forgotPassword),
+          ),
+          TextButton(
+            onPressed: () => context.push(
+              Uri(
+                path: AppRoutes.register,
+                queryParameters: GoRouterState.of(context).uri.queryParameters,
+              ).toString(),
+            ),
+            child: Text(l10n.createAccount),
+          ),
+          TextButton(
+            onPressed: () => context.push(AppRoutes.privacy),
+            child: Text(l10n.privacy),
+          ),
+        ],
+      ),
     );
   }
 }

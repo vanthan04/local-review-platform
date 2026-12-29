@@ -65,6 +65,7 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
   String? _categoryId;
   GeoPoint? _position;
   bool _submitted = false;
+  bool _lostChanges = false;
 
   @override
   void initState() {
@@ -117,7 +118,10 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
       ..invalidate(contributionStatsProvider)
       ..read(telemetryProvider.notifier)
           .track(AppEvent.placeSubmissionCompleted);
-    setState(() => _submitted = true);
+    setState(() {
+      _submitted = true;
+      _lostChanges = result is PlaceSubmitted && !result.isAsSent;
+    });
   }
 
   String? Function(String?) _minLength(int length, String message) =>
@@ -134,7 +138,9 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
         ),
         body: EmptyState(
           icon: Icons.hourglass_top,
-          message: l10n.placeSubmitted(_name.text.trim()),
+          message: _lostChanges
+              ? l10n.placeSubmittedEarlier
+              : l10n.placeSubmitted(_name.text.trim()),
           action: FilledButton(
             onPressed: () => context.go(AppRoutes.contribute),
             child: Text(l10n.done),

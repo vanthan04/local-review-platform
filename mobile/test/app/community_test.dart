@@ -151,7 +151,7 @@ void main() {
       expect(find.textContaining('Thêm địa điểm'), findsWidgets);
       await tap(tester, find.widgetWithText(Tab, 'Đánh giá'));
       expect(find.text('Chờ lâu'), findsOneWidget);
-      expect(find.textContaining('đã bị ẩn'), findsOneWidget);
+      expect(find.textContaining('không còn hiển thị'), findsOneWidget);
       await tap(tester, find.text('Quán A'));
       expect(find.text('Chi tiết địa điểm'), findsOneWidget);
     });

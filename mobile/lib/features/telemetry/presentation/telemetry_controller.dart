@@ -49,6 +49,7 @@ class TelemetryController extends AsyncNotifier<TelemetryConsent> {
     await future;
     if (allowed && _installId != null) return;
     _timer?.cancel();
+    _timer = null;
     _queue.clear();
     _installId = allowed ? randomUuid() : null;
     state = AsyncData(

@@ -442,7 +442,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewHidden.
   ///
   /// In vi, this message translates to:
-  /// **'Đánh giá này đã bị ẩn, chỉ bạn nhìn thấy.'**
+  /// **'Đánh giá này không còn hiển thị, chỉ bạn nhìn thấy.'**
   String get reviewHidden;
 
   /// No description provided for @reviewOwnPlace.
@@ -846,6 +846,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã gửi'**
   String get placeSubmittedTitle;
+
+  /// No description provided for @placeSubmittedEarlier.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm đã được gửi từ lần trước và đang chờ duyệt. Những thay đổi bạn làm sau lần gửi đó chưa được lưu.'**
+  String get placeSubmittedEarlier;
 
   /// No description provided for @placeSubmitted.
   ///

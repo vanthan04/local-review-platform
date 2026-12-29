@@ -1,28 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/submit_form.dart';
-import '../../auth/presentation/auth_controller.dart';
+import '../../auth/presentation/require_user.dart';
 import '../../telemetry/data/telemetry_repository.dart';
 import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/reports_repository.dart';
 import 'report_reason_label.dart';
 
 /// Opens the report form, or signs in first and returns to [location].
-void openReport(
+Future<void> openReport(
   BuildContext context,
   WidgetRef ref, {
   required ReportTarget target,
   required String id,
   required String location,
-}) {
-  if (ref.read(authControllerProvider).value == null) {
-    return context.go(AppRoutes.loginTo(location));
-  }
-  Navigator.of(context, rootNavigator: true).push(
+}) async {
+  if (!await requireUser(context, ref, from: location)) return;
+  if (!context.mounted) return;
+  await Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
       builder: (_) => ReportScreen(target: target, id: id),
     ),

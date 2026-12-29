@@ -76,13 +76,13 @@ void main() {
     await show(tester, city);
     map.config.onMarkerTap!('a');
     await tester.pumpAndSettle();
-    expect(map.config.selectedId, 'a');
+    expect(map.config.selected?.id, 'a');
     expect(find.text('Quán A'), findsOneWidget);
     expect(find.textContaining('★ 4,5 (12 đánh giá)'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Đóng'));
     await tester.pumpAndSettle();
-    expect(map.config.selectedId, isNull);
+    expect(map.config.selected?.id, isNull);
     expect(find.text('Quán A'), findsNothing);
 
     map.config.onMarkerTap!('a');
@@ -90,6 +90,36 @@ void main() {
     map.config.onMapTap!();
     await tester.pumpAndSettle();
     expect(find.text('Quán A'), findsNothing);
+  });
+
+  testWidgets('keeps a selected place that is not among the markers', (
+    tester,
+  ) async {
+    await start(tester);
+    await show(tester, city);
+    map.config.onMarkerTap!('a');
+    api.mapPlaces = [];
+    await show(tester, shifted(0.01));
+    expect(map.config.markers, isEmpty);
+    expect(map.config.shownMarkers.single.id, 'a');
+  });
+
+  testWidgets('keeps the position after leaving for the login screen', (
+    tester,
+  ) async {
+    await start(tester);
+    const hanoi = (center: (latitude: 21.03, longitude: 105.85), zoom: 14.0);
+    map.camera = hanoi;
+    await show(tester, (north: 21.1, south: 21, east: 105.9, west: 105.8));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Đã lưu'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Đăng nhập'), findsOneWidget);
+
+    // The back button of Android.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Đăng nhập'), findsNothing);
+    expect(map.config.initialCamera, hanoi);
   });
 
   testWidgets('explains an empty, crowded or too large area', (tester) async {

@@ -55,7 +55,7 @@ class _MapLibreMapViewState extends ConsumerState<MapLibreMapView>
   void didUpdateWidget(MapLibreMapView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.config.markers, widget.config.markers) ||
-        oldWidget.config.selectedId != widget.config.selectedId) {
+        oldWidget.config.selected != widget.config.selected) {
       _showMarkers();
     }
   }
@@ -66,7 +66,7 @@ class _MapLibreMapViewState extends ConsumerState<MapLibreMapView>
   Map<String, dynamic> _geoJson() => {
     'type': 'FeatureCollection',
     'features': [
-      for (final marker in widget.config.markers)
+      for (final marker in widget.config.shownMarkers)
         {
           'type': 'Feature',
           'geometry': {
@@ -78,7 +78,7 @@ class _MapLibreMapViewState extends ConsumerState<MapLibreMapView>
           },
           'properties': {
             'placeId': marker.id,
-            'selected': marker.id == widget.config.selectedId,
+            'selected': marker.id == widget.config.selected?.id,
           },
         },
     ],

@@ -99,7 +99,7 @@ void main() {
     map.config.onMarkerTap!('a');
     await tester.pumpAndSettle();
     await tap(tester, find.widgetWithText(ChoiceChip, 'Quán cà phê'));
-    expect(map.config.selectedId, isNull);
+    expect(map.config.selected?.id, isNull);
     expect(api.mapQueries.last['categoryId'], 'cafe');
     expect(find.textContaining('Không có địa điểm phù hợp'), findsOneWidget);
     await openList(tester);
@@ -200,7 +200,9 @@ void main() {
     await tap(tester, find.text('Quán A'));
     await tap(tester, find.text('Xem trên bản đồ'));
     expect(map.moves.single.center, (latitude: 10.77, longitude: 106.7));
-    expect(map.config.selectedId, 'a');
+    expect(map.config.selected?.id, 'a');
+    expect(map.config.markers, isEmpty);
+    expect(map.config.shownMarkers.single.id, 'a');
     await tap(tester, find.text('Xem chi tiết'));
     expect(find.text('Chi tiết địa điểm'), findsOneWidget);
   });

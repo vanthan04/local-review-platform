@@ -140,6 +140,22 @@ void main() {
     expect(api.submittedPlaces.single['clientRequestId'], isNotEmpty);
   });
 
+  testWidgets('says when changes came after a submission that was saved', (
+    tester,
+  ) async {
+    await openForm(tester);
+    await fill(tester);
+    api.losePlaceAnswer = true;
+    await tap(tester, submit);
+    expect(find.textContaining('Không kết nối được'), findsOneWidget);
+    await enter(tester, 'Tên địa điểm', 'Cà Phê Trắng');
+    await tester.pumpAndSettle();
+    await tap(tester, submit);
+    expect(api.submittedPlaces.single['name'], 'Cà Phê Đen');
+    expect(find.textContaining('chưa được lưu'), findsOneWidget);
+    expect(find.textContaining('Cà Phê Trắng'), findsNothing);
+  });
+
   testWidgets('asks for a reason when a similar place exists', (tester) async {
     api.duplicates = [
       {

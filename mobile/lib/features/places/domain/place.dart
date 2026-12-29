@@ -160,6 +160,19 @@ class NewPlace {
     'description': description,
     'mediaIds': mediaIds,
   };
+
+  /// Whether [saved], the answer of the API, has the values of this place.
+  bool isSavedAs(Map<String, dynamic> saved) {
+    bool near(double value, String key) =>
+        (value - (saved[key] as num)).abs() < 1e-6;
+    return saved['name'] == name &&
+        saved['address'] == address &&
+        saved['description'] == description &&
+        (saved['category'] as Map<String, dynamic>)['id'] == categoryId &&
+        near(position.latitude, 'latitude') &&
+        near(position.longitude, 'longitude') &&
+        (saved['images'] as List<dynamic>).length == mediaIds.length;
+  }
 }
 
 /// An existing place that looks like the submitted one.
@@ -193,9 +206,12 @@ sealed class SubmitPlaceResult {
 }
 
 class PlaceSubmitted extends SubmitPlaceResult {
-  const PlaceSubmitted(this.placeId);
+  const PlaceSubmitted(this.placeId, {required this.isAsSent});
 
   final String placeId;
+
+  /// False when an earlier attempt had been saved, with other values.
+  final bool isAsSent;
 }
 
 class PossibleDuplicates extends SubmitPlaceResult {

@@ -302,6 +302,8 @@ class _ReportItem extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final repository = ref.read(moderationRepositoryProvider);
+    // Still works when the moderator leaves before the decision is saved.
+    final container = ProviderScope.containerOf(context, listen: false);
     final place = report.place;
     final review = report.review;
     return _DecisionCard(
@@ -326,7 +328,7 @@ class _ReportItem extends ConsumerWidget {
             run: (reason) async {
               if (place != null) {
                 await repository.decidePlace(place, 'ARCHIVED', reason: reason);
-                ref.invalidate(placeProvider(place.place.id));
+                container.invalidate(placeProvider(place.place.id));
               } else {
                 await repository.hideReview(review!.id, reason!);
               }
@@ -367,6 +369,7 @@ class _SuggestionItem extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final repository = ref.read(moderationRepositoryProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
     final changes = suggestion.changes;
     final previous = suggestion.previous;
     final place = suggestion.place.place;
@@ -383,7 +386,7 @@ class _SuggestionItem extends ConsumerWidget {
           needsReason: false,
           run: (_) async {
             await repository.approveSuggestion(suggestion.id);
-            ref.invalidate(placeProvider(place.id));
+            container.invalidate(placeProvider(place.id));
           },
         ),
       ],

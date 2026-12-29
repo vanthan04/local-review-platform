@@ -70,6 +70,15 @@ class FakeApi implements HttpClientAdapter {
   Map<String, dynamic>? myReview;
   String? reviewBlockedBy;
 
+  /// Saves the next place but loses the answer.
+  bool losePlaceAnswer = false;
+
+  /// The answer to a profile change waits for this.
+  Future<void>? profileDelay;
+
+  /// The answer to a decision waits for this.
+  Future<void>? decisionDelay;
+
   /// Saves the next review but loses the answer.
   bool loseReviewAnswer = false;
   final sentReviews = <(String method, Map<String, dynamic> data)>[];
@@ -152,6 +161,15 @@ class FakeApi implements HttpClientAdapter {
         reason: 'lost',
       );
     }
+    if (losePlaceAnswer && route == 'POST /api/v1/places') {
+      losePlaceAnswer = false;
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'lost',
+      );
+    }
+    if (route == 'PATCH /api/v1/users/me') await profileDelay;
+    if (route.startsWith('PATCH /api/v1/moderation/')) await decisionDelay;
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),
       status,
@@ -367,8 +385,22 @@ class FakeApi implements HttpClientAdapter {
             },
           );
         }
-        submittedPlaces.add(data);
-        return (201, {'id': 'place-1'});
+        final saved = submittedPlaces.firstWhere(
+          (place) => place['clientRequestId'] == data['clientRequestId'],
+          orElse: () {
+            submittedPlaces.add(data);
+            return data;
+          },
+        );
+        return (
+          201,
+          {
+            ...saved,
+            'id': 'place-1',
+            'category': {'id': saved['categoryId']},
+            'images': saved['mediaIds'],
+          },
+        );
       case 'PATCH /api/v1/users/me':
         user = {...user, ...data};
         if (data.containsKey('avatarMediaId')) {

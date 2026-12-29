@@ -44,6 +44,8 @@ abstract class PagedNotifier<T> extends Notifier<PagedState<T>> {
 
   /// Loads the first page again. The old items stay until it arrives.
   Future<void> refresh() async {
+    // The user may have left the list while something else was being saved.
+    if (!ref.mounted) return;
     _request?.cancel();
     _cursor = null;
     await _load(const []);

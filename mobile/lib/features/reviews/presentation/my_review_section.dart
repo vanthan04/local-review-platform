@@ -7,7 +7,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/error_message.dart';
-import '../../auth/presentation/auth_controller.dart';
+import '../../auth/presentation/require_user.dart';
 import '../data/reviews_repository.dart';
 import '../domain/review.dart';
 import 'review_tile.dart';
@@ -26,13 +26,11 @@ class MyReviewSection extends ConsumerWidget {
   /// The location of the place's screen.
   final String placeLocation;
 
-  void _write(BuildContext context, WidgetRef ref) {
+  Future<void> _write(BuildContext context, WidgetRef ref) async {
     final route = AppRoutes.review(placeLocation);
     // Comes back to the form after signing in.
-    if (ref.read(authControllerProvider).value == null) {
-      context.go(AppRoutes.loginTo(route));
-    } else {
-      context.push(route);
+    if (await requireUser(context, ref, from: route) && context.mounted) {
+      await context.push(route);
     }
   }
 
@@ -60,7 +58,10 @@ class MyReviewSection extends ConsumerWidget {
         children: [
           Text(errorMessage(l10n, error)),
           TextButton(
-            onPressed: () => ref.invalidate(myReviewProvider(placeId)),
+            onPressed: () {
+              retrySession(ref);
+              ref.invalidate(myReviewProvider(placeId));
+            },
             child: Text(l10n.retry),
           ),
         ],

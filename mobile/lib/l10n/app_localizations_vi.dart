@@ -223,7 +223,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get myReview => 'Đánh giá của bạn';
 
   @override
-  String get reviewHidden => 'Đánh giá này đã bị ẩn, chỉ bạn nhìn thấy.';
+  String get reviewHidden =>
+      'Đánh giá này không còn hiển thị, chỉ bạn nhìn thấy.';
 
   @override
   String get reviewOwnPlace => 'Bạn không thể đánh giá địa điểm do mình thêm.';
@@ -443,6 +444,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get placeSubmittedTitle => 'Đã gửi';
+
+  @override
+  String get placeSubmittedEarlier =>
+      'Địa điểm đã được gửi từ lần trước và đang chờ duyệt. Những thay đổi bạn làm sau lần gửi đó chưa được lưu.';
 
   @override
   String placeSubmitted(String name) {

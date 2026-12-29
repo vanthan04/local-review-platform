@@ -271,6 +271,39 @@ void main() {
       expect(api.decisions.last.$2['status'], 'DISMISSED');
     });
 
+    testWidgets('closes the report also after leaving the screen', (
+      tester,
+    ) async {
+      api.queues['reports'] = [
+        {
+          'id': 'r1',
+          'reason': 'SPAM',
+          'description': null,
+          'reporter': {'id': 'u', 'username': 'minh', 'displayName': 'Minh'},
+          'place': FakeApi.moderatedPlace('a', status: 'PUBLISHED'),
+          'review': null,
+        },
+      ];
+      await start(tester, '/profile/moderation');
+      await tap(tester, find.widgetWithText(Tab, 'Báo cáo'));
+      final answer = Completer<void>();
+      api.decisionDelay = answer.future;
+      await tap(tester, find.text('Ngừng hiển thị'));
+      await tester.enterText(find.byType(TextFormField), 'Không còn ở đây');
+      await tester.tap(find.widgetWithText(TextButton, 'Xác nhận'));
+      await tester.pump(const Duration(seconds: 1));
+      container.read(routerProvider).go('/profile');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(title('Kiểm duyệt'), findsNothing);
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(api.decisions.map((d) => (d.$1, d.$2['status'])), [
+        ('places/a/status', 'ARCHIVED'),
+        ('reports/r1', 'RESOLVED'),
+      ]);
+    });
+
     testWidgets('compares a suggestion before approving it', (tester) async {
       api.queues['edit-suggestions'] = [
         {

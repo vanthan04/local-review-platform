@@ -67,13 +67,23 @@ class AuthController extends AsyncNotifier<AppUser?> {
     required String? bio,
     AvatarChange? avatar,
   }) async {
-    state = AsyncData(
+    _update(
       await _repository.updateMe(
         displayName: displayName,
         bio: bio,
         avatar: avatar,
       ),
     );
+  }
+
+  /// Loads the profile again. The link to the avatar works for a limited time.
+  Future<void> reload() async => _update(await _repository.fetchMe());
+
+  /// The user may have signed out while the answer was on its way.
+  void _update(AppUser user) {
+    if (_tokens.current != null && state.value?.id == user.id) {
+      state = AsyncData(user);
+    }
   }
 
   /// Forgets an account that the server has already deleted.

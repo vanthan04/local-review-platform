@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/load_error.dart';
 import '../../../shared/widgets/submit_form.dart';
+import '../../auth/presentation/require_user.dart';
 import '../../media/data/media_repository.dart';
 import '../../media/presentation/photo_uploads.dart';
 import '../../media/presentation/photos_field.dart';
@@ -46,7 +47,10 @@ class ReviewFormScreen extends ConsumerWidget {
       body: mine.hasError && !mine.isLoading
           ? LoadError(
               error: mine.error!,
-              onRetry: () => ref.invalidate(myReviewProvider(placeId)),
+              onRetry: () {
+                retrySession(ref);
+                ref.invalidate(myReviewProvider(placeId));
+              },
             )
           : const Center(child: CircularProgressIndicator()),
     );

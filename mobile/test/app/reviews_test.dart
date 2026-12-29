@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:local_review_map/app/app.dart';
 import 'package:local_review_map/app/router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +14,7 @@ void main() {
   late FakeApi api;
   late FakeMap map;
   late FakePhotoPicker picker;
+  late GoRouter router;
 
   setUp(() {
     api = FakeApi();
@@ -35,7 +39,7 @@ void main() {
         child: const LocalReviewApp(),
       ),
     );
-    container.read(routerProvider).go('/explore/place/a');
+    router = container.read(routerProvider)..go('/explore/place/a');
     await tester.pumpAndSettle();
   }
 
@@ -126,7 +130,46 @@ void main() {
 
     await tap(tester, find.text('Xem trên bản đồ'));
     expect(map.moves.single.center, (latitude: 10.77, longitude: 106.7));
-    expect(map.config.selectedId, 'a');
+    expect(map.config.selected?.id, 'a');
+  });
+
+  testWidgets('asks to sign in when the session ends on the form', (
+    tester,
+  ) async {
+    await start(tester);
+    // Opened from the map, as users do.
+    router.go('/explore');
+    await tester.pumpAndSettle();
+    unawaited(router.push('/explore/place/a'));
+    await tester.pumpAndSettle();
+    await tap(tester, write);
+    await tap(tester, find.byTooltip('5 sao'));
+    api.endSession();
+    await tap(tester, submit);
+    expect(find.widgetWithText(AppBar, 'Đăng nhập'), findsOneWidget);
+    expect(router.state.uri.queryParameters, {
+      'from': '/explore/place/a/review',
+    });
+  });
+
+  testWidgets('recovers after a start without a connection', (tester) async {
+    api.offline = true;
+    await start(tester);
+    api.offline = false;
+    await tap(tester, find.text('Thử lại'));
+    expect(find.text('Quán A'), findsOneWidget);
+    expect(write, findsNothing);
+
+    // Not the login screen: the session is still valid.
+    await tap(
+      tester,
+      find.byWidgetPredicate((widget) => widget is PopupMenuButton),
+    );
+    await tap(tester, find.text('Báo cáo địa điểm'));
+    expect(find.widgetWithText(AppBar, 'Đăng nhập'), findsNothing);
+    await tap(tester, find.byType(BackButton));
+    await tap(tester, write);
+    expect(submit, findsOneWidget);
   });
 
   testWidgets('sending again after a lost answer changes the same review', (
@@ -199,7 +242,7 @@ void main() {
   testWidgets('a hidden review can be deleted but not edited', (tester) async {
     api.myReview = FakeApi.review('mine', author: api.user, status: 'HIDDEN');
     await start(tester);
-    expect(find.textContaining('đã bị ẩn'), findsOneWidget);
+    expect(find.textContaining('không còn hiển thị'), findsOneWidget);
     expect(find.text('Sửa đánh giá'), findsNothing);
     expect(find.text('Xóa đánh giá'), findsOneWidget);
   });
