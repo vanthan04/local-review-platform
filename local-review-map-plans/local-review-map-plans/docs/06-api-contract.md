@@ -108,17 +108,25 @@ Request:
 
 ## 5. Reviews
 ### GET `/places/:placeId/reviews`
-Query: `page`, `limit`, `sort` (`newest`, `highest`, `lowest`).
+Published reviews of a published place. Public.
+
+Query: `sort` (`newest` by default, `highest`, `lowest`; newer reviews come first among equal ratings), `limit` (default 20, at most 50) and `cursor`, with the same `sort` as the previous page.
+
+Returns `{ "items": [...], "nextCursor": "..." }`. Each item has `id`, `rating`, `content`, `status`, `createdAt`, `author` (`id`, `username`, `displayName`, `avatarUrl`) and `images` (`mediaId`, `url`). Image links expire.
+
+### GET `/places/:placeId/reviews/mine`
+Returns `{ "review": {...}, "blockedBy": null }` for the signed-in user. `review` is null when there is none, and includes a review that a moderator hid. `blockedBy` is the error code that a new review would get (`SELF_REVIEW_NOT_ALLOWED` or `REVIEW_ALREADY_EXISTS`), or null.
+
 ### POST `/places/:placeId/reviews`
 Request:
 ```json
 { "rating": 5, "content": "Friendly staff and a comfortable space.", "mediaIds": [] }
 ```
-`rating` is required; `content` and `mediaIds` are optional. Returns 403 `SELF_REVIEW_NOT_ALLOWED` if the caller created the place, and 409 `REVIEW_ALREADY_EXISTS` if they already have an active review or a moderator hid or removed their earlier one.
+`rating` is required; `content` (at most 2000 characters) and `mediaIds` (at most 5) are optional. Returns 403 `SELF_REVIEW_NOT_ALLOWED` if the caller created the place, and 409 `REVIEW_ALREADY_EXISTS` if they already have an active review or a moderator hid or removed their earlier one, even if they deleted it since.
 ### PATCH `/reviews/:reviewId`
-Only the review author. Returns 403 if the review is `HIDDEN` or `REMOVED`. Moderators use the moderation endpoint in section 9.
+Only the review author. Takes the same fields, all optional. `mediaIds` is the complete list in order: images left out are deleted. Returns 403 if the review is `HIDDEN` or `REMOVED`. Moderators use the moderation endpoint in section 9.
 ### DELETE `/reviews/:reviewId`
-Only the review author. Soft-deletes the review by setting `deletedAt`.
+Only the review author. Returns 204. Soft-deletes the review by setting `deletedAt` and deletes its images, except when a moderator hid or removed it.
 ### POST `/reviews/:reviewId/report`
 Request:
 ```json
