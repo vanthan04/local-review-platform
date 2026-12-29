@@ -83,6 +83,9 @@ For a leaner MVP, Community can be hidden behind a feature flag and shipped in P
 - Tabs for places and reviews.
 - Edit profile (including upload, replace or remove avatar) and logout.
 - On the user's own hidden or removed review, show its status and a contact path; editing is disabled.
+- Counts of the user's contributions, and an activity list of decisions about them.
+- Privacy, with the switch for usage data and error reports. Also reachable from the sign-in screen.
+- Moderation, only for moderators and admins.
 - Delete account, with an explanation of what is removed and what is kept, and re-authentication before confirming.
 
 ### Report

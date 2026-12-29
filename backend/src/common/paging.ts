@@ -35,18 +35,22 @@ interface Row {
   id: string;
 }
 
+/** The last row of the previous page, if there is one. */
+export const decodePageCursor = (cursor?: string): Row | undefined =>
+  cursor
+    ? decodeCursor(cursor, ([createdAt, id]) =>
+        isISO8601(createdAt, { strict: true }) && isUUID(id)
+          ? { createdAt: new Date(createdAt as string), id: id as string }
+          : null,
+      )
+    : undefined;
+
 /** Prisma arguments for one page in order of creation. */
 export function pageByCreation(
   { limit, cursor }: PageQueryDto,
   direction: 'asc' | 'desc',
 ) {
-  const after =
-    cursor &&
-    decodeCursor(cursor, ([createdAt, id]) =>
-      isISO8601(createdAt, { strict: true }) && isUUID(id)
-        ? { createdAt: new Date(createdAt as string), id: id as string }
-        : null,
-    );
+  const after = decodePageCursor(cursor);
   const beyond = <T>(value: T) =>
     direction === 'asc' ? { gt: value } : { lt: value };
   return {

@@ -32,3 +32,17 @@ export class MyReviewsDto {
   @ApiProperty({ type: String, nullable: true })
   nextCursor: string | null;
 }
+
+export class ContributionStatsDto {
+  @ApiProperty({ description: 'Places with any status' })
+  submittedPlaces: number;
+
+  @ApiProperty()
+  publishedPlaces: number;
+
+  @ApiProperty()
+  rejectedPlaces: number;
+
+  @ApiProperty({ description: 'Reviews that everyone can see' })
+  reviews: number;
+}

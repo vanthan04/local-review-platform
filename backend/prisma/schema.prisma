@@ -388,3 +388,34 @@ model ModerationAction {
   @@index([actorId, createdAt])
   @@map("moderation_actions")
 }
+
+/// Sent by apps whose user agreed. Never refers to a user.
+model AnalyticsEvent {
+  /// Chosen by the client, so that a repeated request does not count twice.
+  id         String   @id @db.Uuid
+  installId  String   @map("install_id") @db.Uuid
+  name       String
+  properties Json?
+  platform   String
+  appVersion String   @map("app_version")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([name, createdAt])
+  @@map("analytics_events")
+}
+
+/// Sent by apps whose user agreed. Never refers to a user.
+model ErrorReport {
+  /// Chosen by the client, so that a repeated request does not count twice.
+  id         String   @id @db.Uuid
+  installId  String   @map("install_id") @db.Uuid
+  type       String
+  stack      String
+  platform   String
+  appVersion String   @map("app_version")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("error_reports")
+}

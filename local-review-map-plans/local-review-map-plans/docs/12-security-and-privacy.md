@@ -27,6 +27,7 @@
 ## 4. Personal data
 - Collect only fields needed for the product.
 - Provide a clear privacy notice before collecting personal data.
+- Send usage data and error reports only after the user agrees, and let anyone change this at any time, also without an account.
 - Implement account deletion as defined in `11-business-rules.md` section 9.
 - Define data export and retention behavior before public launch.
 - Do not expose email, private profile fields or private favorites through public APIs.

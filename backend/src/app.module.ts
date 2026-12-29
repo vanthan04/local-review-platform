@@ -16,6 +16,7 @@ import { ModerationModule } from './moderation/moderation.module.js';
 import { PlacesModule } from './places/places.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
+import { TelemetryModule } from './telemetry/telemetry.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -39,6 +40,7 @@ import { UsersModule } from './users/users.module.js';
     ContributionsModule,
     ReportsModule,
     EditSuggestionsModule,
+    TelemetryModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

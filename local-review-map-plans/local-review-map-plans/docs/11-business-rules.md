@@ -72,7 +72,7 @@ Only authorized moderators/admins may change moderation status:
 - Require re-authentication, then revoke all sessions.
 - Remove email, password hash, linked OAuth identities, reset tokens, display name, avatar and bio. Replace the username with a generated value.
 - Delete favorites, the avatar file and unattached media.
-- Keep places, reviews, their photos and moderation history, shown as contributed by “Deleted user”.
+- Keep places, reviews, their photos and moderation history, shown as contributed by “Người dùng đã xóa” (deleted user).
 - Deletion cannot be undone. The same email can register again as a new account.
 - Confirm keeping anonymized contributions with legal review before public launch.
 

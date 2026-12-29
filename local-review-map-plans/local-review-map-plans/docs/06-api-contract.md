@@ -165,9 +165,17 @@ Request:
 - DELETE `/users/me`
 - GET `/users/me/places`
 - GET `/users/me/reviews`
+- GET `/users/me/stats`
+- GET `/users/me/activity`
 
-The two lists contain what the signed-in user added, whatever its status, newest first, with `limit` and `cursor`. Places have the fields of the place list without `distanceMeters`, plus `status` and `createdAt`. Reviews have the fields in section 5 plus `place` (`id`, `name`). Deleted reviews are left out. The contributions of other users are not available.
+The lists of places and reviews contain what the signed-in user added, whatever its status, newest first, with `limit` and `cursor`. Places have the fields of the place list without `distanceMeters`, plus `status` and `createdAt`. Reviews have the fields in section 5 plus `place` (`id`, `name`). Deleted reviews are left out. The contributions of other users are not available.
 
+### GET `/users/me/stats`
+```json
+{ "submittedPlaces": 7, "publishedPlaces": 4, "rejectedPlaces": 2, "reviews": 12 }
+```
+### GET `/users/me/activity`
+What happened to the user's contributions, newest first, with `limit` and `cursor`. Each item has `id`, `type`, `createdAt`, `placeId`, `placeName` and `rating` (only for `REVIEW_RECEIVED`). `type` is `PLACE_APPROVE`, `PLACE_REJECT`, `PLACE_ARCHIVE`, `PLACE_RESTORE`, `PLACE_EDIT`, `REVIEW_HIDE`, `REVIEW_RESTORE`, `REVIEW_REMOVE`, `REVIEW_RECEIVED`, `SUGGESTION_APPROVED`, `SUGGESTION_REJECTED`, `REPORT_RESOLVED` or `REPORT_DISMISSED`. It never names the moderator or gives the internal reason. Clients must accept unknown types.
 ### PATCH `/users/me`
 All fields are optional. Request:
 ```json
@@ -176,11 +184,11 @@ All fields are optional. Request:
 `avatarMediaId` must be confirmed, owned media with purpose `AVATAR`. Send `null` to remove the avatar.
 
 ### DELETE `/users/me`
-Requires re-authentication with the current password, or a fresh Google `idToken` for Google-only accounts. Request:
+Requires the current password. When Google sign-in is added, Google-only accounts will send a fresh `idToken` instead. Request:
 ```json
 { "password": "StrongPassword1!" }
 ```
-Returns 204. Effects are defined in `11-business-rules.md` section 9.
+Returns 204, or 422 `PASSWORD_INCORRECT`. At most 5 requests a minute. Effects are defined in `11-business-rules.md` section 9.
 
 ## 9. Moderation
 Moderator/admin endpoints should be defined separately and guarded by role/permission:
@@ -225,7 +233,19 @@ Request:
 
 Every moderation write records a `ModerationAction`.
 
-## 10. Contract rules
+## 10. Telemetry
+Public: the app sends no access token. Both return 204 and ignore an `id` that they already have. At most 30 requests a minute.
+### POST `/telemetry/events`
+```json
+{ "installId": "uuid", "platform": "ios", "appVersion": "1.0.0", "events": [{ "id": "uuid", "name": "place_detail_viewed", "properties": { "placeId": "uuid" } }] }
+```
+1 to 50 events. `platform` is `android`, `ios` or `other`. `name` is one of the events in `17-analytics-and-product-metrics.md`; `properties` may have `placeId`, `categoryId` and `resultCount`.
+### POST `/telemetry/errors`
+```json
+{ "installId": "uuid", "platform": "ios", "appVersion": "1.0.0", "id": "uuid", "type": "StateError", "stack": "#0 ..." }
+```
+
+## 11. Contract rules
 - Final DTOs and response shapes must be reflected in Swagger.
 - Do not expose storage secrets or permanent private object URLs.
 - Do not accept actor user IDs from client payloads.

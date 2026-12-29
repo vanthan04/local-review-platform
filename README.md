@@ -40,7 +40,7 @@ New places stay hidden until a moderator approves them. Make a registered accoun
 docker compose exec backend node dist/cli/set-role.js <username or email> MODERATOR
 ```
 
-Then use the `moderation` endpoints in Swagger.
+Then open Profile → Moderation in the app, or use the `moderation` endpoints in Swagger.
 
 After pulling new migrations, run `docker compose build migrate` before `docker compose run --rm migrate`.
 

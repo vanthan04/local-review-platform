@@ -31,6 +31,7 @@ Avoid:
 - Access/refresh tokens.
 - Exact current GPS coordinates.
 - Sensitive personal profile fields.
+- The message of an error. It can quote what the user typed.
 
 ## 4. Product metrics
 - DAU/WAU and D7 retention.
@@ -46,5 +47,10 @@ Avoid:
 - Document event names and properties.
 - Avoid duplicate event firing during widget rebuilds.
 - Respect consent and applicable privacy requirements.
+- The app sends events and errors to the project's own API, not to a third party. Queries for the metrics are in `backend/prisma/metrics.sql`.
+- Nothing is sent until the user agrees. The app asks once, and the privacy screen changes the answer. One switch covers events and errors.
+- Events carry a random installation ID, never an account or an access token. Refusing deletes the ID; agreeing again creates a new one.
+- The API deletes the data after 180 days.
+- Only errors in the app's Dart code are reported. A crash of the native platform is not; it appears in App Store Connect and Google Play once the app is distributed there.
 - Keep analytics provider replaceable.
 - Do not use analytics as the source of truth for business data.

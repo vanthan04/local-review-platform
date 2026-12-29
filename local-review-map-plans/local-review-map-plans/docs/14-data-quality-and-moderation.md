@@ -52,7 +52,7 @@ Define community guidelines covering:
 - Moderator can view pending places, pending edit suggestions and open reports.
 - Moderator can change status and add internal reason.
 - Normal users cannot access moderation endpoints.
-- Basic dashboard can be Swagger/admin-only initially; a polished admin web app is not required for MVP.
+- The app has a moderation screen in the profile of moderators and admins: decide pending places and suggestions, close reports, archive reported places and hide reported reviews. Restoring content, removing reviews, editing places directly and reading the audit log use Swagger.
 
 ## 8. Abuse and escalation
 Define escalation for threats, personal data exposure, illegal content and repeated abuse. Provide a support contact and response process before public beta.

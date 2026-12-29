@@ -1,9 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { type PageQueryDto, pageByCreation, toPage } from '../common/paging.js';
 import { PrismaService } from '../database/prisma.service.js';
+import type { PlaceStatus } from '../generated/prisma/client.js';
 import { placeCardSelect, PlacesService } from '../places/places.service.js';
 import { reviewSelect, ReviewsService } from '../reviews/reviews.service.js';
-import { MyPlacesDto, MyReviewsDto } from './contributions.dto.js';
+import {
+  ContributionStatsDto,
+  MyPlacesDto,
+  MyReviewsDto,
+} from './contributions.dto.js';
 
 /** What the signed-in user added, whatever its status. Newest first. */
 @Injectable()
@@ -13,6 +18,29 @@ export class ContributionsService {
     private readonly places: PlacesService,
     private readonly reviews: ReviewsService,
   ) {}
+
+  async stats(userId: string): Promise<ContributionStatsDto> {
+    const [groups, reviews] = await Promise.all([
+      this.prisma.place.groupBy({
+        by: ['status'],
+        where: { createdById: userId, deletedAt: null },
+        _count: true,
+      }),
+      this.prisma.review.count({
+        where: { userId, status: 'PUBLISHED', deletedAt: null },
+      }),
+    ]);
+    const count = (status?: PlaceStatus) =>
+      groups
+        .filter((group) => !status || group.status === status)
+        .reduce((sum, group) => sum + group._count, 0);
+    return {
+      submittedPlaces: count(),
+      publishedPlaces: count('PUBLISHED'),
+      rejectedPlaces: count('REJECTED'),
+      reviews,
+    };
+  }
 
   async listPlaces(userId: string, query: PageQueryDto): Promise<MyPlacesDto> {
     const { after, ...paging } = pageByCreation(query, 'desc');

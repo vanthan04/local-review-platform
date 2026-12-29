@@ -30,6 +30,7 @@ Do not expose stack traces, SQL errors, secrets or internal implementation detai
 Define machine-readable codes such as:
 - `VALIDATION_ERROR`
 - `INVALID_CREDENTIALS`
+- `PASSWORD_INCORRECT`
 - `TOKEN_EXPIRED`
 - `FORBIDDEN`
 - `RESOURCE_NOT_FOUND`

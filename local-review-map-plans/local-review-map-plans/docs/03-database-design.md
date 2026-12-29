@@ -147,6 +147,14 @@ Required, append-only audit log. The application never updates or deletes rows.
 - `reason` nullable; required by the service for consequential actions
 - `createdAt`
 
+### AnalyticsEvent and ErrorReport
+Usage data, sent only with consent (see `17-analytics-and-product-metrics.md`). Neither has a reference to a user.
+- `id` UUID PK, chosen by the app so that a repeated request adds nothing
+- `installId` random UUID of the installation
+- `platform`, `appVersion`, `createdAt`
+- AnalyticsEvent: `name`, `properties` JSONB
+- ErrorReport: `type` (class of the error), `stack`
+
 ## 3. Relationships
 - User 1—N Place (creator).
 - User 1—N Review.
@@ -206,5 +214,6 @@ Validate MIME type, extension, file size and ownership. Use presigned uploads an
 - Prefer soft deletion for user-generated content where moderation/history matters.
 - Avoid cascading deletion of reviews, reports and audit history.
 - Account deletion follows `11-business-rules.md` section 9: anonymize the user row and keep it so existing foreign keys stay valid.
-- Define retention periods before public launch.
+- The API deletes analytics events and error reports after 180 days.
+- Define the other retention periods before public launch.
 - Seed categories and a small, legally sourced set of initial places.
