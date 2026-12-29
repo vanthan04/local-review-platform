@@ -1,6 +1,6 @@
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
-import { isISO8601, isNumber, isUUID } from 'class-validator';
-import { decodeCursor, encodeCursor } from '../common/cursor.js';
+import { isNumber, isUUID } from 'class-validator';
+import { decodeCursor, encodeCursor, isCursorTime } from '../common/cursor.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import {
@@ -62,13 +62,15 @@ export class PlacesSearchService {
   async list(query: PlacesQueryDto): Promise<PlaceSummariesDto> {
     const { latitude, longitude, radius, sort, limit } = query;
     const { order, after, cursorOf } = SORTS[sort];
+    const origin = Prisma.sql`ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)::geography`;
+    // `<->` reads the nearest places first from the spatial index. It measures
+    // on a sphere, at most 0.6 % off, so the radius must do the same.
     const rows = await this.prisma.$queryRaw<Position[]>`
       SELECT id, distance, created_at AS "createdAt" FROM (
-        SELECT id, created_at, ST_Distance(location, origin) AS distance
-        FROM places,
-          (SELECT ST_SetSRID(ST_MakePoint(${longitude}::float8, ${latitude}::float8), 4326)::geography AS origin) AS o
+        SELECT id, created_at, location <-> ${origin} AS distance
+        FROM places
         WHERE ${matches(query)}
-          ${radius ? Prisma.sql`AND ST_DWithin(location, origin, ${radius}::float8)` : Prisma.empty}
+          ${radius ? Prisma.sql`AND ST_DWithin(location, ${origin}, ${radius}::float8, false)` : Prisma.empty}
       ) AS found
       ${query.cursor ? Prisma.sql`WHERE ${decodeCursor(query.cursor, after)}` : Prisma.empty}
       ORDER BY ${order}
@@ -120,7 +122,7 @@ const SORTS: Record<
     order: Prisma.sql`created_at DESC, id DESC`,
     cursorOf: ({ createdAt, id }) => [createdAt.toISOString(), id],
     after: ([createdAt, id]) =>
-      isISO8601(createdAt, { strict: true }) && isUUID(id)
+      isCursorTime(createdAt) && isUUID(id)
         ? Prisma.sql`(created_at, id) < (${createdAt}::timestamptz, ${id}::uuid)`
         : null,
   },

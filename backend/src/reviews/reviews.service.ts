@@ -4,8 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { isInt, isISO8601, isUUID } from 'class-validator';
-import { decodeCursor, encodeCursor } from '../common/cursor.js';
+import { isInt, isUUID } from 'class-validator';
+import { decodeCursor, encodeCursor, isCursorTime } from '../common/cursor.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { MediaService } from '../media/media.service.js';
@@ -328,7 +328,7 @@ const parseCursor =
     isInt(rating) &&
     (rating as number) >= 1 &&
     (rating as number) <= 5 &&
-    isISO8601(createdAt, { strict: true }) &&
+    isCursorTime(createdAt) &&
     isUUID(id)
       ? after({
           rating: rating as number,

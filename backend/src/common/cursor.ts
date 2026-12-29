@@ -5,6 +5,12 @@ export function encodeCursor(values: (string | number)[]): string {
   return Buffer.from(JSON.stringify(values)).toString('base64url');
 }
 
+/** Whether a value is a time as `toISOString()` writes it. */
+export const isCursorTime = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  /^[12]\d{3}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value) &&
+  !Number.isNaN(Date.parse(value));
+
 /** `parse` returns null for values that the endpoint did not create. */
 export function decodeCursor<T>(
   cursor: string,

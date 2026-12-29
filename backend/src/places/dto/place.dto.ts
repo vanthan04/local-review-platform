@@ -88,13 +88,13 @@ export class CreatePlaceDto extends PlaceFieldsDto {
   @ArrayMaxSize(MAX_PLACE_IMAGES)
   @ArrayUnique()
   @IsUUID(undefined, { each: true })
-  mediaIds?: string[];
+  mediaIds?: string[] | null;
 
   @ApiPropertyOptional({ type: DuplicateAcknowledgementDto })
   @IsOptional()
   @ValidateNested()
   @Type(() => DuplicateAcknowledgementDto)
-  duplicateAcknowledgement?: DuplicateAcknowledgementDto;
+  duplicateAcknowledgement?: DuplicateAcknowledgementDto | null;
 
   @ApiPropertyOptional({
     format: 'uuid',

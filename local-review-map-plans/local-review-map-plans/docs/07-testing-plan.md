@@ -85,6 +85,18 @@
 - Upload limits enforced server-side.
 - Database backups and restore tested before public beta.
 
+Measured on 2026-12-29 on a development PC, through the API, with 100,000 places (60 % around one city) and 10 requests at a time. 95 % of the answers took at most:
+
+| Request | Time |
+|---|---|
+| List, nearest first | 47 ms |
+| List with a text search | 60 ms |
+| List within 2 km | 113 ms |
+| Map of a few streets | 47 ms |
+| Map of a whole city | 175 ms |
+
+`test/places-search.e2e-spec.ts` checks that these queries can use the spatial indexes, and `test/robustness.e2e-spec.ts` that unusual input never causes a server error.
+
 ## 5. Release gates
 - All P0 acceptance criteria pass.
 - No unresolved critical/high security defects.

@@ -47,7 +47,12 @@ Never commit secrets. Use platform secret storage. Restrict map keys by app/pack
 
 ## 5. Database operations
 - Automated backups.
-- Test restore procedure.
+- Test restore procedure. Tried locally with PostGIS and all migrations, into an empty database without extra steps:
+  ```sh
+  pg_dump -Fc "$DATABASE_URL" > backup.dump
+  pg_restore --exit-on-error -d "$EMPTY_DATABASE_URL" backup.dump
+  ```
+  Photos are not part of it: use versioning or replication of the bucket.
 - Apply migrations as a controlled release step.
 - Monitor connection pool and slow queries.
 - Ensure PostGIS extension exists before spatial migrations.

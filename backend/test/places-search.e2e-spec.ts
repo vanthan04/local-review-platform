@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service.js';
-import type { PlaceStatus } from '../src/generated/prisma/client.js';
+import { Prisma, type PlaceStatus } from '../src/generated/prisma/client.js';
 import { MediaCleanupService } from '../src/media/media-cleanup.service.js';
 import { StorageService } from '../src/media/storage.service.js';
 import { normalizeName } from '../src/places/normalize-name.js';
@@ -15,6 +15,26 @@ describe('Place search and media cleanup (e2e)', () => {
   // Separates this run from places that other tests leave behind.
   let categoryId: string;
   let otherCategoryId: string;
+
+  /**
+   * The plan of the search query behind a request. The tables of this test are
+   * small, so reading and sorting all rows is made to look expensive.
+   */
+  async function planOf(path: string): Promise<string> {
+    const query = vi.spyOn(prisma, '$queryRaw');
+    await request(app.getHttpServer()).get(`/api/v1/${path}`).expect(200);
+    const [strings, ...values] = query.mock.calls[0] as unknown as [
+      TemplateStringsArray,
+      ...unknown[],
+    ];
+    query.mockRestore();
+    const sql = Prisma.sql(strings, ...values);
+    const [, rows] = await prisma.$transaction([
+      prisma.$executeRaw`SELECT set_config('enable_seqscan', 'off', true), set_config('enable_sort', 'off', true)`,
+      prisma.$queryRaw<{ 'QUERY PLAN': string }[]>`EXPLAIN ${sql}`,
+    ]);
+    return rows.map((row) => row['QUERY PLAN']).join('\n');
+  }
 
   beforeAll(async () => {
     ({ app } = await createApp());
@@ -190,6 +210,22 @@ describe('Place search and media cleanup (e2e)', () => {
       expect(seen[0]).toBe('New');
       expect(seen.slice(1, 3).sort()).toEqual(['Same A', 'Same B']);
       expect(seen.slice(3)).toEqual(['Old']);
+    });
+
+    it('can use the spatial index for the order and the radius', async () => {
+      const position = 'latitude=10.7769&longitude=106.7009';
+      expect(await planOf(`places?${position}`)).toMatch(
+        /Index Scan using places_location_idx[^]*Order By: \(location <->/,
+      );
+      expect(await planOf(`places?${position}&radius=500`)).toContain(
+        'places_location_idx',
+      );
+      expect(
+        await planOf('places/map?north=10.8&south=10.7&east=106.8&west=106.7'),
+      ).toContain('places_latitude_longitude_idx');
+      expect(await planOf(`places?${position}&q=quan+bun`)).toMatch(
+        /places_(search_text|location)_idx/,
+      );
     });
 
     it('pages through every place once, even at equal distances', async () => {

@@ -71,7 +71,9 @@ export class PlacesService {
     const repeated = await this.findRepeated(userId, dto.clientRequestId);
     if (repeated) return repeated;
 
-    const { mediaIds = [], duplicateAcknowledgement, ...fields } = dto;
+    const { duplicateAcknowledgement, ...rest } = dto;
+    const { mediaIds: givenIds, ...fields } = rest;
+    const mediaIds = givenIds ?? [];
     await this.requireActiveCategory(fields.categoryId);
     const normalizedName = normalizeName(fields.name);
     const candidates = await this.findDuplicates(normalizedName, fields);

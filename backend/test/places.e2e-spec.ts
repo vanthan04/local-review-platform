@@ -5,6 +5,7 @@ import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service.js';
 import type { PlaceStatus, UserRole } from '../src/generated/prisma/client.js';
 import { StorageService } from '../src/media/storage.service.js';
+import { MAX_UNATTACHED } from '../src/media/media.service.js';
 import { createApp } from './create-app.js';
 
 interface Session {
@@ -163,6 +164,50 @@ describe('Categories, media and places (e2e)', () => {
     it('can repeat a confirmation', async () => {
       const mediaId = await upload();
       await post('media/confirm', owner, { mediaId }).expect(200);
+    });
+
+    it('can confirm twice at once', async () => {
+      const file = await picture();
+      const { mediaId, uploadUrl } = await requestUpload(
+        owner,
+        file,
+        'PLACE_IMAGE',
+      );
+      await put(uploadUrl, file);
+      const answers = await Promise.all(
+        [1, 2, 3].map(() => post('media/confirm', owner, { mediaId })),
+      );
+      expect(answers.map(({ status }) => status)).toEqual([200, 200, 200]);
+    });
+
+    it('limits how many unused uploads one user can have', async () => {
+      const user = await register();
+      const media = (index: number, data: object = {}) => ({
+        ownerId: user.id,
+        purpose: 'AVATAR' as const,
+        storageKey: `uploads/${user.id}-${index}`,
+        contentType: 'image/png',
+        fileSize: 1,
+        expiresAt: new Date(Date.now() + 60_000),
+        ...data,
+      });
+      await prisma.media.createMany({
+        data: [
+          ...Array.from({ length: MAX_UNATTACHED - 1 }, (_, i) => media(i)),
+          media(100, { status: 'ATTACHED' }),
+          media(101, { expiresAt: new Date(0) }),
+        ],
+      });
+      const file = await picture();
+      await requestUpload(user, file, 'AVATAR');
+      const { body } = await post('media/presigned-url', user, {
+        fileName: 'a.png',
+        contentType: 'image/png',
+        fileSize: file.length,
+        purpose: 'AVATAR',
+      }).expect(429);
+      expect(body.code).toBe('RATE_LIMITED');
+      await prisma.media.deleteMany({ where: { ownerId: user.id } });
     });
 
     it('rejects an upload with another size or type', async () => {

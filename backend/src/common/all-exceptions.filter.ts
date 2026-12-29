@@ -19,6 +19,13 @@ const DEFAULT_CODES: Record<number, string> = {
   503: 'SERVICE_UNAVAILABLE',
 };
 
+/** Messages of Prisma quote the arguments, and with them what users wrote. */
+export function safeStack({ name, stack }: Error): string | undefined {
+  if (!name.startsWith('Prisma')) return stack;
+  const frames = stack?.split('\n').filter((line) => /^\s+at /.test(line));
+  return [name, ...(frames ?? [])].join('\n');
+}
+
 /** Converts every error to the shape in docs/16-error-handling-and-api-conventions.md. */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -34,8 +41,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
         {
           requestId,
           error: exception instanceof Error ? exception.name : 'Unknown',
+          code: (exception as { code?: unknown } | null)?.code,
         },
-        exception instanceof Error ? exception.stack : undefined,
+        exception instanceof Error ? safeStack(exception) : undefined,
       );
     }
     if (res.headersSent) {

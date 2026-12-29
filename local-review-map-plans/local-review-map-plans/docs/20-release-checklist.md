@@ -1,41 +1,43 @@
 # 20 — Release & Beta Checklist
 
+A tick means verified on 2026-12-29 by automated tests or locally. Nothing has been tested on a physical phone or a deployed server yet.
+
 ## 1. Product
 - [ ] MVP scope frozen and P0 acceptance criteria met.
-- [ ] Core flows tested: sign up → explore → view place → add place → review → favorite.
-- [ ] Empty, loading, offline and permission-denied states implemented.
+- [x] Core flows tested: sign up → explore → view place → add place → review → favorite.
+- [x] Empty, loading, offline and permission-denied states implemented.
 - [ ] Community guidelines and support contact available.
 
 ## 2. Backend and database
 - [ ] Production configuration validated.
 - [ ] Migrations reviewed and applied through controlled release step.
-- [ ] PostGIS extension and spatial indexes verified.
+- [x] PostGIS extension and spatial indexes verified.
 - [ ] Backups enabled and restore tested.
-- [ ] Rate limits and authorization tests pass.
+- [x] Rate limits and authorization tests pass.
 - [ ] Swagger reflects deployed API.
 
 ## 3. Mobile
 - [ ] Android release build tested on physical devices.
 - [ ] App signing and versioning configured.
 - [ ] API base URL and map keys use correct environment.
-- [ ] Location, camera and photo permissions have clear explanations.
-- [ ] Crash/error reporting enabled.
-- [ ] App handles token expiry and network interruption.
+- [x] Location, camera and photo permissions have clear explanations.
+- [x] Crash/error reporting enabled.
+- [x] App handles token expiry and network interruption.
 
 ## 4. Storage and external services
 - [ ] S3 bucket permissions are least-privilege.
-- [ ] Upload size/type restrictions enforced server-side.
+- [x] Upload size/type restrictions enforced server-side.
 - [ ] Image delivery and cache behavior tested.
 - [ ] Map API keys restricted and quotas/budget alerts configured.
 - [ ] Email credentials verified for password reset; notification credentials verified if used.
 
 ## 5. Security and privacy
-- [ ] No secrets in repository or mobile source.
-- [ ] No sensitive data in logs.
-- [ ] User ownership and moderator authorization verified.
+- [x] No secrets in repository or mobile source.
+- [x] No sensitive data in logs.
+- [x] User ownership and moderator authorization verified.
 - [ ] Privacy notice and terms published.
 - [ ] Account deletion tested; data retention process documented.
-- [ ] Report and content-removal workflow tested, including the moderation audit log.
+- [x] Report and content-removal workflow tested, including the moderation audit log.
 
 ## 6. Beta operations
 - [ ] Launch area selected.

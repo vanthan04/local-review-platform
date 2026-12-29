@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   NotFoundException,
@@ -19,6 +21,8 @@ import { StorageService } from './storage.service.js';
 const UPLOAD_URL_SECONDS = 600;
 /** Unattached files may be cleaned up after this. */
 const KEEP_UNATTACHED_MS = 24 * 3_600_000;
+/** Per user. Without this, one account could fill the storage. */
+export const MAX_UNATTACHED = 50;
 
 const FOLDERS: Record<MediaPurpose, string> = {
   PLACE_IMAGE: 'places',
@@ -43,6 +47,22 @@ export class MediaService {
     ownerId: string,
     dto: CreateUploadDto,
   ): Promise<UploadDto> {
+    const unattached = await this.prisma.media.count({
+      where: {
+        ownerId,
+        status: { not: 'ATTACHED' },
+        expiresAt: { gt: new Date() },
+      },
+    });
+    if (unattached >= MAX_UNATTACHED) {
+      throw new HttpException(
+        {
+          code: 'RATE_LIMITED',
+          message: 'Too many uploads are waiting to be used. Try again later.',
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     const id = randomUUID();
     const storageKey = `uploads/${id}`;
     const uploadUrl = await this.storage.signUpload(
@@ -85,6 +105,12 @@ export class MediaService {
 
     const upload = await this.storage.read(media.storageKey, MAX_UPLOAD_BYTES);
     if (!upload) {
+      // A repeated request may have confirmed it, and removed the original.
+      const { status } = await this.prisma.media.findUniqueOrThrow({
+        where: { id },
+        select: { status: true },
+      });
+      if (status !== 'PENDING') return { mediaId: id, status };
       throw new UnprocessableEntityException({
         code: 'UPLOAD_NOT_FOUND',
         message: 'The file has not been uploaded.',

@@ -191,7 +191,7 @@ Usage data, sent only with consent (see `17-analytics-and-product-metrics.md`). 
 
 ## 5. Geospatial query requirements
 - Nearby: `ST_DWithin(location, userPoint, radiusMeters)`.
-- Distance: `ST_Distance(location, userPoint)`.
+- Distance in lists: `location <-> userPoint`, which returns the nearest places straight from the GiST index. It measures on a sphere (at most 0.6 % off), so the radius of a list uses `ST_DWithin(location, userPoint, radiusMeters, false)`.
 - Viewport: use bounding geometry or `ST_Intersects`.
 - Use parameterized SQL; never concatenate raw coordinates into SQL.
 - Limit result count and paginate.

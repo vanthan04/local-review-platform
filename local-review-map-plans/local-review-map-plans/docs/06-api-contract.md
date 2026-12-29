@@ -152,6 +152,7 @@ Response:
 { "mediaId": "uuid", "uploadUrl": "https://...", "expiresAt": "2026-12-16T10:00:00Z" }
 ```
 `contentType` is `image/jpeg`, `image/png` or `image/webp`; `fileSize` is at most 5 MB. PUT the file to `uploadUrl` with exactly this type and size within 10 minutes.
+One user can have 50 uploads that are not attached to anything; more return 429 `RATE_LIMITED`. Unused uploads expire after 24 hours.
 ### POST `/media/confirm`
 Request:
 ```json
@@ -246,6 +247,7 @@ Public: the app sends no access token. Both return 204 and ignore an `id` that t
 ```
 
 ## 11. Contract rules
+- Text with a zero byte or half a surrogate pair returns 400 `VALIDATION_ERROR` in every field.
 - Final DTOs and response shapes must be reflected in Swagger.
 - Do not expose storage secrets or permanent private object URLs.
 - Do not accept actor user IDs from client payloads.

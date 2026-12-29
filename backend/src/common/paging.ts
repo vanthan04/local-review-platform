@@ -3,13 +3,12 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  isISO8601,
   isUUID,
   Max,
   MaxLength,
   Min,
 } from 'class-validator';
-import { decodeCursor, encodeCursor } from './cursor.js';
+import { decodeCursor, encodeCursor, isCursorTime } from './cursor.js';
 import { ToNumber } from './transforms.js';
 
 export class PageQueryDto {
@@ -39,7 +38,7 @@ interface Row {
 export const decodePageCursor = (cursor?: string): Row | undefined =>
   cursor
     ? decodeCursor(cursor, ([createdAt, id]) =>
-        isISO8601(createdAt, { strict: true }) && isUUID(id)
+        isCursorTime(createdAt) && isUUID(id)
           ? { createdAt: new Date(createdAt as string), id: id as string }
           : null,
       )

@@ -48,6 +48,24 @@ describe('createValidationPipe', () => {
     });
   });
 
+  it.each(['zero\0byte', 'half \ud800 character'])(
+    'rejects text that the database cannot store',
+    async (text) => {
+      expect(
+        await detailsOf({ child: { rating: text } }, ParentDto),
+      ).toMatchObject({ details: [{ field: 'child.rating' }] });
+    },
+  );
+
+  it('accepts emoji', async () => {
+    // Refused only because it is not a number.
+    expect(await detailsOf({ rating: '😀' }, RatingDto)).toMatchObject({
+      details: expect.arrayContaining([
+        { field: 'rating', reason: 'rating must be an integer number' },
+      ]),
+    });
+  });
+
   it('rejects unknown fields', async () => {
     expect(
       await detailsOf({ rating: 5, userId: 'x' }, RatingDto),

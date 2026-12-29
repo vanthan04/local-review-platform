@@ -41,6 +41,7 @@
 - Confirm uploaded object ownership before linking it to content.
 - Consider image metadata stripping, especially EXIF GPS metadata, before public display.
 - Prevent one user from attaching another user's uploaded media.
+- Limit how many unused uploads one user can have.
 
 ## 6. API and infrastructure security
 - Validate all request DTOs.
@@ -51,6 +52,7 @@
 - Restrict map provider keys by app identifier and allowed APIs where supported.
 - Patch dependencies and scan for known vulnerabilities.
 - Use safe error responses; do not leak stack traces in production.
+- Log only the code and the stack frames of database errors. Their messages quote what users wrote.
 
 ## 7. Abuse scenarios to test
 - User changes another user's review ID in a request.
