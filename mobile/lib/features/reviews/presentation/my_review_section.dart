@@ -8,6 +8,7 @@ import 'package:local_review/features/reviews/data/reviews_repository.dart';
 import 'package:local_review/features/reviews/domain/review.dart';
 import 'package:local_review/features/reviews/presentation/review_tile.dart';
 import 'package:local_review/features/reviews/presentation/reviews_controller.dart';
+import 'package:local_review/features/support/presentation/contact_button.dart';
 import 'package:local_review/l10n/app_localizations.dart';
 import 'package:local_review/shared/error_message.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,7 +139,10 @@ class _MyReviewCardState extends ConsumerState<_MyReviewCard> {
           children: [
             Text(l10n.myReview, style: text.titleSmall),
             ReviewTile(review: review),
-            if (!review.isPublished) Text(l10n.reviewHidden),
+            if (!review.isPublished) ...[
+              Text(l10n.reviewHidden),
+              ContactButton(reference: review.id),
+            ],
             Wrap(
               spacing: AppSpacing.sm,
               children: [

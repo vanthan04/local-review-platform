@@ -502,11 +502,15 @@ ProviderContainer createContainer(
   FakeMap? map,
   LocationService? location,
   ExternalApps? apps,
+  String supportEmail = '',
 }) {
   final container = ProviderContainer(
     overrides: [
       appConfigProvider.overrideWithValue(
-        AppConfig(apiBaseUrl: 'http://api.test/api/v1'),
+        AppConfig(
+          apiBaseUrl: 'http://api.test/api/v1',
+          supportEmail: supportEmail,
+        ),
       ),
       secureStorageProvider.overrideWithValue(storage),
       mapViewBuilderProvider.overrideWithValue((map ?? FakeMap()).build),

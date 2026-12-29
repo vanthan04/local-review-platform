@@ -34,4 +34,24 @@ docker run --rm --network local-review_default local-review-mobile-test \
 
 The map uses MapLibre with the free OpenFreeMap style, which needs no key. To use another provider, pass its style with `--dart-define=MAP_STYLE_URL=...`. Widget tests replace the map with `test/support/fake_map.dart`, so check map changes on a device.
 
+## Release build
+
+Create the upload key once, keep it outside the repository, and back it up with its passwords:
+
+```sh
+keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Then create `android/key.properties`, which Git ignores, with `storeFile` (an absolute path with `/`), `storePassword`, `keyAlias` and `keyPassword`. Without this file a release build is signed with the debug key, which Google Play refuses.
+
+Raise the build number (`+1`) in `pubspec.yaml` for every upload, and pass the public settings:
+
+```sh
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://<domain>/api/v1 \
+  --dart-define=SUPPORT_EMAIL=<public address>
+```
+
+`SUPPORT_EMAIL` is shown to users. Without it the app has no contact option.
+
 User-facing text lives in `lib/l10n/app_vi.arb`; run `flutter gen-l10n` after changing it.

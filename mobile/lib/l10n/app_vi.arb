@@ -331,6 +331,15 @@
   "telemetryRefuse": "Không",
   "telemetryAllow": "Đồng ý",
   "privacy": "Quyền riêng tư",
+  "contactSupport": "Liên hệ hỗ trợ",
+  "noMailApp": "Không mở được ứng dụng email. Hãy viết tới {address}.",
+  "@noMailApp": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "telemetryShare": "Gửi thống kê sử dụng và báo lỗi",
   "telemetryExplanation": "Khi bật, ứng dụng gửi về máy chủ của Local Review Map: thao tác bạn đã làm (ví dụ mở ứng dụng, xem một địa điểm), số kết quả tìm kiếm, loại lỗi và vị trí lỗi trong mã nguồn, phiên bản ứng dụng và hệ điều hành.\n\nDữ liệu gắn với một mã ngẫu nhiên, không gắn với tài khoản của bạn. Ứng dụng không gửi email, nội dung bạn viết, từ khóa tìm kiếm hay vị trí của bạn. Dữ liệu bị xóa sau 180 ngày.\n\nTắt mục này thì ứng dụng ngừng gửi ngay.",
   "activity": "Hoạt động",

@@ -49,6 +49,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run format:check
+      - name: Check the server configuration
+        working-directory: deploy
+        run: |
+          export POSTGRES_PASSWORD=x JWT_ACCESS_SECRET=x S3_REGION=x S3_BUCKET=x S3_ACCESS_KEY_ID=x S3_SECRET_ACCESS_KEY=x
+          docker compose --env-file settings.example config --quiet
+          docker run --rm -e DOMAIN=localhost -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -112,3 +118,5 @@ jobs:
         run: docker compose logs --no-color --tail 200
       - name: Build Android debug app
         run: flutter build apk --debug --dart-define-from-file=config/dev.json
+      - name: Build Android release app
+        run: flutter build apk --release --dart-define-from-file=config/dev.json

@@ -7,6 +7,7 @@ import 'package:local_review/features/places/domain/place.dart';
 import 'package:local_review/features/places/presentation/place_tile.dart';
 import 'package:local_review/features/reviews/domain/review.dart';
 import 'package:local_review/features/reviews/presentation/review_tile.dart';
+import 'package:local_review/features/support/presentation/contact_button.dart';
 import 'package:local_review/l10n/app_localizations.dart';
 import 'package:local_review/shared/paging/paged_list.dart';
 import 'package:local_review/shared/widgets/empty_state.dart';
@@ -117,8 +118,10 @@ class _ReviewItem extends StatelessWidget {
         children: [
           Text(item.placeName, style: Theme.of(context).textTheme.titleMedium),
           ReviewTile(review: item.review),
-          if (!item.review.isPublished)
+          if (!item.review.isPublished) ...[
             Text(AppLocalizations.of(context).reviewHidden),
+            ContactButton(reference: item.review.id),
+          ],
         ],
       ),
     ),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_review/app/theme/app_spacing.dart';
+import 'package:local_review/features/support/presentation/contact_button.dart';
 import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
 import 'package:local_review/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,7 @@ class PrivacyScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Text(l10n.telemetryExplanation),
           ),
+          const Align(child: ContactButton()),
         ],
       ),
     );

@@ -1279,6 +1279,18 @@ abstract class AppLocalizations {
   /// **'Quyền riêng tư'**
   String get privacy;
 
+  /// No description provided for @contactSupport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên hệ hỗ trợ'**
+  String get contactSupport;
+
+  /// No description provided for @noMailApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được ứng dụng email. Hãy viết tới {address}.'**
+  String noMailApp(String address);
+
   /// No description provided for @telemetryShare.
   ///
   /// In vi, this message translates to:

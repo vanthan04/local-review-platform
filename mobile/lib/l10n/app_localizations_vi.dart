@@ -681,6 +681,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get privacy => 'Quyền riêng tư';
 
   @override
+  String get contactSupport => 'Liên hệ hỗ trợ';
+
+  @override
+  String noMailApp(String address) {
+    return 'Không mở được ứng dụng email. Hãy viết tới $address.';
+  }
+
+  @override
   String get telemetryShare => 'Gửi thống kê sử dụng và báo lỗi';
 
   @override

@@ -17,6 +17,7 @@ import 'package:local_review/features/reviews/domain/review.dart';
 import 'package:local_review/features/reviews/presentation/my_review_section.dart';
 import 'package:local_review/features/reviews/presentation/review_tile.dart';
 import 'package:local_review/features/reviews/presentation/reviews_controller.dart';
+import 'package:local_review/features/support/presentation/contact_button.dart';
 import 'package:local_review/features/telemetry/data/telemetry_repository.dart';
 import 'package:local_review/features/telemetry/presentation/telemetry_controller.dart';
 import 'package:local_review/l10n/app_localizations.dart';
@@ -165,6 +166,9 @@ class _DetailsState extends ConsumerState<_Details> {
                     }),
                   ),
                 ),
+              if (place.status
+                  case PlaceStatus.rejected || PlaceStatus.archived)
+                ContactButton(reference: place.id),
               Text(place.name, style: text.headlineSmall),
               PlaceRating(
                 categoryName: place.categoryName,

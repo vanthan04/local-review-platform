@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Build-time settings, passed with `--dart-define-from-file=config/<env>.json`.
 class AppConfig {
-  AppConfig({required String apiBaseUrl, this.mapStyleUrl = openFreeMapStyle})
-    : apiBaseUrl = _validateBaseUrl(apiBaseUrl);
+  AppConfig({
+    required String apiBaseUrl,
+    this.mapStyleUrl = openFreeMapStyle,
+    this.supportEmail = '',
+  }) : apiBaseUrl = _validateBaseUrl(apiBaseUrl);
 
   factory AppConfig.fromEnvironment() => AppConfig(
     apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
@@ -11,6 +14,7 @@ class AppConfig {
       'MAP_STYLE_URL',
       defaultValue: openFreeMapStyle,
     ),
+    supportEmail: const String.fromEnvironment('SUPPORT_EMAIL'),
   );
 
   /// Free, without a key and without an uptime guarantee.
@@ -24,6 +28,9 @@ class AppConfig {
 
   /// A MapLibre style. Changing it changes the map provider.
   final String mapStyleUrl;
+
+  /// Public address for questions and appeals. Empty hides the contact.
+  final String supportEmail;
 
   static Uri _validateBaseUrl(String value) {
     final uri = Uri.tryParse(value);
