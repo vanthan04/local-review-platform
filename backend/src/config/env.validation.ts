@@ -98,5 +98,12 @@ export function validateEnv(
     const reasons = errors.flatMap((e) => Object.values(e.constraints ?? {}));
     throw new Error(`Invalid environment: ${reasons.join('; ')}`);
   }
+  // The values in this repository are public.
+  if (
+    env.NODE_ENV === AppEnvironment.Production &&
+    env.JWT_ACCESS_SECRET.includes('change-me')
+  ) {
+    throw new Error('Invalid environment: JWT_ACCESS_SECRET is the example');
+  }
   return env;
 }

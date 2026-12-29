@@ -6,6 +6,8 @@
 - Staging: production-like configuration for QA.
 - Production: isolated database, storage and secrets.
 
+The first server is described in `deploy/README.md`. No provider is chosen yet.
+
 ## 2. Docker
 Provide:
 - Backend Dockerfile (multi-stage build).

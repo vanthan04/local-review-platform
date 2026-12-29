@@ -6,6 +6,8 @@ Community-driven discovery and review of local places.
 
 - `backend/` — NestJS API
 - [`mobile/`](mobile/README.md) — Flutter app
+- [`deploy/`](deploy/README.md) — beta server
+- [`legal/`](legal/README.md) — drafts of the terms and privacy notice
 - [`local-review-map-plans/`](local-review-map-plans/local-review-map-plans/README.md) — product and technical plans
 
 ## Run locally

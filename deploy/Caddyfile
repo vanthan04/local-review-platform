@@ -1,0 +1,4 @@
+{$DOMAIN} {
+	encode
+	reverse_proxy backend:3000
+}

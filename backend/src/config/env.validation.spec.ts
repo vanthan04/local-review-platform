@@ -30,6 +30,14 @@ describe('validateEnv', () => {
     expect(() => validateEnv(config)).toThrow('Invalid environment');
   });
 
+  it('rejects the example secret in production only', () => {
+    const example = { ...valid, JWT_ACCESS_SECRET: 'change-me-'.repeat(4) };
+    expect(() => validateEnv(example)).not.toThrow();
+    expect(() => validateEnv({ ...example, NODE_ENV: 'production' })).toThrow(
+      'Invalid environment',
+    );
+  });
+
   it('does not include rejected values in the error', () => {
     expect(() =>
       validateEnv({ ...valid, DATABASE_URL: 'mysql://hidden-value' }),

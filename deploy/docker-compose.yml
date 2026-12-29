@@ -1,0 +1,81 @@
+# One server for the beta: HTTPS proxy, API and database. Photos live in an
+# external S3 bucket. See README.md.
+name: local-review-production
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  proxy:
+    <<: *service
+    image: caddy:2.10-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Holds the certificates.
+      - proxy-data:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    <<: *service
+    image: local-review-production-backend:${IMAGE_TAG:-latest}
+    build:
+      context: ../backend
+      target: runtime
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://api:${POSTGRES_PASSWORD:?}@db:5432/local_review
+      # The proxy, so that rate limits see the address of the client.
+      TRUSTED_PROXY_HOPS: 1
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+      SMTP_URL: ${SMTP_URL:?}
+      MAIL_FROM: ${MAIL_FROM:?}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:?}
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate:
+    image: local-review-production-migrate:${IMAGE_TAG:-latest}
+    build:
+      context: ../backend
+      target: migrate
+    profiles: [tools]
+    environment:
+      DATABASE_URL: postgresql://api:${POSTGRES_PASSWORD:?}@db:5432/local_review
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    <<: *service
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: api
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: local_review
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # TCP, so the temporary server used during initialization does not count.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "api", "-d", "local_review"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
+  proxy-data:
