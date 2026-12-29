@@ -166,6 +166,7 @@ Required, append-only audit log. The application never updates or deletes rows.
 - Unique normalized email and username.
 - Unique `(userId, placeId)` for active reviews. If soft-delete is used, use a partial unique index for non-deleted rows, or retain one review row and update it. The service also rejects a new review when the user has a deleted `HIDDEN` or `REMOVED` review for that place.
 - Unique `(userId, placeId)` for favorites.
+- Unique `(reporterId, placeId)` and `(reporterId, reviewId)` for `OPEN` and `UNDER_REVIEW` reports, and unique `(submittedById, placeId)` for `PENDING` edit suggestions. These partial indexes exist only in the SQL migration.
 - Check rating between 1 and 5.
 - Check latitude between -90 and 90 and longitude between -180 and 180.
 - GiST index on `Place.location`.

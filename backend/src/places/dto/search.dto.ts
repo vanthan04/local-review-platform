@@ -11,7 +11,7 @@ import {
   Min,
 } from 'class-validator';
 import { ToNumber } from '../../common/transforms.js';
-import { PlaceDto } from './place.dto.js';
+import { PlaceCardDto, PlaceDto } from './place.dto.js';
 
 export const MAX_MAP_PLACES = 300;
 export const MAX_MAP_SPAN_DEGREES = 5;
@@ -149,25 +149,9 @@ export class PlacesQueryDto extends PlaceFiltersDto {
   cursor?: string;
 }
 
-export class PlaceSummaryDto extends PickType(PlaceDto, [
-  'id',
-  'name',
-  'address',
-  'latitude',
-  'longitude',
-  'category',
-  'averageRating',
-  'reviewCount',
-] as const) {
+export class PlaceSummaryDto extends PlaceCardDto {
   @ApiProperty({ example: 350 })
   distanceMeters: number;
-
-  @ApiProperty({
-    type: String,
-    nullable: true,
-    description: 'The first image. Expires',
-  })
-  thumbnailUrl: string | null;
 }
 
 export class PlaceSummariesDto {

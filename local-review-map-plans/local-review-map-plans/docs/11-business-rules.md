@@ -23,12 +23,14 @@ Suggested lifecycle:
 Only authorized moderators/admins may change moderation status:
 - `PENDING` → `PUBLISHED` (approve) or `REJECTED` (a reason is required).
 - `REJECTED` → `PUBLISHED`, for example after an appeal.
-- Archiving a published place arrives in week 7.
+- `PUBLISHED` → `ARCHIVED` (a reason is required) and `ARCHIVED` → `PUBLISHED` (restore).
 
 ## 4. Place edits
 - The creator can edit their submission directly while it is `PENDING`.
 - For `PUBLISHED` places, name, address and coordinate changes require an edit suggestion, which any authenticated user can submit.
 - The creator can still edit the description and category of a published place directly.
+- A user has at most one undecided suggestion per place. Approving it changes the place, unless a suggested field changed in the meantime.
+- Moderators can edit any place directly, with a reason.
 - Moderator decisions should record actor, timestamp, fields changed and reason.
 - A place with many reviews should not be silently merged or deleted.
 

@@ -93,18 +93,19 @@ To continue, resend the same request with:
 ```
 The server repeats the check and returns 409 again if it finds a candidate not listed in `candidateIds`. Candidates are published places within 150 m whose normalized name is similar; the name must match more closely when the category differs.
 ### PATCH `/places/:placeId`
-Only the creator or an authorized moderator/admin. The creator can change any submitted field while the place is `PENDING`. Once it is `PUBLISHED`, a creator request that changes `name`, `address`, `latitude` or `longitude` returns 422 `EDIT_SUGGESTION_REQUIRED`. Creators cannot edit `REJECTED` or `ARCHIVED` places. Editing by moderators arrives in week 7.
+Only the creator. The creator can change any submitted field while the place is `PENDING`. Once it is `PUBLISHED`, a creator request that changes `name`, `address`, `latitude` or `longitude` returns 422 `EDIT_SUGGESTION_REQUIRED`. Creators cannot edit `REJECTED` or `ARCHIVED` places. Moderators use the moderation endpoint in section 9.
 ### POST `/places/:placeId/edit-suggestions`
 Any authenticated user, for `PUBLISHED` places only. Request, with at least one changed field:
 ```json
 { "changes": { "name": "Example Cafe & Books" }, "note": "The sign changed last month" }
 ```
-`changes` accepts `name`, `address`, `latitude` and `longitude`; coordinates must be sent together. Returns 201 with the suggestion and status `PENDING`.
+`changes` accepts `name`, `address`, `latitude` and `longitude`; coordinates must be sent together. Returns 201 with `id`, `status` (`PENDING`) and `changes`, reduced to the fields that differ from the place. Returns 422 `NO_CHANGES` when nothing differs and 409 `EDIT_SUGGESTION_PENDING` while the user's earlier suggestion for this place is undecided. `note` has at most 500 characters. Rate limited.
 ### POST `/places/:placeId/report`
 Request:
 ```json
 { "reason": "INCORRECT_INFORMATION", "description": "The location pin is inaccurate" }
 ```
+`reason` is `INCORRECT_INFORMATION`, `DUPLICATE`, `CLOSED_OR_REMOVED`, `INAPPROPRIATE_CONTENT`, `SPAM` or `OTHER`. `description` (5 to 500 characters) is required only for `OTHER`. Returns 201 with `id` and `status`, and 409 `REPORT_ALREADY_EXISTS` while the user's earlier report of the same content is `OPEN` or `UNDER_REVIEW`. Only published content can be reported. Rate limited.
 
 ## 5. Reviews
 ### GET `/places/:placeId/reviews`
@@ -132,11 +133,13 @@ Request:
 ```json
 { "reason": "SPAM", "description": "Repeated promotional content" }
 ```
+Works like reporting a place. Returns 403 for the user's own review.
 
 ## 6. Favorites
-- POST `/places/:placeId/favorite`
-- DELETE `/places/:placeId/favorite`
-- GET `/users/me/favorites?page=1&limit=20`
+- GET `/places/:placeId/favorite`: `{ "saved": true }`.
+- POST `/places/:placeId/favorite`: returns 204, also when the place is already saved.
+- DELETE `/places/:placeId/favorite`: returns 204, also when the place is not saved.
+- GET `/users/me/favorites`: the last saved first, with `limit` (default 20, at most 50) and `cursor`. Items have the fields of the place list without `distanceMeters`, plus `savedAt`. Archived places are left out until they are published again.
 
 ## 7. Media
 ### POST `/media/presigned-url`
@@ -160,8 +163,10 @@ Request:
 - GET `/users/me`
 - PATCH `/users/me`
 - DELETE `/users/me`
-- GET `/users/:userId/places`
-- GET `/users/:userId/reviews`
+- GET `/users/me/places`
+- GET `/users/me/reviews`
+
+The two lists contain what the signed-in user added, whatever its status, newest first, with `limit` and `cursor`. Places have the fields of the place list without `distanceMeters`, plus `status` and `createdAt`. Reviews have the fields in section 5 plus `place` (`id`, `name`). Deleted reviews are left out. The contributions of other users are not available.
 
 ### PATCH `/users/me`
 All fields are optional. Request:
@@ -181,6 +186,7 @@ Returns 204. Effects are defined in `11-business-rules.md` section 9.
 Moderator/admin endpoints should be defined separately and guarded by role/permission:
 - GET `/moderation/places?status=PENDING`
 - PATCH `/moderation/places/:placeId/status`
+- PATCH `/moderation/places/:placeId`
 - GET `/moderation/edit-suggestions?status=PENDING`
 - PATCH `/moderation/edit-suggestions/:suggestionId` (approve or reject; a reason is required to reject)
 - GET `/moderation/reports?status=OPEN`
@@ -188,16 +194,28 @@ Moderator/admin endpoints should be defined separately and guarded by role/permi
 - PATCH `/moderation/reviews/:reviewId/status`
 - GET `/moderation/actions?targetType=REVIEW&targetId=uuid` (admin only, paginated, read-only)
 
-The place endpoints exist; the others arrive in week 7.
+Lists take `limit` (default 20, at most 50) and `cursor`, and return `{ "items": [...], "nextCursor": "..." }`. Queues are oldest first. A `reason` is internal and has 5 to 500 characters.
 
 ### GET `/moderation/places`
-Query: `status` (default `PENDING`), `limit` (default 20, at most 50), `cursor`. Returns `{ "items": [...], "nextCursor": "..." }`, oldest first. Each item has the fields of GET `/places/:placeId` plus `updatedAt`, `createdBy` (`id`, `username`, `displayName`), `duplicateJustification` and `similarPlaces`: up to 5 published or pending places within 150 m with a similar name, each with `status` and `distanceMeters`.
+Query: `status` (default `PENDING`). Each item has the fields of GET `/places/:placeId` plus `updatedAt`, `createdBy` (`id`, `username`, `displayName`), `duplicateJustification` and `similarPlaces`: up to 5 published or pending places within 150 m with a similar name, each with `status` and `distanceMeters`.
 ### PATCH `/moderation/places/:placeId/status`
 Request:
 ```json
 { "status": "REJECTED", "reason": "Shows a private home", "updatedAt": "2026-12-28T08:00:00.000Z" }
 ```
-`status` is `PUBLISHED` (from `PENDING` or `REJECTED`) or `REJECTED` (from `PENDING`). `reason` is internal and required to reject. `updatedAt` is the value from the reviewed item. Returns 409 `PLACE_CHANGED` if the place was edited since then, and 409 `INVALID_STATUS_TRANSITION` if the current status does not allow the change.
+`status` is `PUBLISHED` (from `PENDING`, `REJECTED` or `ARCHIVED`), `REJECTED` (from `PENDING`) or `ARCHIVED` (from `PUBLISHED`). `reason` is required unless the status is `PUBLISHED`. `updatedAt` is the value from the reviewed item. Returns 409 `PLACE_CHANGED` if the place was edited since then, and 409 `INVALID_STATUS_TRANSITION` if the current status does not allow the change.
+### PATCH `/moderation/places/:placeId`
+Changes `name`, `categoryId`, `description`, `address`, `latitude` or `longitude` of a place with any status. `reason` and `updatedAt` are required. Returns 409 `PLACE_CHANGED` as above and 422 `NO_CHANGES` when nothing differs.
+### GET `/moderation/edit-suggestions`
+Query: `status` (default `PENDING`). Each item has `changes`, `previousValues` (the same fields when it was submitted), `note`, `submittedBy`, `handledBy`, `handledAt`, `decisionReason` and `place` as it is now.
+### PATCH `/moderation/edit-suggestions/:suggestionId`
+Request: `{ "status": "APPROVED" }` or `{ "status": "REJECTED", "reason": "The sign still shows the old name" }`. Approving changes the place. Returns 409 `PLACE_CHANGED` if a suggested field of the place changed since the suggestion, or the place is no longer published, and 409 `INVALID_STATUS_TRANSITION` if the suggestion is already decided.
+### GET `/moderation/reports`
+Query: `status` (default `OPEN`). Each item has `targetType`, `reason`, `description`, `reporter`, `handledBy`, `handledAt` and the reported `place` or `review`. A reported review has its `place` and `isDeleted`.
+### PATCH `/moderation/reports/:reportId`
+Request: `{ "status": "RESOLVED", "reason": "Hid the review" }`. `status` is `UNDER_REVIEW` (from `OPEN`), `RESOLVED` or `DISMISSED` (from `OPEN` or `UNDER_REVIEW`; `reason` required). This does not change the reported content.
+### GET `/moderation/actions`
+Query: `targetType`, `targetId`, `actorId`, all optional. Newest first.
 ### PATCH `/moderation/reviews/:reviewId/status`
 Request:
 ```json

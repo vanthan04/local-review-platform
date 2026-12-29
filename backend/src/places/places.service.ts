@@ -13,6 +13,7 @@ import { MediaService } from '../media/media.service.js';
 import {
   CreatePlaceDto,
   DuplicateCandidateDto,
+  PlaceCardDto,
   PlaceDto,
   UpdatePlaceDto,
 } from './dto/place.dto.js';
@@ -37,6 +38,26 @@ export const placeSelect = {
   },
 } satisfies Prisma.PlaceSelect;
 
+/** For lists, which show only the first image. */
+export const placeCardSelect = {
+  id: true,
+  name: true,
+  address: true,
+  latitude: true,
+  longitude: true,
+  averageRating: true,
+  reviewCount: true,
+  category: { select: categorySelect },
+  images: {
+    orderBy: { sortOrder: 'asc' },
+    take: 1,
+    select: { media: { select: { storageKey: true } } },
+  },
+} satisfies Prisma.PlaceSelect;
+
+type PlaceCardRecord = Prisma.PlaceGetPayload<{
+  select: typeof placeCardSelect;
+}>;
 type PlaceRecord = Prisma.PlaceGetPayload<{ select: typeof placeSelect }>;
 
 @Injectable()
@@ -201,7 +222,7 @@ export class PlacesService {
     return place && this.toDto(place);
   }
 
-  private async requireActiveCategory(id: string): Promise<void> {
+  async requireActiveCategory(id: string): Promise<void> {
     const category = await this.prisma.category.findFirst({
       where: { id, isActive: true },
       select: { id: true },
@@ -212,6 +233,16 @@ export class PlacesService {
         message: 'The category does not exist.',
       });
     }
+  }
+
+  async toCard({ images, ...place }: PlaceCardRecord): Promise<PlaceCardDto> {
+    return {
+      ...place,
+      averageRating: place.averageRating.toNumber(),
+      thumbnailUrl: images[0]
+        ? await this.media.urlFor(images[0].media.storageKey)
+        : null,
+    };
   }
 
   async toDto(place: PlaceRecord): Promise<PlaceDto> {

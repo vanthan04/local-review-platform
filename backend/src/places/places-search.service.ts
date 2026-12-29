@@ -1,10 +1,8 @@
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { isISO8601, isNumber, isUUID } from 'class-validator';
-import { categorySelect } from '../categories/categories.controller.js';
 import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { MediaService } from '../media/media.service.js';
 import {
   MapPlaceDto,
   MapPlacesDto,
@@ -15,6 +13,7 @@ import {
   PlacesQueryDto,
   PlaceSummariesDto,
 } from './dto/search.dto.js';
+import { placeCardSelect, PlacesService } from './places.service.js';
 import { normalizeName } from './normalize-name.js';
 
 interface Position {
@@ -28,7 +27,7 @@ interface Position {
 export class PlacesSearchService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly media: MediaService,
+    private readonly places: PlacesService,
   ) {}
 
   async inViewport(query: MapQueryDto): Promise<MapPlacesDto> {
@@ -77,36 +76,17 @@ export class PlacesSearchService {
     const page = rows.slice(0, limit);
     const places = await this.prisma.place.findMany({
       where: { id: { in: page.map(({ id }) => id) } },
-      select: {
-        id: true,
-        name: true,
-        address: true,
-        latitude: true,
-        longitude: true,
-        averageRating: true,
-        reviewCount: true,
-        category: { select: categorySelect },
-        images: {
-          orderBy: { sortOrder: 'asc' },
-          take: 1,
-          select: { media: { select: { storageKey: true } } },
-        },
-      },
+      select: placeCardSelect,
     });
     const byId = new Map(places.map((place) => [place.id, place]));
     const items = await Promise.all(
       page.map(async ({ id, distance }) => {
         const found = byId.get(id);
         if (!found) return [];
-        const { images, ...place } = found;
         return [
           {
-            ...place,
-            averageRating: place.averageRating.toNumber(),
+            ...(await this.places.toCard(found)),
             distanceMeters: Math.round(distance),
-            thumbnailUrl: images[0]
-              ? await this.media.urlFor(images[0].media.storageKey)
-              : null,
           },
         ];
       }),

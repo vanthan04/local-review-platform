@@ -156,6 +156,25 @@ export class PlaceDto {
   createdAt: Date;
 }
 
+/** A place in a list. */
+export class PlaceCardDto extends PickType(PlaceDto, [
+  'id',
+  'name',
+  'address',
+  'latitude',
+  'longitude',
+  'category',
+  'averageRating',
+  'reviewCount',
+] as const) {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The first image. Expires',
+  })
+  thumbnailUrl: string | null;
+}
+
 export class DuplicateCandidateDto extends PickType(PlaceDto, [
   'id',
   'name',

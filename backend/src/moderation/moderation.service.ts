@@ -2,11 +2,12 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
-import { isISO8601, isUUID } from 'class-validator';
-import { decodeCursor, encodeCursor } from '../common/cursor.js';
+import { pageByCreation, toPage } from '../common/paging.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { type PlaceStatus, Prisma } from '../generated/prisma/client.js';
+import { normalizeName } from '../places/normalize-name.js';
 import { placeSelect, PlacesService } from '../places/places.service.js';
 import {
   DUPLICATE_RADIUS_METERS,
@@ -14,6 +15,7 @@ import {
 } from '../places/similar-places.js';
 import {
   DecidePlaceDto,
+  EditPlaceDto,
   ModerationPlaceDto,
   ModerationPlacesDto,
   ModerationPlacesQueryDto,
@@ -21,22 +23,43 @@ import {
   SimilarPlaceDto,
 } from './moderation.dto.js';
 
-const moderationSelect = {
+export const personSelect = {
+  select: { id: true, username: true, displayName: true },
+} satisfies { select: Prisma.UserSelect };
+
+export const moderationSelect = {
   ...placeSelect,
   updatedAt: true,
   duplicateJustification: true,
-  createdBy: { select: { id: true, username: true, displayName: true } },
+  createdBy: personSelect,
 } satisfies Prisma.PlaceSelect;
 
 type ModerationRecord = Prisma.PlaceGetPayload<{
   select: typeof moderationSelect;
 }>;
 
-/** A rejected place can still be approved, for example after an appeal. */
-const DECIDABLE: Record<PlaceDecision, readonly PlaceStatus[]> = {
-  PUBLISHED: ['PENDING', 'REJECTED'],
-  REJECTED: ['PENDING'],
+/** A rejected or archived place can return, for example after an appeal. */
+const DECIDABLE: Record<PlaceDecision, Partial<Record<PlaceStatus, string>>> = {
+  PUBLISHED: { PENDING: 'APPROVE', REJECTED: 'APPROVE', ARCHIVED: 'RESTORE' },
+  REJECTED: { PENDING: 'REJECT' },
+  ARCHIVED: { PUBLISHED: 'ARCHIVE' },
 };
+
+const EDITABLE = [
+  'name',
+  'categoryId',
+  'description',
+  'address',
+  'latitude',
+  'longitude',
+] as const;
+type EditableField = (typeof EDITABLE)[number];
+
+export const placeChanged = () =>
+  new ConflictException({
+    code: 'PLACE_CHANGED',
+    message: 'The place changed after it was loaded. Review it again.',
+  });
 
 @Injectable()
 export class ModerationService {
@@ -49,38 +72,14 @@ export class ModerationService {
   async listPlaces(
     query: ModerationPlacesQueryDto,
   ): Promise<ModerationPlacesDto> {
-    const { status, limit, cursor } = query;
-    const after = cursor
-      ? decodeCursor(cursor, ([createdAt, id]) =>
-          isISO8601(createdAt, { strict: true }) && isUUID(id)
-            ? { createdAt: new Date(createdAt as string), id: id as string }
-            : null,
-        )
-      : null;
+    const { after, ...paging } = pageByCreation(query, 'asc');
     const rows = await this.prisma.place.findMany({
-      where: {
-        status,
-        deletedAt: null,
-        ...(after && {
-          OR: [
-            { createdAt: { gt: after.createdAt } },
-            { createdAt: after.createdAt, id: { gt: after.id } },
-          ],
-        }),
-      },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      take: limit + 1,
+      where: { status: query.status, deletedAt: null, ...after },
+      ...paging,
       select: moderationSelect,
     });
-    const page = rows.slice(0, limit);
-    const last = page.at(-1);
-    return {
-      items: await this.toDtos(page),
-      nextCursor:
-        last && rows.length > limit
-          ? encodeCursor([last.createdAt.toISOString(), last.id])
-          : null,
-    };
+    const { page, nextCursor } = toPage(rows, query.limit);
+    return { items: await this.toDtos(page), nextCursor };
   }
 
   /** Changes the status and writes the audit row together, or neither. */
@@ -95,7 +94,8 @@ export class ModerationService {
         select: { status: true },
       });
       if (!current) throw new NotFoundException('The place does not exist.');
-      if (!DECIDABLE[status].includes(current.status)) {
+      const action = DECIDABLE[status][current.status];
+      if (!action) {
         throw new ConflictException({
           code: 'INVALID_STATUS_TRANSITION',
           message: `A ${current.status} place cannot become ${status}.`,
@@ -107,17 +107,14 @@ export class ModerationService {
         data: { status },
       });
       if (count === 0) {
-        throw new ConflictException({
-          code: 'PLACE_CHANGED',
-          message: 'The place changed after it was loaded. Review it again.',
-        });
+        throw placeChanged();
       }
       await tx.moderationAction.create({
         data: {
           actorId,
           targetType: 'PLACE',
           targetId: id,
-          action: status === 'PUBLISHED' ? 'APPROVE' : 'REJECT',
+          action,
           before: { status: current.status },
           after: { status },
           reason,
@@ -131,9 +128,65 @@ export class ModerationService {
     return (await this.toDtos([place]))[0];
   }
 
-  private async toDtos(
-    records: ModerationRecord[],
-  ): Promise<ModerationPlaceDto[]> {
+  /** Unlike the creator, a moderator may change a published place directly. */
+  async editPlace(
+    actorId: string,
+    id: string,
+    { reason, updatedAt, ...fields }: EditPlaceDto,
+  ): Promise<ModerationPlaceDto> {
+    const place = await this.prisma.$transaction(async (tx) => {
+      const current = await tx.place.findFirst({
+        where: { id, deletedAt: null },
+      });
+      if (!current) throw new NotFoundException('The place does not exist.');
+      const changes = {
+        ...fields,
+        description: fields.description === '' ? null : fields.description,
+      };
+      const changed = EDITABLE.filter(
+        (key) => changes[key] !== undefined && changes[key] !== current[key],
+      );
+      if (changed.length === 0) {
+        throw new UnprocessableEntityException({
+          code: 'NO_CHANGES',
+          message: 'The place already has these values.',
+        });
+      }
+      if (changed.includes('categoryId')) {
+        await this.places.requireActiveCategory(changes.categoryId!);
+      }
+      const { count } = await tx.place.updateMany({
+        where: { id, updatedAt, deletedAt: null },
+        data: {
+          ...changes,
+          normalizedName: changes.name && normalizeName(changes.name),
+        },
+      });
+      if (count === 0) throw placeChanged();
+      const pick = (source: Partial<Record<EditableField, unknown>>) =>
+        Object.fromEntries(
+          changed.map((key) => [key, source[key]]),
+        ) as Prisma.InputJsonObject;
+      await tx.moderationAction.create({
+        data: {
+          actorId,
+          targetType: 'PLACE',
+          targetId: id,
+          action: 'EDIT',
+          before: pick(current),
+          after: pick(changes),
+          reason,
+        },
+      });
+      return tx.place.findUniqueOrThrow({
+        where: { id },
+        select: moderationSelect,
+      });
+    });
+    return (await this.toDtos([place]))[0];
+  }
+
+  async toDtos(records: ModerationRecord[]): Promise<ModerationPlaceDto[]> {
     const similar = await this.findSimilar(records.map(({ id }) => id));
     return Promise.all(
       records.map(

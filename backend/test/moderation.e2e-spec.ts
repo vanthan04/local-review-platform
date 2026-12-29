@@ -312,7 +312,8 @@ describe('Moderation (e2e)', () => {
     it.each([
       ['reason', { status: 'REJECTED' }],
       ['reason', { status: 'REJECTED', reason: '     ' }],
-      ['status', { status: 'ARCHIVED' }],
+      ['status', { status: 'PENDING' }],
+      ['reason', { status: 'ARCHIVED' }],
       ['updatedAt', { status: 'PUBLISHED', updatedAt: undefined }],
       ['updatedAt', { status: 'PUBLISHED', updatedAt: 'yesterday' }],
       ['actorId', { status: 'PUBLISHED', actorId: randomUUID() }],

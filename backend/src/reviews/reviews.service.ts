@@ -20,7 +20,7 @@ import {
   UpdateReviewDto,
 } from './reviews.dto.js';
 
-const reviewSelect = {
+export const reviewSelect = {
   id: true,
   rating: true,
   content: true,
@@ -156,11 +156,12 @@ export class ReviewsService {
    * Every change locks the place first. Reviews of one place are therefore
    * written one after another, and its rating always counts all of them.
    */
-  private async lockPlace(tx: Transaction, id: string): Promise<void> {
+  async lockPlace(tx: Transaction, id: string): Promise<void> {
     await tx.$queryRaw`SELECT id FROM places WHERE id = ${id}::uuid FOR UPDATE`;
   }
 
-  private async lockOwn(tx: Transaction, userId: string, id: string) {
+  /** Returns null when the review does not exist or its author deleted it. */
+  async lockReview(tx: Transaction, id: string) {
     const find = () =>
       tx.review.findFirst({
         where: { id, deletedAt: null },
@@ -169,7 +170,11 @@ export class ReviewsService {
     const found = await find();
     if (found) await this.lockPlace(tx, found.placeId);
     // Read again: it may have changed while waiting for the lock.
-    const review = found && (await find());
+    return found && (await find());
+  }
+
+  private async lockOwn(tx: Transaction, userId: string, id: string) {
+    const review = await this.lockReview(tx, id);
     if (
       !review ||
       (review.userId !== userId && review.status !== 'PUBLISHED')
@@ -240,7 +245,7 @@ export class ReviewsService {
   }
 
   /** `updated_at` stays the same, because the place itself did not change. */
-  private async updateRating(tx: Transaction, placeId: string): Promise<void> {
+  async updateRating(tx: Transaction, placeId: string): Promise<void> {
     await tx.$executeRaw`
       UPDATE places SET (average_rating, review_count) = (
         SELECT coalesce(round(avg(rating), 2), 0), count(*)
@@ -259,7 +264,7 @@ export class ReviewsService {
     });
   }
 
-  private async toDto({
+  async toDto({
     user: { avatar, ...user },
     images,
     ...review
