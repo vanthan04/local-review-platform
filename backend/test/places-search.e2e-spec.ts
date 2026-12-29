@@ -309,7 +309,7 @@ describe('Place search and media cleanup (e2e)', () => {
     ])('finds %j', async (q, expected) => {
       await add('Phở Hòa', 10.7769, 106.7009, { address: '5 Đa Kao, Quận 1' });
       await add('Phở Đen', 10.7869, 106.7009, {
-        address: '100-102 Điện Biên Phủ, Q.3',
+        address: '100–102 “Điện Biên Phủ”, Q.3',
       });
       await add('Phở Ẩn', 10.7769, 106.7009, { status: 'PENDING' });
       expect(await search(q)).toEqual(expected);
@@ -339,6 +339,34 @@ describe('Place search and media cleanup (e2e)', () => {
   });
 
   describe('media cleanup', () => {
+    it('continues after a file that cannot be deleted', async () => {
+      const expired = (index: number) => ({
+        ownerId: userId,
+        purpose: 'PLACE_IMAGE' as const,
+        storageKey: `uploads/${userId}-${index}`,
+        contentType: 'image/jpeg',
+        fileSize: 1,
+        expiresAt: new Date(index),
+      });
+      const where = { ownerId: userId };
+      await prisma.media.createMany({
+        data: Array.from({ length: 120 }, (_, index) => expired(index)),
+      });
+      const remove = vi
+        .spyOn(app.get(StorageService), 'delete')
+        .mockImplementation((key) =>
+          key.endsWith('-0')
+            ? Promise.reject(new Error('Refused'))
+            : Promise.resolve(),
+        );
+      await app.get(MediaCleanupService).run();
+      remove.mockRestore();
+      expect(
+        (await prisma.media.findMany({ where })).map((m) => m.storageKey),
+      ).toEqual([`uploads/${userId}-0`]);
+      await prisma.media.deleteMany({ where });
+    });
+
     it('deletes only expired files that are not in use', async () => {
       const storage = app.get(StorageService);
       const create = async (

@@ -7,6 +7,7 @@ FROM analytics_events
 WHERE created_at > now() - interval '30 days'
 GROUP BY 1 ORDER BY 1 DESC;
 
+-- Events are kept for 180 days, so an older first day is no longer known.
 \echo 'Installations that came back 7 days after their first day'
 WITH days AS (
   SELECT DISTINCT install_id, created_at::date AS day FROM analytics_events
@@ -16,7 +17,7 @@ WITH days AS (
 SELECT count(*) AS new_installations, count(d.install_id) AS returned
 FROM firsts f
 LEFT JOIN days d ON d.install_id = f.install_id AND d.day = f.first_day + 7
-WHERE f.first_day <= current_date - 7;
+WHERE f.first_day BETWEEN current_date - 150 AND current_date - 7;
 
 \echo 'Events in the last 7 days'
 SELECT name, count(*) AS events, count(DISTINCT install_id) AS installations

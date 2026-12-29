@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
+import { SessionCleanupService } from '../src/auth/session-cleanup.service.js';
 import { hashOpaqueToken } from '../src/auth/token.service.js';
 import { PrismaService } from '../src/database/prisma.service.js';
 import { createApp, type FakeMail } from './create-app.js';
@@ -231,6 +232,72 @@ describe('Authentication (e2e)', () => {
         known.body,
       ]);
     });
+  });
+
+  describe('requests at the same moment', () => {
+    const activeSessions = (email: string) =>
+      prisma.refreshSession.count({
+        where: { user: { email }, revokedAt: null },
+      });
+
+    it('leave no session after a logout or a password reset', async () => {
+      const users = await Promise.all(Array.from({ length: 8 }, register));
+      await Promise.all(
+        users.map(async ({ account, refreshToken }, index) => {
+          if (index % 2 === 0) {
+            await Promise.all([
+              post('refresh', { refreshToken }),
+              post('logout', { refreshToken }).expect(204),
+            ]);
+            return;
+          }
+          const token = randomUUID();
+          await prisma.passwordResetToken.create({
+            data: {
+              tokenHash: hashOpaqueToken(token),
+              expiresAt: new Date(Date.now() + 60_000),
+              user: { connect: { email: account.email } },
+            },
+          });
+          await Promise.all([
+            post('reset-password', { token, newPassword: 'another one 2' }),
+            post('refresh', { refreshToken }),
+            post('login', { email: account.email, password: PASSWORD }),
+          ]);
+        }),
+      );
+      for (const { account } of users) {
+        expect(await activeSessions(account.email)).toBe(0);
+      }
+    });
+
+    it('do not sign in with a password that was just replaced', async () => {
+      const { account } = await register();
+      const { email } = account;
+      const answer = await prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { email }, data: { passwordHash: 'x' } });
+        const login = post('login', { email, password: PASSWORD }).then(
+          (r) => r.status,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return { login };
+      });
+      expect(await answer.login).toBe(401);
+    });
+  });
+
+  it('deletes expired sessions but keeps revoked ones', async () => {
+    const { account, refreshToken } = await register();
+    await post('refresh', { refreshToken }).expect(200);
+    const where = { user: { email: account.email } };
+    await prisma.refreshSession.updateMany({
+      where: { ...where, revokedAt: null },
+      data: { expiresAt: new Date(0) },
+    });
+    await app.get(SessionCleanupService).run();
+    const left = await prisma.refreshSession.findMany({ where });
+    expect(left).toHaveLength(1);
+    expect(left[0].revokedAt).not.toBeNull();
   });
 
   describe('access tokens', () => {

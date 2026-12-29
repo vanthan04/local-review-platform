@@ -1,5 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { Injectable, UnprocessableEntityException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { verifyPassword } from '../auth/password.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { MediaService } from '../media/media.service.js';
@@ -79,13 +83,16 @@ export class UsersService {
 
   async update(id: string, dto: UpdateUserDto): Promise<CurrentUserDto> {
     const user = await this.prisma.$transaction(async (tx) => {
+      // Two avatar changes must not release the same file, and nothing may
+      // write to an account that is being deleted.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR UPDATE`;
+      const current = await tx.user.findFirst({
+        where: { id, deletedAt: null },
+        select: { avatarMediaId: true },
+      });
+      if (!current) throw new UnauthorizedException();
+      const previous = current.avatarMediaId;
       if (dto.avatarMediaId !== undefined) {
-        // Locks the row, so two avatar changes cannot release the same file.
-        await tx.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR UPDATE`;
-        const { avatarMediaId: previous } = await tx.user.findUniqueOrThrow({
-          where: { id },
-          select: { avatarMediaId: true },
-        });
         if (dto.avatarMediaId !== previous) {
           if (dto.avatarMediaId) {
             await this.media.attach(tx, id, 'AVATAR', [dto.avatarMediaId]);

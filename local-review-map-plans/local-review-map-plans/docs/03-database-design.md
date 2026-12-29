@@ -215,5 +215,6 @@ Validate MIME type, extension, file size and ownership. Use presigned uploads an
 - Avoid cascading deletion of reviews, reports and audit history.
 - Account deletion follows `11-business-rules.md` section 9: anonymize the user row and keep it so existing foreign keys stay valid.
 - The API deletes analytics events and error reports after 180 days.
+- It deletes refresh sessions and reset tokens once they have expired. Revoked sessions stay until then, because reusing one must end its family.
 - Define the other retention periods before public launch.
 - Seed categories and a small, legally sourced set of initial places.

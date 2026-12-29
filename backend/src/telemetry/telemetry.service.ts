@@ -1,37 +1,17 @@
-import {
-  Injectable,
-  Logger,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PeriodicTask } from '../common/periodic-task.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { SendErrorDto, SendEventsDto } from './telemetry.dto.js';
 
 const KEEP_DAYS = 180;
-const INTERVAL_MS = 6 * 3_600_000;
 
 @Injectable()
-export class TelemetryService implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(TelemetryService.name);
-  private timer?: NodeJS.Timeout;
+export class TelemetryService extends PeriodicTask {
+  protected readonly intervalMs = 6 * 3_600_000;
 
-  constructor(private readonly prisma: PrismaService) {}
-
-  onModuleInit(): void {
-    this.timer = setInterval(() => {
-      this.deleteOld().catch((error: unknown) => {
-        this.logger.error({
-          event: 'telemetry_cleanup_failed',
-          error: error instanceof Error ? error.name : 'Unknown',
-        });
-      });
-    }, INTERVAL_MS);
-    this.timer.unref();
-  }
-
-  onModuleDestroy(): void {
-    clearInterval(this.timer);
+  constructor(private readonly prisma: PrismaService) {
+    super();
   }
 
   async saveEvents({ events, ...source }: SendEventsDto): Promise<void> {
@@ -59,7 +39,8 @@ export class TelemetryService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  async deleteOld(): Promise<void> {
+  /** Deletes what is older than the promised 180 days. */
+  async run(): Promise<void> {
     const where = {
       createdAt: { lt: new Date(Date.now() - KEEP_DAYS * 86_400_000) },
     };

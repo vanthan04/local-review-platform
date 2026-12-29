@@ -7,7 +7,7 @@ import {
   type S3ClientConfig,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '../config/env.validation.js';
 
@@ -16,7 +16,7 @@ const READ_URL_STEP_MS = 1_800_000;
 
 /** Private S3 bucket. Clients only ever receive short-lived signed URLs. */
 @Injectable()
-export class StorageService implements OnModuleDestroy {
+export class StorageService implements OnApplicationShutdown {
   private readonly bucket: string;
   private readonly client: S3Client;
   /** Signs URLs with the host that the app uses. */
@@ -46,7 +46,8 @@ export class StorageService implements OnModuleDestroy {
     this.publicClient = create(get('S3_PUBLIC_ENDPOINT') || get('S3_ENDPOINT'));
   }
 
-  onModuleDestroy(): void {
+  /** Runs after the last request has been answered. */
+  onApplicationShutdown(): void {
     this.client.destroy();
     this.publicClient.destroy();
   }

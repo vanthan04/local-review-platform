@@ -16,6 +16,25 @@ describe('Account deletion, stats, activity and telemetry (e2e)', () => {
   afterAll(() => h.app.close());
 
   describe('account deletion', () => {
+    it('is not undone by a profile change at the same moment', async () => {
+      const user = await h.register();
+      const { change } = await h.prisma.$transaction(async (tx) => {
+        await tx.user.update({
+          where: { id: user.id },
+          data: { displayName: 'Đã xóa', deletedAt: new Date() },
+        });
+        const change = h
+          .call('patch', 'users/me', user, { displayName: 'Tên thật' })
+          .then(({ status }) => status);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        return { change };
+      });
+      expect(await change).toBe(401);
+      expect(
+        await h.prisma.user.findUniqueOrThrow({ where: { id: user.id } }),
+      ).toMatchObject({ displayName: 'Đã xóa' });
+    });
+
     it('removes personal data and keeps contributions', async () => {
       const [user, other] = await Promise.all([
         h.register('MODERATOR'),
@@ -314,7 +333,7 @@ describe('Account deletion, stats, activity and telemetry (e2e)', () => {
           },
         });
       }
-      await h.app.get(TelemetryService).deleteOld();
+      await h.app.get(TelemetryService).run();
       expect(
         await h.prisma.analyticsEvent.count({ where: { installId } }),
       ).toBe(1);

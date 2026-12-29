@@ -38,12 +38,11 @@ export class TokenService {
   }
 
   /** Starts a new refresh-token family for a login. */
-  async startSession(userId: string): Promise<TokenPair> {
-    const { refreshToken } = await this.createSession(
-      this.prisma,
-      userId,
-      randomUUID(),
-    );
+  async startSession(
+    userId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<TokenPair> {
+    const { refreshToken } = await this.createSession(db, userId, randomUUID());
     return { accessToken: await this.signAccessToken(userId), refreshToken };
   }
 
@@ -58,6 +57,9 @@ export class TokenService {
     }
 
     const refreshToken = await this.prisma.$transaction(async (tx) => {
+      // Waits for a password reset, logout or deletion of the account. They
+      // wait for this in turn, and then also end the new session.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${session.userId}::uuid FOR SHARE`;
       // The conditional update lets only one concurrent request win.
       const { count } = await tx.refreshSession.updateMany({
         where: { id: session.id, revokedAt: null },
@@ -91,9 +93,14 @@ export class TokenService {
   async endSession(token: string): Promise<void> {
     const session = await this.prisma.refreshSession.findUnique({
       where: { tokenHash: hashOpaqueToken(token) },
-      select: { familyId: true },
+      select: { familyId: true, userId: true },
     });
-    if (session) await this.revoke({ familyId: session.familyId });
+    if (!session) return;
+    await this.prisma.$transaction(async (tx) => {
+      // Waits for a running refresh, which would otherwise outlive the logout.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${session.userId}::uuid FOR UPDATE`;
+      await this.revoke({ familyId: session.familyId }, tx);
+    });
   }
 
   async revoke(

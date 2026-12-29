@@ -490,6 +490,26 @@ describe('Categories, media and places (e2e)', () => {
       await patch(`places/${id}`, other, { description: 'x' }).expect(403);
     });
 
+    it('does not undo a rename at the same moment', async () => {
+      const created = await published();
+      const { change } = await prisma.$transaction(async (tx) => {
+        await tx.place.update({
+          where: { id: created.id },
+          data: { name: 'Tên Mới' },
+        });
+        const change = patch(`places/${created.id}`, owner, {
+          name: created.name,
+          description: 'Mô tả',
+        }).then(({ status }) => status);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        return { change };
+      });
+      expect(await change).toBe(409);
+      expect(
+        await prisma.place.findUniqueOrThrow({ where: { id: created.id } }),
+      ).toMatchObject({ name: 'Tên Mới' });
+    });
+
     it('does not change a rejected place', async () => {
       const { body } = await post('places', owner, place()).expect(201);
       await setStatus(body.id as string, 'REJECTED');

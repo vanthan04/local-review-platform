@@ -1,10 +1,10 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createTransport, type Transporter } from 'nodemailer';
 import type { EnvironmentVariables } from '../config/env.validation.js';
 
 @Injectable()
-export class MailService implements OnModuleDestroy {
+export class MailService implements OnApplicationShutdown {
   private readonly transport: Transporter;
 
   constructor(config: ConfigService<EnvironmentVariables, true>) {
@@ -13,7 +13,8 @@ export class MailService implements OnModuleDestroy {
     });
   }
 
-  onModuleDestroy(): void {
+  /** Runs after the last request has been answered. */
+  onApplicationShutdown(): void {
     this.transport.close();
   }
 

@@ -59,7 +59,7 @@ Never commit secrets. Use platform secret storage. Restrict map keys by app/pack
 
 ## 6. Storage operations
 - Separate development and production buckets.
-- Restrict write access.
+- Restrict write access. The API needs to read, write and delete objects and to list the bucket: without `s3:ListBucket`, S3 reports a missing upload as a permission error.
 - Validate upload content server-side.
 - Define object lifecycle and orphan cleanup.
 - Configure image delivery and cache headers.

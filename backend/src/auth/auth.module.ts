@@ -6,6 +6,7 @@ import { UsersModule } from '../users/users.module.js';
 import { MailService } from '../mail/mail.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { SessionCleanupService } from './session-cleanup.service.js';
 import { TokenService } from './token.service.js';
 
 @Module({
@@ -21,7 +22,7 @@ import { TokenService } from './token.service.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokenService, MailService],
+  providers: [AuthService, TokenService, SessionCleanupService, MailService],
   exports: [TokenService],
 })
 export class AuthModule {}

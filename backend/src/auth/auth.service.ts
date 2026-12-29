@@ -70,15 +70,18 @@ export class AuthService {
       account?.passwordHash ?? (await this.placeholderHash),
       dto.password,
     );
-    if (!account?.passwordHash || !valid) {
-      throw new UnauthorizedException({
-        code: 'INVALID_CREDENTIALS',
-        message: 'The email or password is incorrect.',
-      });
-    }
-    const { passwordHash: _, ...user } = account;
+    if (!account?.passwordHash || !valid) throw this.invalidCredentials();
+    const { passwordHash, ...user } = account;
+    const session = await this.prisma.$transaction(async (tx) => {
+      // The password may have been reset while it was being checked.
+      const [current] = await tx.$queryRaw<{ hash: string | null }[]>`
+        SELECT password_hash AS hash FROM users
+        WHERE id = ${user.id}::uuid FOR SHARE`;
+      if (current?.hash !== passwordHash) throw this.invalidCredentials();
+      return this.tokens.startSession(user.id, tx);
+    });
     return {
-      ...(await this.tokens.startSession(user.id)),
+      ...session,
       user: await this.users.toDto(user),
     };
   }
@@ -158,6 +161,13 @@ export class AuthService {
             message: 'This username is already taken.',
           },
     );
+  }
+
+  private invalidCredentials() {
+    return new UnauthorizedException({
+      code: 'INVALID_CREDENTIALS',
+      message: 'The email or password is incorrect.',
+    });
   }
 
   private invalidResetToken() {

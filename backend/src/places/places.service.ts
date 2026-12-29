@@ -167,9 +167,9 @@ export class PlacesService {
       await this.requireActiveCategory(dto.categoryId);
     }
 
-    // The status condition catches a moderator decision made in the meantime.
+    // Catches a moderator decision or an approved suggestion in the meantime.
     const { count } = await this.prisma.place.updateMany({
-      where: { id, status: place.status, deletedAt: null },
+      where: { id, updatedAt: place.updatedAt, deletedAt: null },
       data: {
         ...dto,
         description: dto.description === '' ? null : dto.description,
