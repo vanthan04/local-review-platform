@@ -13,6 +13,8 @@ import '../../map/domain/geo.dart';
 import '../../media/data/media_repository.dart';
 import '../../media/presentation/photo_uploads.dart';
 import '../../media/presentation/photos_field.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/places_repository.dart';
 import '../domain/place.dart';
 import 'duplicate_dialog.dart';
@@ -65,6 +67,12 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
   bool _submitted = false;
 
   @override
+  void initState() {
+    super.initState();
+    ref.read(telemetryProvider.notifier).track(AppEvent.placeSubmissionStarted);
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     _address.dispose();
@@ -104,7 +112,11 @@ class _AddPlaceFormState extends ConsumerState<_AddPlaceForm> {
       );
     }
     if (!mounted) return;
-    ref.invalidate(myPlacesProvider);
+    ref
+      ..invalidate(myPlacesProvider)
+      ..invalidate(contributionStatsProvider)
+      ..read(telemetryProvider.notifier)
+          .track(AppEvent.placeSubmissionCompleted);
     setState(() => _submitted = true);
   }
 

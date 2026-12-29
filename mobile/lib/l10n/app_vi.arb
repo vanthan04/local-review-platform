@@ -301,5 +301,177 @@
   "errorRateLimited": "Bạn thử quá nhiều lần. Hãy đợi một phút.",
   "errorValidation": "Thông tin chưa hợp lệ. Hãy kiểm tra lại.",
   "errorSessionEnded": "Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.",
-  "errorUnexpected": "Đã có lỗi xảy ra. Hãy thử lại sau."
+  "errorUnexpected": "Đã có lỗi xảy ra. Hãy thử lại sau.",
+  "telemetryQuestion": "Cho phép ứng dụng gửi thống kê sử dụng và báo lỗi ẩn danh để cải thiện chất lượng?",
+  "telemetryDetails": "Chi tiết",
+  "telemetryRefuse": "Không",
+  "telemetryAllow": "Đồng ý",
+  "privacy": "Quyền riêng tư",
+  "telemetryShare": "Gửi thống kê sử dụng và báo lỗi",
+  "telemetryExplanation": "Khi bật, ứng dụng gửi về máy chủ của Local Review Map: thao tác bạn đã làm (ví dụ mở ứng dụng, xem một địa điểm), số kết quả tìm kiếm, loại lỗi và vị trí lỗi trong mã nguồn, phiên bản ứng dụng và hệ điều hành.\n\nDữ liệu gắn với một mã ngẫu nhiên, không gắn với tài khoản của bạn. Ứng dụng không gửi email, nội dung bạn viết, từ khóa tìm kiếm hay vị trí của bạn. Dữ liệu bị xóa sau 180 ngày.\n\nTắt mục này thì ứng dụng ngừng gửi ngay.",
+  "activity": "Hoạt động",
+  "activityEmpty": "Khi địa điểm được duyệt hoặc có đánh giá mới, bạn sẽ thấy ở đây.",
+  "actPlaceApproved": "“{name}” đã được duyệt.",
+  "@actPlaceApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actPlaceRejected": "“{name}” không được duyệt.",
+  "@actPlaceRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actPlaceArchived": "“{name}” đã ngừng hiển thị.",
+  "@actPlaceArchived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actPlaceRestored": "“{name}” đã hiển thị trở lại.",
+  "@actPlaceRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actPlaceEdited": "Người kiểm duyệt đã sửa “{name}”.",
+  "@actPlaceEdited": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actReviewHidden": "Đánh giá của bạn về “{name}” đã bị ẩn.",
+  "@actReviewHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actReviewRemoved": "Đánh giá của bạn về “{name}” đã bị gỡ.",
+  "@actReviewRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actReviewRestored": "Đánh giá của bạn về “{name}” đã hiển thị trở lại.",
+  "@actReviewRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actSuggestionApproved": "Đề xuất sửa “{name}” đã được áp dụng.",
+  "@actSuggestionApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actSuggestionRejected": "Đề xuất sửa “{name}” không được duyệt.",
+  "@actSuggestionRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actReportHandled": "Báo cáo của bạn về “{name}” đã được xem xét.",
+  "@actReportHandled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actReviewReceived": "“{name}” có đánh giá mới: {rating} sao.",
+  "@actReviewReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSubmitted": "Địa điểm đã gửi",
+  "statsPublished": "Đã đăng",
+  "statsRejected": "Không được duyệt",
+  "statsReviews": "Đánh giá",
+  "deleteAccount": "Xóa tài khoản",
+  "deleteAccountIntro": "Sẽ bị xóa: email, mật khẩu, tên, ảnh đại diện, phần giới thiệu và các địa điểm đã lưu.\n\nSẽ được giữ lại: địa điểm, đánh giá và ảnh bạn đã đăng, hiển thị là của “Người dùng đã xóa”. Nếu muốn, hãy xóa đánh giá trước.\n\nNhập mật khẩu để tiếp tục.",
+  "deleteAccountConfirm": "Xóa tài khoản này?",
+  "deleteAccountFinal": "Bạn không thể hoàn tác.",
+  "keep": "Giữ lại",
+  "accountDeleted": "Đã xóa tài khoản.",
+  "errorPasswordIncorrect": "Mật khẩu không đúng.",
+  "errorPlaceChanged": "Địa điểm đã thay đổi từ lúc bạn mở. Hãy xem lại.",
+  "errorAlreadyDecided": "Mục này đã được xử lý.",
+  "errorForbidden": "Bạn không có quyền làm việc này.",
+  "moderation": "Kiểm duyệt",
+  "modReports": "Báo cáo",
+  "modSuggestions": "Đề xuất",
+  "modEmpty": "Không còn mục nào đang chờ.",
+  "modReason": "Lý do",
+  "modReasonHelp": "Chỉ người kiểm duyệt nhìn thấy.",
+  "cancel": "Hủy",
+  "confirm": "Xác nhận",
+  "modDone": "Đã xử lý.",
+  "modApprove": "Duyệt",
+  "modReject": "Từ chối",
+  "modDismiss": "Bỏ qua",
+  "modResolve": "Đã giải quyết",
+  "modArchive": "Ngừng hiển thị",
+  "modHide": "Ẩn đánh giá",
+  "modNotVisible": "Nội dung này không còn hiển thị với mọi người.",
+  "modPosition": "Vị trí",
+  "modSimilar": "Địa điểm tương tự ở gần",
+  "modSubmittedBy": "Người gửi: {name}",
+  "@modSubmittedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modReportedBy": "Người báo cáo: {name}",
+  "@modReportedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modDuplicateReason": "Người gửi giải thích: {reason}",
+  "@modDuplicateReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "modNote": "Ghi chú: {note}",
+  "@modNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  }
 }

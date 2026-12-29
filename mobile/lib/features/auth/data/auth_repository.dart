@@ -75,6 +75,11 @@ class AuthRepository {
     return AppUser.fromJson(response.data!);
   });
 
+  /// Cannot be undone.
+  Future<void> deleteMe(String password) => guardApiCall(
+    () => _dio.delete<void>('users/me', data: {'password': password}),
+  );
+
   Future<AuthSession> _startSession(String path, Map<String, String> data) =>
       guardApiCall(() async {
         final response = await _authDio.post<Map<String, dynamic>>(

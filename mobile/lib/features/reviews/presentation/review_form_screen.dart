@@ -10,6 +10,8 @@ import '../../../shared/widgets/submit_form.dart';
 import '../../media/data/media_repository.dart';
 import '../../media/presentation/photo_uploads.dart';
 import '../../media/presentation/photos_field.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/reviews_repository.dart';
 import '../domain/review.dart';
 import 'reviews_controller.dart';
@@ -77,6 +79,16 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.review == null) _track(AppEvent.reviewSubmissionStarted);
+  }
+
+  void _track(AppEvent event) => ref
+      .read(telemetryProvider.notifier)
+      .track(event, placeId: widget.placeId);
+
+  @override
   void dispose() {
     _content.dispose();
     _photos.dispose();
@@ -106,6 +118,7 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
       rethrow;
     }
     if (!mounted) return;
+    if (widget.review == null) _track(AppEvent.reviewSubmissionCompleted);
     refreshReviews(ref, widget.placeId);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).reviewSaved)),

@@ -15,8 +15,12 @@ import 'fake_map.dart';
 class FakeSecureStorage implements SecureStorage {
   final values = <String, String>{};
 
+  /// Refused already, unless a test is about the question itself.
+  bool asksForTelemetry = false;
+
   @override
-  Future<String?> read(String key) async => values[key];
+  Future<String?> read(String key) async =>
+      values[key] ?? (key == 'telemetry' && !asksForTelemetry ? 'off' : null);
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
@@ -69,6 +73,20 @@ class FakeApi implements HttpClientAdapter {
   /// Saves the next review but loses the answer.
   bool loseReviewAnswer = false;
   final sentReviews = <(String method, Map<String, dynamic> data)>[];
+
+  final sentEvents = <Map<String, dynamic>>[];
+  final sentErrors = <Map<String, dynamic>>[];
+  bool telemetryFails = false;
+  final telemetryHeaders = <Map<String, dynamic>>[];
+
+  bool accountDeleted = false;
+  List<Map<String, dynamic>> activity = [];
+
+  /// The queues of a moderator, by the name in the path.
+  final queues = <String, List<Map<String, dynamic>>>{};
+
+  /// The path and data of every decision.
+  final decisions = <(String path, Map<String, dynamic> data)>[];
 
   /// Of place `a`.
   bool saved = false;
@@ -151,6 +169,11 @@ class FakeApi implements HttpClientAdapter {
   (int, Object?) _answer(String route, RequestOptions options) {
     final data = options.data as Map<String, dynamic>? ?? const {};
     switch (route) {
+      case 'POST /api/v1/telemetry/events' || 'POST /api/v1/telemetry/errors':
+        telemetryHeaders.add(options.headers);
+        if (telemetryFails) return _error(503, 'SERVICE_UNAVAILABLE');
+        (route.endsWith('events') ? sentEvents : sentErrors).add(data);
+        return (204, null);
       case 'POST /api/v1/auth/login':
         return data['email'] == email && data['password'] == password
             ? (200, {...issueTokens(), 'user': user})
@@ -236,7 +259,39 @@ class FakeApi implements HttpClientAdapter {
         options.headers['Authorization'] != 'Bearer $_access') {
       return _error(401, 'TOKEN_EXPIRED');
     }
+    if (options.uri.path.startsWith('/api/v1/moderation/')) {
+      if (user['role'] != 'MODERATOR') return _error(403, 'FORBIDDEN');
+      final path = options.uri.path.substring('/api/v1/moderation/'.length);
+      if (options.method == 'GET') {
+        return (200, {'items': queues[path] ?? [], 'nextCursor': null});
+      }
+      if (refusal case final code?) return _error(409, code);
+      decisions.add((path, data));
+      // What has been decided leaves its queue.
+      final [queue, id, ...] = path.split('/');
+      queues[queue]?.removeWhere((item) => item['id'] == id);
+      return (200, {});
+    }
     switch (route) {
+      case 'DELETE /api/v1/users/me':
+        if (data['password'] != password) {
+          return _error(422, 'PASSWORD_INCORRECT');
+        }
+        accountDeleted = true;
+        endSession();
+        return (204, null);
+      case 'GET /api/v1/users/me/stats':
+        return (
+          200,
+          {
+            'submittedPlaces': 7,
+            'publishedPlaces': 4,
+            'rejectedPlaces': 2,
+            'reviews': 12,
+          },
+        );
+      case 'GET /api/v1/users/me/activity':
+        return (200, {'items': activity, 'nextCursor': null});
       case 'GET /api/v1/places/a/favorite':
         return (200, {'saved': saved});
       case 'POST /api/v1/places/a/favorite':
@@ -335,6 +390,20 @@ class FakeApi implements HttpClientAdapter {
     'longitude': 106.7,
     'thumbnailUrl': null,
     'status': ?status,
+  };
+
+  static Map<String, dynamic> moderatedPlace(
+    String id, {
+    String status = 'PENDING',
+    List<Map<String, dynamic>> similar = const [],
+  }) => {
+    ...placeCard(id, status: status),
+    'images': <Object>[],
+    'description': null,
+    'updatedAt': '2026-12-28T05:00:00.000Z',
+    'createdBy': {'id': 'u', 'username': 'minh', 'displayName': 'Minh'},
+    'duplicateJustification': similar.isEmpty ? null : 'Khác tầng',
+    'similarPlaces': similar,
   };
 
   static Map<String, dynamic> review(

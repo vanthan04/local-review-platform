@@ -10,12 +10,16 @@ import '../features/auth/presentation/register_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/favorites/presentation/saved_screen.dart';
 import '../features/places/presentation/add_place_screen.dart';
+import '../features/contributions/presentation/activity_screen.dart';
 import '../features/contributions/presentation/contribute_screen.dart';
+import '../features/moderation/presentation/moderation_screen.dart';
 import '../features/places/presentation/place_screen.dart';
 import '../features/places/presentation/suggest_edit_screen.dart';
+import '../features/profile/presentation/delete_account_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/reviews/presentation/review_form_screen.dart';
+import '../features/telemetry/presentation/privacy_screen.dart';
 import 'app_shell.dart';
 import 'routes.dart';
 
@@ -51,6 +55,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (context, state) => const PrivacyScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -104,6 +112,25 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'edit',
                     builder: (context, state) => const EditProfileScreen(),
                   ),
+                  GoRoute(
+                    path: 'activity',
+                    builder: (context, state) => AuthGate(
+                      builder: (context, user) => const ActivityScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'moderation',
+                    builder: (context, state) => AuthGate(
+                      builder: (context, user) => const ModerationScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'delete',
+                    builder: (context, state) => AuthGate(
+                      builder: (context, user) => const DeleteAccountScreen(),
+                    ),
+                  ),
+                  _placeRoute(),
                 ],
               ),
             ],

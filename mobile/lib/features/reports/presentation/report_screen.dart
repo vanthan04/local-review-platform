@@ -6,7 +6,10 @@ import '../../../app/routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/submit_form.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/reports_repository.dart';
+import 'report_reason_label.dart';
 
 /// Opens the report form, or signs in first and returns to [location].
 void openReport(
@@ -57,6 +60,11 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
           description: description.isEmpty ? null : description,
         );
     if (!mounted) return;
+    if (widget.target == ReportTarget.place) {
+      ref
+          .read(telemetryProvider.notifier)
+          .track(AppEvent.placeReportSubmitted, placeId: widget.id);
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).reportSent)),
     );
@@ -81,14 +89,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
             for (final reason in widget.target.reasons)
               DropdownMenuItem(
                 value: reason,
-                child: Text(switch (reason) {
-                  ReportReason.incorrectInformation => l10n.reasonIncorrect,
-                  ReportReason.duplicate => l10n.reasonDuplicate,
-                  ReportReason.closedOrRemoved => l10n.reasonClosed,
-                  ReportReason.inappropriateContent => l10n.reasonInappropriate,
-                  ReportReason.spam => l10n.reasonSpam,
-                  ReportReason.other => l10n.reasonOther,
-                }),
+                child: Text(reportReasonLabel(l10n, reason.apiValue)),
               ),
           ],
           onChanged: (reason) => _reason = reason,

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../places/data/places_repository.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import 'explore_filters.dart';
 import 'filter_sheet.dart';
 
@@ -153,7 +155,16 @@ class _CategoryChips extends ConsumerWidget {
             ChoiceChip(
               label: Text(category.name),
               selected: selected == category.id,
-              onSelected: (on) => select(on ? category.id : null),
+              onSelected: (on) {
+                select(on ? category.id : null);
+                if (!on) return;
+                ref
+                    .read(telemetryProvider.notifier)
+                    .track(
+                      AppEvent.categoryFilterSelected,
+                      categoryId: category.id,
+                    );
+              },
             ),
         ],
       ),

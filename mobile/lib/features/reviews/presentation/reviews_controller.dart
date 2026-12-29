@@ -51,4 +51,5 @@ void refreshReviews(WidgetRef ref, String placeId) => ref
   ..invalidate(myReviewProvider(placeId))
   ..invalidate(reviewListProvider)
   ..invalidate(myReviewsProvider)
+  ..invalidate(contributionStatsProvider)
   ..invalidate(placeProvider(placeId));

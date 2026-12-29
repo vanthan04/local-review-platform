@@ -1164,6 +1164,348 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã có lỗi xảy ra. Hãy thử lại sau.'**
   String get errorUnexpected;
+
+  /// No description provided for @telemetryQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép ứng dụng gửi thống kê sử dụng và báo lỗi ẩn danh để cải thiện chất lượng?'**
+  String get telemetryQuestion;
+
+  /// No description provided for @telemetryDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết'**
+  String get telemetryDetails;
+
+  /// No description provided for @telemetryRefuse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get telemetryRefuse;
+
+  /// No description provided for @telemetryAllow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get telemetryAllow;
+
+  /// No description provided for @privacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền riêng tư'**
+  String get privacy;
+
+  /// No description provided for @telemetryShare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi thống kê sử dụng và báo lỗi'**
+  String get telemetryShare;
+
+  /// No description provided for @telemetryExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi bật, ứng dụng gửi về máy chủ của Local Review Map: thao tác bạn đã làm (ví dụ mở ứng dụng, xem một địa điểm), số kết quả tìm kiếm, loại lỗi và vị trí lỗi trong mã nguồn, phiên bản ứng dụng và hệ điều hành.\n\nDữ liệu gắn với một mã ngẫu nhiên, không gắn với tài khoản của bạn. Ứng dụng không gửi email, nội dung bạn viết, từ khóa tìm kiếm hay vị trí của bạn. Dữ liệu bị xóa sau 180 ngày.\n\nTắt mục này thì ứng dụng ngừng gửi ngay.'**
+  String get telemetryExplanation;
+
+  /// No description provided for @activity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động'**
+  String get activity;
+
+  /// No description provided for @activityEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi địa điểm được duyệt hoặc có đánh giá mới, bạn sẽ thấy ở đây.'**
+  String get activityEmpty;
+
+  /// No description provided for @actPlaceApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'“{name}” đã được duyệt.'**
+  String actPlaceApproved(String name);
+
+  /// No description provided for @actPlaceRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'“{name}” không được duyệt.'**
+  String actPlaceRejected(String name);
+
+  /// No description provided for @actPlaceArchived.
+  ///
+  /// In vi, this message translates to:
+  /// **'“{name}” đã ngừng hiển thị.'**
+  String actPlaceArchived(String name);
+
+  /// No description provided for @actPlaceRestored.
+  ///
+  /// In vi, this message translates to:
+  /// **'“{name}” đã hiển thị trở lại.'**
+  String actPlaceRestored(String name);
+
+  /// No description provided for @actPlaceEdited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người kiểm duyệt đã sửa “{name}”.'**
+  String actPlaceEdited(String name);
+
+  /// No description provided for @actReviewHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá của bạn về “{name}” đã bị ẩn.'**
+  String actReviewHidden(String name);
+
+  /// No description provided for @actReviewRemoved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá của bạn về “{name}” đã bị gỡ.'**
+  String actReviewRemoved(String name);
+
+  /// No description provided for @actReviewRestored.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá của bạn về “{name}” đã hiển thị trở lại.'**
+  String actReviewRestored(String name);
+
+  /// No description provided for @actSuggestionApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề xuất sửa “{name}” đã được áp dụng.'**
+  String actSuggestionApproved(String name);
+
+  /// No description provided for @actSuggestionRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề xuất sửa “{name}” không được duyệt.'**
+  String actSuggestionRejected(String name);
+
+  /// No description provided for @actReportHandled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo của bạn về “{name}” đã được xem xét.'**
+  String actReportHandled(String name);
+
+  /// No description provided for @actReviewReceived.
+  ///
+  /// In vi, this message translates to:
+  /// **'“{name}” có đánh giá mới: {rating} sao.'**
+  String actReviewReceived(String name, int rating);
+
+  /// No description provided for @statsSubmitted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm đã gửi'**
+  String get statsSubmitted;
+
+  /// No description provided for @statsPublished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng'**
+  String get statsPublished;
+
+  /// No description provided for @statsRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không được duyệt'**
+  String get statsRejected;
+
+  /// No description provided for @statsReviews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá'**
+  String get statsReviews;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa tài khoản'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ bị xóa: email, mật khẩu, tên, ảnh đại diện, phần giới thiệu và các địa điểm đã lưu.\n\nSẽ được giữ lại: địa điểm, đánh giá và ảnh bạn đã đăng, hiển thị là của “Người dùng đã xóa”. Nếu muốn, hãy xóa đánh giá trước.\n\nNhập mật khẩu để tiếp tục.'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa tài khoản này?'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountFinal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không thể hoàn tác.'**
+  String get deleteAccountFinal;
+
+  /// No description provided for @keep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lại'**
+  String get keep;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa tài khoản.'**
+  String get accountDeleted;
+
+  /// No description provided for @errorPasswordIncorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu không đúng.'**
+  String get errorPasswordIncorrect;
+
+  /// No description provided for @errorPlaceChanged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm đã thay đổi từ lúc bạn mở. Hãy xem lại.'**
+  String get errorPlaceChanged;
+
+  /// No description provided for @errorAlreadyDecided.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục này đã được xử lý.'**
+  String get errorAlreadyDecided;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không có quyền làm việc này.'**
+  String get errorForbidden;
+
+  /// No description provided for @moderation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm duyệt'**
+  String get moderation;
+
+  /// No description provided for @modReports.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo'**
+  String get modReports;
+
+  /// No description provided for @modSuggestions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề xuất'**
+  String get modSuggestions;
+
+  /// No description provided for @modEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn mục nào đang chờ.'**
+  String get modEmpty;
+
+  /// No description provided for @modReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do'**
+  String get modReason;
+
+  /// No description provided for @modReasonHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ người kiểm duyệt nhìn thấy.'**
+  String get modReasonHelp;
+
+  /// No description provided for @cancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy'**
+  String get cancel;
+
+  /// No description provided for @confirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận'**
+  String get confirm;
+
+  /// No description provided for @modDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý.'**
+  String get modDone;
+
+  /// No description provided for @modApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt'**
+  String get modApprove;
+
+  /// No description provided for @modReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get modReject;
+
+  /// No description provided for @modDismiss.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get modDismiss;
+
+  /// No description provided for @modResolve.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giải quyết'**
+  String get modResolve;
+
+  /// No description provided for @modArchive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngừng hiển thị'**
+  String get modArchive;
+
+  /// No description provided for @modHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn đánh giá'**
+  String get modHide;
+
+  /// No description provided for @modNotVisible.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung này không còn hiển thị với mọi người.'**
+  String get modNotVisible;
+
+  /// No description provided for @modPosition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí'**
+  String get modPosition;
+
+  /// No description provided for @modSimilar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm tương tự ở gần'**
+  String get modSimilar;
+
+  /// No description provided for @modSubmittedBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người gửi: {name}'**
+  String modSubmittedBy(String name);
+
+  /// No description provided for @modReportedBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người báo cáo: {name}'**
+  String modReportedBy(String name);
+
+  /// No description provided for @modDuplicateReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người gửi giải thích: {reason}'**
+  String modDuplicateReason(String reason);
+
+  /// No description provided for @modNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú: {note}'**
+  String modNote(String note);
 }
 
 class _AppLocalizationsDelegate

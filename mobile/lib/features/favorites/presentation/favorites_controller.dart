@@ -5,6 +5,8 @@ import '../../../core/errors/app_exception.dart';
 import '../../../shared/paging/paged_notifier.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../places/domain/place.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/favorites_repository.dart';
 
 class SavedPlacesController extends PagedNotifier<PlaceSummary> {
@@ -53,7 +55,13 @@ class SavedController extends AsyncNotifier<bool> {
       await ref
           .read(favoritesRepositoryProvider)
           .setSaved(_placeId, saved: !before);
-      if (ref.mounted) ref.invalidate(savedPlacesProvider);
+      if (!ref.mounted) return;
+      ref.invalidate(savedPlacesProvider);
+      if (!before) {
+        ref
+            .read(telemetryProvider.notifier)
+            .track(AppEvent.placeFavorited, placeId: _placeId);
+      }
     } on AppException {
       if (ref.mounted) state = AsyncData(before);
       rethrow;

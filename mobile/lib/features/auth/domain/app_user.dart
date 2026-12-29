@@ -7,6 +7,7 @@ class AppUser {
     required this.email,
     required this.username,
     required this.displayName,
+    this.isModerator = false,
     this.bio,
     this.avatarUrl,
   });
@@ -16,6 +17,7 @@ class AppUser {
     email: json['email'] as String,
     username: json['username'] as String,
     displayName: json['displayName'] as String,
+    isModerator: json['role'] == 'MODERATOR' || json['role'] == 'ADMIN',
     bio: json['bio'] as String?,
     avatarUrl: json['avatarUrl'] as String?,
   );
@@ -24,6 +26,9 @@ class AppUser {
   final String email;
   final String username;
   final String displayName;
+
+  /// Only decides what the app shows. The API checks every request.
+  final bool isModerator;
   final String? bio;
 
   /// Works for a limited time.

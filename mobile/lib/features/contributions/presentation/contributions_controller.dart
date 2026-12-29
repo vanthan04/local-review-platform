@@ -7,6 +7,7 @@ import '../../places/data/places_repository.dart';
 import '../../places/domain/place.dart';
 import '../../reviews/data/reviews_repository.dart';
 import '../../reviews/domain/review.dart';
+import '../data/activity_repository.dart';
 
 class MyPlacesController extends PagedNotifier<MyPlace> {
   @override
@@ -46,3 +47,30 @@ final myReviewsProvider =
       MyReviewsController,
       PagedState<ReviewOfPlace>
     >(MyReviewsController.new);
+
+final contributionStatsProvider = FutureProvider.autoDispose<ContributionStats>(
+  (ref) {
+    ref.watch(authControllerProvider.select((auth) => auth.value?.id));
+    return ref.watch(activityRepositoryProvider).fetchStats();
+  },
+  retry: (_, _) => null,
+);
+
+class ActivityController extends PagedNotifier<Activity> {
+  @override
+  void watchInputs() =>
+      ref.watch(authControllerProvider.select((auth) => auth.value?.id));
+
+  @override
+  Future<ResultPage<Activity>> fetchPage(
+    String? cursor,
+    CancelToken cancelToken,
+  ) => ref
+      .read(activityRepositoryProvider)
+      .fetchList(cursor: cursor, cancelToken: cancelToken);
+}
+
+final activityProvider =
+    NotifierProvider.autoDispose<ActivityController, PagedState<Activity>>(
+      ActivityController.new,
+    );

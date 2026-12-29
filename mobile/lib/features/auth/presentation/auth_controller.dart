@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/storage/token_store.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/auth_repository.dart';
 import '../domain/app_user.dart';
 
@@ -38,22 +40,27 @@ class AuthController extends AsyncNotifier<AppUser?> {
     }
   }
 
-  Future<void> login({required String email, required String password}) async =>
-      _start(await _repository.login(email: email, password: password));
+  Future<void> login({required String email, required String password}) async {
+    await _start(await _repository.login(email: email, password: password));
+    ref.read(telemetryProvider.notifier).track(AppEvent.loginCompleted);
+  }
 
   Future<void> register({
     required String email,
     required String password,
     required String username,
     required String displayName,
-  }) async => _start(
-    await _repository.register(
-      email: email,
-      password: password,
-      username: username,
-      displayName: displayName,
-    ),
-  );
+  }) async {
+    await _start(
+      await _repository.register(
+        email: email,
+        password: password,
+        username: username,
+        displayName: displayName,
+      ),
+    );
+    ref.read(telemetryProvider.notifier).track(AppEvent.signUpCompleted);
+  }
 
   Future<void> updateProfile({
     required String displayName,
@@ -67,6 +74,12 @@ class AuthController extends AsyncNotifier<AppUser?> {
         avatar: avatar,
       ),
     );
+  }
+
+  /// Forgets an account that the server has already deleted.
+  Future<void> accountDeleted() async {
+    await _tokens.clear();
+    state = const AsyncData(null);
   }
 
   /// Signs out on this device even when the server cannot be reached.

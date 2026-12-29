@@ -10,6 +10,8 @@ import '../../map/domain/geo.dart';
 import '../../map/presentation/app_map.dart';
 import '../../map/presentation/my_location_button.dart';
 import '../../places/domain/place_filters.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import 'explore_controller.dart';
 import 'explore_filters.dart';
 import 'explore_header.dart';
@@ -88,6 +90,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               showMyLocation: _showMyLocation,
               onReady: (map) {
                 _map = map;
+                ref.read(telemetryProvider.notifier).track(AppEvent.mapOpened);
                 _showTarget();
               },
               onAreaChanged: controller.showArea,

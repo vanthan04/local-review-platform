@@ -12,6 +12,10 @@ abstract final class AppRoutes {
   static const addPlace = '/contribute/add';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
+  static const activity = '/profile/activity';
+  static const moderation = '/profile/moderation';
+  static const deleteAccount = '/profile/delete';
+  static const privacy = '/privacy';
   static const login = '/login';
   static const register = '/register';
   static const forgotPassword = '/forgot-password';

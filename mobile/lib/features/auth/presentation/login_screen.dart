@@ -73,6 +73,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           child: Text(l10n.createAccount),
         ),
+        TextButton(
+          onPressed: () => context.push(AppRoutes.privacy),
+          child: Text(l10n.privacy),
+        ),
       ],
     );
   }

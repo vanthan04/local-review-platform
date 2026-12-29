@@ -1,15 +1,43 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'core/config/app_config.dart';
+import 'features/telemetry/presentation/telemetry_controller.dart';
 
 void main() {
-  final config = AppConfig.fromEnvironment();
+  WidgetsFlutterBinding.ensureInitialized();
+  final container = ProviderContainer(
+    overrides: [
+      appConfigProvider.overrideWithValue(AppConfig.fromEnvironment()),
+    ],
+  );
+  reportErrors(container);
   runApp(
-    ProviderScope(
-      overrides: [appConfigProvider.overrideWithValue(config)],
+    UncontrolledProviderScope(
+      container: container,
       child: const LocalReviewApp(),
     ),
   );
+}
+
+/// Reports errors that nothing else handles, if the user allows it.
+void reportErrors(ProviderContainer container) {
+  void report(Object error, StackTrace? stack) => unawaited(
+    container.read(telemetryProvider.notifier).reportError(error, stack),
+  );
+  final present = FlutterError.onError;
+  FlutterError.onError = (details) {
+    present?.call(details);
+    // Silent errors are expected, such as a photo that cannot be loaded.
+    if (!details.silent) report(details.exception, details.stack);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    report(error, stack);
+    // Not handled: the platform still logs it.
+    return false;
+  };
 }

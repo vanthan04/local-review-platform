@@ -18,6 +18,8 @@ import '../../reviews/domain/review.dart';
 import '../../reviews/presentation/my_review_section.dart';
 import '../../reviews/presentation/review_tile.dart';
 import '../../reviews/presentation/reviews_controller.dart';
+import '../../telemetry/data/telemetry_repository.dart';
+import '../../telemetry/presentation/telemetry_controller.dart';
 import '../data/places_repository.dart';
 import '../domain/place.dart';
 import 'place_rating.dart';
@@ -116,6 +118,14 @@ class _Details extends ConsumerStatefulWidget {
 
 class _DetailsState extends ConsumerState<_Details> {
   ReviewSort _sort = ReviewSort.newest;
+
+  @override
+  void initState() {
+    super.initState();
+    ref
+        .read(telemetryProvider.notifier)
+        .track(AppEvent.placeDetailViewed, placeId: widget.place.id);
+  }
 
   @override
   Widget build(BuildContext context) {

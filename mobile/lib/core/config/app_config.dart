@@ -17,6 +17,9 @@ class AppConfig {
   static const openFreeMapStyle =
       'https://tiles.openfreemap.org/styles/liberty';
 
+  /// The version in pubspec.yaml, without the build number.
+  static const version = '1.0.0';
+
   final Uri apiBaseUrl;
 
   /// A MapLibre style. Changing it changes the map provider.

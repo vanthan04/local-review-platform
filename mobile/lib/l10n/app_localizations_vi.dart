@@ -614,4 +614,212 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errorUnexpected => 'Đã có lỗi xảy ra. Hãy thử lại sau.';
+
+  @override
+  String get telemetryQuestion =>
+      'Cho phép ứng dụng gửi thống kê sử dụng và báo lỗi ẩn danh để cải thiện chất lượng?';
+
+  @override
+  String get telemetryDetails => 'Chi tiết';
+
+  @override
+  String get telemetryRefuse => 'Không';
+
+  @override
+  String get telemetryAllow => 'Đồng ý';
+
+  @override
+  String get privacy => 'Quyền riêng tư';
+
+  @override
+  String get telemetryShare => 'Gửi thống kê sử dụng và báo lỗi';
+
+  @override
+  String get telemetryExplanation =>
+      'Khi bật, ứng dụng gửi về máy chủ của Local Review Map: thao tác bạn đã làm (ví dụ mở ứng dụng, xem một địa điểm), số kết quả tìm kiếm, loại lỗi và vị trí lỗi trong mã nguồn, phiên bản ứng dụng và hệ điều hành.\n\nDữ liệu gắn với một mã ngẫu nhiên, không gắn với tài khoản của bạn. Ứng dụng không gửi email, nội dung bạn viết, từ khóa tìm kiếm hay vị trí của bạn. Dữ liệu bị xóa sau 180 ngày.\n\nTắt mục này thì ứng dụng ngừng gửi ngay.';
+
+  @override
+  String get activity => 'Hoạt động';
+
+  @override
+  String get activityEmpty =>
+      'Khi địa điểm được duyệt hoặc có đánh giá mới, bạn sẽ thấy ở đây.';
+
+  @override
+  String actPlaceApproved(String name) {
+    return '“$name” đã được duyệt.';
+  }
+
+  @override
+  String actPlaceRejected(String name) {
+    return '“$name” không được duyệt.';
+  }
+
+  @override
+  String actPlaceArchived(String name) {
+    return '“$name” đã ngừng hiển thị.';
+  }
+
+  @override
+  String actPlaceRestored(String name) {
+    return '“$name” đã hiển thị trở lại.';
+  }
+
+  @override
+  String actPlaceEdited(String name) {
+    return 'Người kiểm duyệt đã sửa “$name”.';
+  }
+
+  @override
+  String actReviewHidden(String name) {
+    return 'Đánh giá của bạn về “$name” đã bị ẩn.';
+  }
+
+  @override
+  String actReviewRemoved(String name) {
+    return 'Đánh giá của bạn về “$name” đã bị gỡ.';
+  }
+
+  @override
+  String actReviewRestored(String name) {
+    return 'Đánh giá của bạn về “$name” đã hiển thị trở lại.';
+  }
+
+  @override
+  String actSuggestionApproved(String name) {
+    return 'Đề xuất sửa “$name” đã được áp dụng.';
+  }
+
+  @override
+  String actSuggestionRejected(String name) {
+    return 'Đề xuất sửa “$name” không được duyệt.';
+  }
+
+  @override
+  String actReportHandled(String name) {
+    return 'Báo cáo của bạn về “$name” đã được xem xét.';
+  }
+
+  @override
+  String actReviewReceived(String name, int rating) {
+    return '“$name” có đánh giá mới: $rating sao.';
+  }
+
+  @override
+  String get statsSubmitted => 'Địa điểm đã gửi';
+
+  @override
+  String get statsPublished => 'Đã đăng';
+
+  @override
+  String get statsRejected => 'Không được duyệt';
+
+  @override
+  String get statsReviews => 'Đánh giá';
+
+  @override
+  String get deleteAccount => 'Xóa tài khoản';
+
+  @override
+  String get deleteAccountIntro =>
+      'Sẽ bị xóa: email, mật khẩu, tên, ảnh đại diện, phần giới thiệu và các địa điểm đã lưu.\n\nSẽ được giữ lại: địa điểm, đánh giá và ảnh bạn đã đăng, hiển thị là của “Người dùng đã xóa”. Nếu muốn, hãy xóa đánh giá trước.\n\nNhập mật khẩu để tiếp tục.';
+
+  @override
+  String get deleteAccountConfirm => 'Xóa tài khoản này?';
+
+  @override
+  String get deleteAccountFinal => 'Bạn không thể hoàn tác.';
+
+  @override
+  String get keep => 'Giữ lại';
+
+  @override
+  String get accountDeleted => 'Đã xóa tài khoản.';
+
+  @override
+  String get errorPasswordIncorrect => 'Mật khẩu không đúng.';
+
+  @override
+  String get errorPlaceChanged =>
+      'Địa điểm đã thay đổi từ lúc bạn mở. Hãy xem lại.';
+
+  @override
+  String get errorAlreadyDecided => 'Mục này đã được xử lý.';
+
+  @override
+  String get errorForbidden => 'Bạn không có quyền làm việc này.';
+
+  @override
+  String get moderation => 'Kiểm duyệt';
+
+  @override
+  String get modReports => 'Báo cáo';
+
+  @override
+  String get modSuggestions => 'Đề xuất';
+
+  @override
+  String get modEmpty => 'Không còn mục nào đang chờ.';
+
+  @override
+  String get modReason => 'Lý do';
+
+  @override
+  String get modReasonHelp => 'Chỉ người kiểm duyệt nhìn thấy.';
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get confirm => 'Xác nhận';
+
+  @override
+  String get modDone => 'Đã xử lý.';
+
+  @override
+  String get modApprove => 'Duyệt';
+
+  @override
+  String get modReject => 'Từ chối';
+
+  @override
+  String get modDismiss => 'Bỏ qua';
+
+  @override
+  String get modResolve => 'Đã giải quyết';
+
+  @override
+  String get modArchive => 'Ngừng hiển thị';
+
+  @override
+  String get modHide => 'Ẩn đánh giá';
+
+  @override
+  String get modNotVisible => 'Nội dung này không còn hiển thị với mọi người.';
+
+  @override
+  String get modPosition => 'Vị trí';
+
+  @override
+  String get modSimilar => 'Địa điểm tương tự ở gần';
+
+  @override
+  String modSubmittedBy(String name) {
+    return 'Người gửi: $name';
+  }
+
+  @override
+  String modReportedBy(String name) {
+    return 'Người báo cáo: $name';
+  }
+
+  @override
+  String modDuplicateReason(String reason) {
+    return 'Người gửi giải thích: $reason';
+  }
+
+  @override
+  String modNote(String note) {
+    return 'Ghi chú: $note';
+  }
 }
